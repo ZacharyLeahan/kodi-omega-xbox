@@ -23,6 +23,7 @@ struct XboxInstallArt
 bool HasNamedXboxSave(const std::string& launcher);
 uint32_t ReadXboxGameTitleId(const std::string& path);
 std::vector<XboxInstallFolder> ListXboxGameFolders();
+std::multimap<uint32_t, std::string> InstalledXboxTitles(const std::vector<uint32_t>& ids);
 bool InspectXboxInstall(const std::string& folder, XboxInstallArt& art);
 struct XboxGameDetails
 {

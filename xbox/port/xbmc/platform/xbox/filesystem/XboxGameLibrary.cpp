@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "XboxGameLibrary.h"
 #include "XboxTitleImage.h"
+#include "Insignia.h"
 #include "SnesLibrary.h"
 
 #include "FileItem.h"
@@ -32,6 +33,7 @@
 #include <sqlite3.h>
 #include <memory>
 #include <optional>
+#include <utility>
 
 namespace
 {
@@ -193,6 +195,24 @@ std::string CombineFeatures(std::string general, const std::string& online)
   return general;
 }
 
+// Only a certificate match may supply these two labels. Imported metadata
+// sometimes describes original Xbox Live support even for unlisted titles.
+std::string ImportedFeatures(std::string text)
+{
+  if (StringUtils::ToLower(std::as_const(text)).find("insignia") == std::string::npos)
+    return text;
+  StringUtils::Replace(text, " / ", ",");
+  std::vector<std::string> labels;
+  for (auto value : StringUtils::Split(text, ","))
+  {
+    StringUtils::Trim(value);
+    if (!value.empty() && !StringUtils::EqualsNoCase(value, "Insignia") &&
+        !StringUtils::EqualsNoCase(value, "Insignia matchmaking"))
+      labels.emplace_back(std::move(value));
+  }
+  return StringUtils::Join(labels, " / ");
+}
+
 std::string ReadFeatures(const TiXmlElement* root)
 {
   std::vector<std::string> labels;
@@ -253,6 +273,39 @@ uint32_t ReadXboxGameTitleId(const std::string& path)
   return ReadGameCertificate(path).titleId;
 }
 
+// Resolve live entries only against scanned games in current game roots.
+// No network-supplied text becomes a launch path.
+std::multimap<uint32_t, std::string> InstalledXboxTitles(const std::vector<uint32_t>& ids)
+{
+  std::multimap<uint32_t, std::string> found;
+  if (ids.empty())
+    return found;
+  auto db = Open("XboxGameMetadata.db", SQLITE_OPEN_READONLY);
+  if (!db)
+    return found;
+  auto rows = Prepare(db.get(), "SELECT path,title_id FROM xbe_ids");
+  if (!rows)
+    return found;
+  std::map<std::string, uint32_t> candidates;
+  while (sqlite3_step(rows.get()) == SQLITE_ROW)
+  {
+    const uint32_t id = sqlite3_column_int64(rows.get(), 1);
+    if (std::find(ids.begin(), ids.end(), id) != ids.end())
+      candidates.emplace(StringUtils::ToLower(Text(rows.get(), 0)), id);
+  }
+  if (!candidates.empty())
+  {
+    for (const auto& folder : ListXboxGameFolders())
+    {
+      const auto path = URIUtils::AddFileToFolder(folder.path, "default.xbe");
+      const auto it = candidates.find(StringUtils::ToLower(path));
+      if (it != candidates.end() && ReadXboxGameTitleId(path) == it->second)
+        found.emplace(it->second, path);
+    }
+  }
+  return found;
+}
+
 std::map<std::string, XboxGameDetails> ReadXboxGameLibrary()
 {
   std::map<std::string, XboxGameDetails> games;
@@ -283,7 +336,7 @@ std::map<std::string, XboxGameDetails> ReadXboxGameLibrary()
                                       "AND (c14<>'' OR c15<>'')");
     while (features && sqlite3_step(features.get()) == SQLITE_ROW)
       games[StringUtils::ToLower(Text(features.get(), 0))].features =
-          CombineFeatures(Text(features.get(), 1), Text(features.get(), 2));
+          ImportedFeatures(CombineFeatures(Text(features.get(), 1), Text(features.get(), 2)));
   }
   if (auto db = Open("XboxGameMetadata.db", SQLITE_OPEN_READONLY))
   {
@@ -311,7 +364,17 @@ std::map<std::string, XboxGameDetails> ReadXboxGameLibrary()
     }
     auto features = Prepare(db.get(), "SELECT path,labels FROM game_features");
     while (features && sqlite3_step(features.get()) == SQLITE_ROW)
-      games[StringUtils::ToLower(Text(features.get(), 0))].features = Text(features.get(), 1);
+      games[StringUtils::ToLower(Text(features.get(), 0))].features = ImportedFeatures(Text(features.get(), 1));
+    // Keep raw certificate IDs across catalog updates. Older profiles gain them on rescan.
+    auto ids = Prepare(db.get(), "SELECT path,title_id FROM xbe_ids");
+    while (ids && sqlite3_step(ids.get()) == SQLITE_ROW)
+    {
+      if (const auto* match = KODI::Xbox::Insignia::Find(sqlite3_column_int64(ids.get(), 1)))
+      {
+        auto& game = games[StringUtils::ToLower(Text(ids.get(), 0))];
+        game.features = CombineFeatures(std::move(game.features), KODI::Xbox::Insignia::Features(*match));
+      }
+    }
     auto installs = Prepare(db.get(), "SELECT path,stamp,small,full,fanart,thumbnail FROM installs");
     while (installs && sqlite3_step(installs.get()) == SQLITE_ROW)
     {
@@ -361,6 +424,7 @@ XboxGameScanResult ScanXboxGameMetadata(CGUIDialogProgress& progress)
   if (!db || sqlite3_exec(db.get(),
       "CREATE TABLE IF NOT EXISTS games (path TEXT PRIMARY KEY COLLATE NOCASE, title TEXT, "
       "publisher TEXT, genre TEXT, released TEXT, overview TEXT, developer TEXT);"
+      "CREATE TABLE IF NOT EXISTS xbe_ids (path TEXT PRIMARY KEY COLLATE NOCASE,title_id INTEGER NOT NULL);"
       "CREATE TABLE IF NOT EXISTS xbe_titles (path TEXT PRIMARY KEY COLLATE NOCASE,title TEXT);"
       "CREATE TABLE IF NOT EXISTS game_features (path TEXT PRIMARY KEY COLLATE NOCASE,labels TEXT NOT NULL);"
       "CREATE TABLE IF NOT EXISTS installs(path TEXT PRIMARY KEY COLLATE NOCASE,stamp INTEGER,small TEXT,full TEXT,fanart TEXT,thumbnail INTEGER);"
@@ -377,8 +441,9 @@ XboxGameScanResult ScanXboxGameMetadata(CGUIDialogProgress& progress)
   auto clearFeatures = Prepare(db.get(), "DELETE FROM game_features WHERE path=?");
   auto writeIcon = Prepare(db.get(), "INSERT OR REPLACE INTO game_icons VALUES (?,?)");
   auto clearIcon = Prepare(db.get(), "DELETE FROM game_icons WHERE path=?");
+  auto storeId = Prepare(db.get(), "INSERT OR REPLACE INTO xbe_ids VALUES (?,?)");
   auto storeInstall = Prepare(db.get(), "INSERT OR REPLACE INTO installs VALUES (?,?,?,?,?,?)");
-  if (!storeInstall || !update || !remove || !fallback || !writeFeatures || !clearFeatures || !writeIcon || !clearIcon ||
+  if (!storeId || !storeInstall || !update || !remove || !fallback || !writeFeatures || !clearFeatures || !writeIcon || !clearIcon ||
       sqlite3_exec(db.get(), "BEGIN IMMEDIATE", nullptr, nullptr, nullptr) != SQLITE_OK)
     return XboxGameScanResult::Failed;
 
@@ -440,7 +505,16 @@ XboxGameScanResult ScanXboxGameMetadata(CGUIDialogProgress& progress)
     sqlite3_reset(featureQuery);
     const auto title = hasDescription ? XMLUtils::GetString(document.RootElement(), "title") : std::string{};
     const bool needsIcon = art.small.empty() && art.full.empty() && !art.thumbnail;
-    const auto certificate = needsIcon || title.empty() ? ReadGameCertificate(path) : GameCertificate{};
+    // Read the certificate once even for folders with complete artwork and a synopsis.
+    const auto certificate = ReadGameCertificate(path);
+    sqlite3_bind_text(storeId.get(), 1, path.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int64(storeId.get(), 2, certificate.titleId);
+    if (sqlite3_step(storeId.get()) != SQLITE_DONE)
+    {
+      result = XboxGameScanResult::Failed;
+      break;
+    }
+    sqlite3_reset(storeId.get());
     const auto icon = needsIcon ? FindGameIcon(path, certificate.titleId) : std::string{};
     auto* iconQuery = icon.empty() ? clearIcon.get() : writeIcon.get();
     sqlite3_bind_text(iconQuery, 1, path.c_str(), -1, SQLITE_TRANSIENT);

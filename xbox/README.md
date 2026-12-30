@@ -307,6 +307,10 @@ When a title supplies features, **Game features** groups games by their metadata
 such as Local multiplayer or System Link. Omega reads both Redux feature columns and
 repeated `generalfeature` and `onlinefeature` elements in local game metadata.
 
+After **Update library**, select **Game features → Insignia** or **Insignia matchmaking**.
+Open **Xbox add-ons → Insignia** for live player counts, installed games and upcoming events.
+[Catalog matching, MCP examples and limitations](INSIGNIA.md)
+
 Use the context menu on an installed game to add it to **Favourites**. Omega can launch
 these shortcuts, Redux `RunXBE` shortcuts and `PlayDisc()` entries for a mounted game disc.
 Choose **Saved games** in the same menu to browse the selected game's hard-disk save
