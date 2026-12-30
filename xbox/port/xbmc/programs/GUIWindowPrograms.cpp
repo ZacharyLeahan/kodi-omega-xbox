@@ -51,6 +51,7 @@
 #include "platform/xbox/filesystem/SnesLibrary.h"
 #include "filesystem/File.h"
 #include "utils/XBMCTinyXML.h"
+#include "settings/SkinSettings.h"
 #ifdef KODI_XODK_APPLICATION
 #include "NativePorts.h"
 #include "../addons/AddonUI.h"
@@ -63,7 +64,6 @@
 #include "application/ApplicationPlayer.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
-#include "settings/SkinSettings.h"
 #include "input/keyboard/KeyIDs.h"
 #include "dialogs/GUIDialogYesNo.h"
 #include <nlohmann/json.hpp>
@@ -1374,13 +1374,13 @@ void EditField(CGUIDialogSelect& dialog, int field, Filters& draft, const CFileI
 }
 }
 
-#ifdef KODI_XODK_APPLICATION
 namespace
 {
 void ResolveCollection(WallFilters& filters)
 {
   using namespace GameCollections;
   filters.titleIds.clear();
+#ifdef KODI_XODK_APPLICATION
   if (filters.collection == Online)
   {
     auto entries = ActiveTitles();
@@ -1390,6 +1390,7 @@ void ResolveCollection(WallFilters& filters)
       if (entry.active > 0)
         filters.titleIds.push_back(entry.id);
   }
+#endif
   if (filters.collection == Continue)
   {
     CFileItemList titles;
@@ -1416,8 +1417,9 @@ void ResolveCollection(WallFilters& filters)
 
 void CGUIWindowPrograms::ChooseCollection()
 {
-  namespace UI = KODI::Xbox::AddonUI;
   using namespace GameCollections;
+#ifdef KODI_XODK_APPLICATION
+  namespace UI = KODI::Xbox::AddonUI;
   std::vector<std::string> rows(std::begin(labels), std::end(labels));
   rows.emplace_back("Insignia activity");
   const auto current = m_gameFilters.collection;
@@ -1429,18 +1431,44 @@ void CGUIWindowPrograms::ChooseCollection()
     ShowInsigniaActivity();
     return;
   }
+#else
+  // NXDK has the local index but no XODK TLS or add-on UI service.
+  auto* dialog = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(
+      WINDOW_DIALOG_SELECT);
+  if (!dialog)
+    return;
+  constexpr Kind local[] = {All, Couch, Continue, Never, Most, Recent};
+  dialog->Reset();
+  dialog->SetHeading("Collections");
+  int focus = 1;
+  for (size_t i = 0; i < std::size(local); ++i)
+  {
+    dialog->Add(labels[local[i]]);
+    if (local[i] != All && local[i] == m_gameFilters.collection)
+      focus = static_cast<int>(i);
+  }
+  dialog->SetSelected(focus);
+  dialog->Open();
+  if (!dialog->IsConfirmed() || dialog->GetSelectedItem() < 0)
+    return;
+  const auto selected = local[dialog->GetSelectedItem()];
+#endif
   auto draft = std::make_shared<WallFilters>(m_gameFilters);
   draft->collection = static_cast<Kind>(selected);
   draft->titleIds.clear();
+#ifdef KODI_XODK_APPLICATION
   if ((selected == Online || selected == Continue) &&
       !UI::Run(labels[selected], selected == Online ? "Checking Insignia..." : "Checking saves...",
                [draft](const auto&, auto&) { ResolveCollection(*draft); }))
     return;
+#else
+  ResolveCollection(*draft);
+#endif
   const auto platform = m_vecItems->GetProperty("wall.platform").asString();
   if (selected != All &&
       !XFILE::CConsoleDirectory().OpenWallIndex()->Count(platform, false, *draft))
   {
-    UI::Notice(labels[selected], selected == Recent
+    KODI::MESSAGING::HELPERS::ShowOKDialogText(labels[selected], selected == Recent
         ? "New games appear here for 30 days after the initial library scan."
         : selected == Couch
         ? "No matches. Check the filters and scan games with local player information."
@@ -1455,6 +1483,7 @@ void CGUIWindowPrograms::ChooseCollection()
   m_focusAfterFilter = !m_vecItems->IsEmpty();
 }
 
+#ifdef KODI_XODK_APPLICATION
 nlohmann::json CGUIWindowPrograms::QueryGames(const nlohmann::json& args)
 {
   using Json = nlohmann::json;
@@ -2205,7 +2234,6 @@ bool CGUIWindowPrograms::OnMessage(CGUIMessage& message)
         return true;
       }
 #endif
-#ifdef KODI_XODK_APPLICATION
       if (message.GetSenderId() == 640)
       {
         auto& selected = m_gameFilters[INSIGNIA];
@@ -2221,7 +2249,6 @@ bool CGUIWindowPrograms::OnMessage(CGUIMessage& message)
         ChooseCollection();
         return true;
       }
-#endif
       if (message.GetSenderId() == CONTROL_BTNSORTASC && m_vecItems->GetProperty("wall.paged").asBoolean() && m_guiState)
       {
         m_guiState->SetNextSortOrder();
@@ -2811,9 +2838,13 @@ bool CGUIWindowPrograms::Update(const std::string &strDirectory, bool updateFilt
   // The old wall keeps rendering behind the busy dialog while the next
   // folder is listed. Warming its other sizes then read about 57 covers from
   // disk and made Back from a 2,175-game console wait 11 s for Consoles.
+#ifdef KODI_XODK_APPLICATION
   m_listing = true;
+#endif
   const bool listed = CGUIMediaWindow::Update(strDirectory, updateFilterPath);
+#ifdef KODI_XODK_APPLICATION
   m_listing = false;
+#endif
   if (!listed)
     return false;
 

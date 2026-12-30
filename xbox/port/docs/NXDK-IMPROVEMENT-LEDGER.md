@@ -188,11 +188,9 @@ benchmark establishes its value.
 
 ### Local file timestamps to UTC
 
-Nikola Antonić requested `LocalFileTimeToFileTime` in [NXDK issue #705](https://github.com/XboxDev/nxdk/issues/705). Mohamed Rayan Bouchaibi’s [PR #810](https://github.com/XboxDev/nxdk/pull/810) is open. At [reviewed revision ecf245ff](https://github.com/XboxDev/nxdk/commit/ecf245ff342e95fa8711a1e1819cf3d218949160), it matches the conversion and null-argument handling already supplied by our [NXDK runtime overlay](../tools/nxdk/patches/runtime.patch). Both use the configured bias in minutes and omit daylight-saving adjustments. Kodi calls the SDK function on NXDK and performs its own conversion on XODK. [Kodi timestamp wrapper](../xbmc/platform/win32/XTimeUtils.cpp#L147-L174)
+Nikola Antonić requested `LocalFileTimeToFileTime` in [NXDK issue #705](https://github.com/XboxDev/nxdk/issues/705). Mohamed Rayan Bouchaibi’s [PR #810](https://github.com/XboxDev/nxdk/pull/810) landed in [1f86bbc](https://github.com/XboxDev/nxdk/commit/1f86bbccca1ae0208245ba53d070aef78da6c9a2). The December 30 pin includes it, so the port removed both the implementation and declaration from its local overlay. Kodi uses the upstream API on NXDK and a separate conversion on XODK.
 
-The PR author reports host tests and a successful Xbox ISO build. Guest and physical execution remain unverified for this PR revision. In xemu, set and read back a nonzero bias, then check a known local timestamp against its expected UTC value (for example, local noon with a +300-minute bias should yield 17:00 UTC). Check the reverse conversion and confirm that either null argument returns `FALSE` with `ERROR_INVALID_PARAMETER`. Record the SDK revision, observed bias and results.
-
-For the downstream build check, omit only the `timezoneapi.c` and `timezoneapi.h` hunks from the overlay and link the NXDK Kodi target against the PR. Keep the hunks for the current `848bc0e9` pin until a verified SDK update includes the fix. [Upstream candidate queue](../../NXDK-UPSTREAM-CANDIDATES.md)
+The [runtime probe](../tests/nxdk-runtime/main.cpp) passed in 128 MiB xemu at zero bias and again at +300 minutes. The latter converted noon to 17:00 UTC. Both runs checked the reverse conversion and `ERROR_INVALID_PARAMETER` for each null argument. No daylight-saving adjustment is implemented by this API. Physical execution of these four checks is still open.
 
 ## Application and integration work: do not misfile as NXDK bugs
 

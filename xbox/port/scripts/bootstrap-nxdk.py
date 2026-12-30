@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = "848bc0e9b4cfbc07905b95acd63d7a08f82f89dc"
+REVISION = "112f0f4a52076a6db1f8f67c6ca7b118cc9341e9"
 PATCHES = [(".", "runtime.patch"), (".", "ac97-playback.patch"), ("lib/libcxx", "libcxx.patch"),
            ("lib/pdclib", "pdclib.patch"),
            ("lib/sdl/SDL2", "sdl-audio-shutdown.patch")]

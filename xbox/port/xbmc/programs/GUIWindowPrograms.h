@@ -96,6 +96,7 @@ private:
   void DoRender() override;
   void HoldVisibleWallCovers();
   void EditGameFilters(bool quickTitle = false);
+  void ChooseCollection();
   void FormatAndSort(CFileItemList& items) override;
   void FormatItemLabels(CFileItemList& items, const LABEL_MASKS& masks) override;
   bool GetFilteredItems(const std::string& filter, CFileItemList& items) override;
@@ -127,7 +128,6 @@ private:
   void RefreshInsignia();
   void UpdateInsignia(CFileItem* item);
   void ShowInsigniaActivity();
-  void ChooseCollection();
   struct BadgeBatch;
   std::shared_ptr<BadgeBatch> m_badges;
   std::weak_ptr<CGUIListItem> m_badgeFirst;

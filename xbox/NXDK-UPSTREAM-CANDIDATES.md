@@ -1,10 +1,16 @@
 # NXDK upstream candidates
 
-The comparison build pins NXDK `848bc0e9`. This matches XboxDev/nxdk master on December 13, 2026. At this review libc++ #13, PDCLib #64 and #66, and NXDK #806 and #810 were open. Start with the first item that has an outstanding action. Keep dated results in the history when a PR merges, NXDK updates a submodule, or a local workaround is retired. The [improvement ledger](port/docs/NXDK-IMPROVEMENT-LEDGER.md) retains the broader port investigations.
+The comparison build now uses [XboxDev/nxdk `112f0f4a`](https://github.com/XboxDev/nxdk/commit/112f0f4a52076a6db1f8f67c6ca7b118cc9341e9), checked December 30, 2026 after [Omega PR #110](https://github.com/ZacharyLeahan/xbmc-nxdk/pull/110). See [validation](port/tools/nxdk/VALIDATION.md) and the [improvement ledger](port/docs/NXDK-IMPROVEMENT-LEDGER.md).
 
-## Count on December 13, 2026
+## December 30, 2026 review
 
-**5 active Kodi-tracked SDK candidates** appear in the priority table. Three have open upstream PRs (steady clock, bulk reads with pushback, and UTC conversion). Two are local investigations (integer rounding and repeated EOF). Repeated EOF still needs an independent reproduction. AC’97 and memory primitives add **2 open upstream PRs** with completed hardware contributions, bringing the broader watchlist to **7 distinct items**. The clock PR appears again in history and counts once. The second-interface feasibility check and parked investigations are outside these totals.
+**Four active candidates** remain. Two have open upstream PRs (steady clock and bulk reads). Integer rounding and repeated EOF are local investigations. The broader watchlist also includes the open [AC’97 PR #806](https://github.com/XboxDev/nxdk/pull/806) and [PDCLib memory primitives PR #66](https://github.com/XboxDev/nxdk-pdclib/pull/66), for six distinct items.
+
+### Retired local timestamp patch
+
+Mohamed Rayan Bouchaibi’s [NXDK PR #810](https://github.com/XboxDev/nxdk/pull/810) merged on December 19. It addresses [Nikola Antonić’s request](https://github.com/XboxDev/nxdk/issues/705). Removed both timezone hunks from the runtime overlay. The upstream conversion passed local noon to UTC, a round trip and both null-argument checks in xemu at biases of zero and +300 minutes. The probe does not exercise daylight-saving transitions.
+
+The new compiler wrappers define XBOX. The runtime overlay still needs to enable exceptions. Kodi now links the renamed SDK archives and the standalone video probe uses the relocated kernel library. These are downstream build adaptations.
 
 ## In priority order
 
@@ -14,7 +20,6 @@ The comparison build pins NXDK `848bc0e9`. This matches XboxDev/nxdk master on D
 | 2 | **Preserve pushed-back bytes in bulk reads. Existing PR, ready for independent testing.** [PDCLib PR #64](https://github.com/XboxDev/nxdk-pdclib/pull/64) | Koos’s patch makes `fread` consume bytes supplied by `ungetc` first and reads large requests more efficiently. Run a tiny stock/PR comparison on a retail Xbox: push back a byte different from the original, read a block, and check the returned bytes, element count and file position. The author already tested a debug kit. Report correctness separately from throughput. |
 | 3 | **Implement integer rounding in PDCLib. Confirmed stubs, no matching PR identified.** [Six upstream stubs](https://github.com/XboxDev/nxdk-pdclib/blob/9d257524e20e3e1ac90163b37f07702053e36321/platform/xbox/functions/math/lrint.c) · [local implementation](port/xbmc/platform/xbox/FFmpegMath.c) | Implement the six `lrint` and `llrint` variants using x87 conversion with the active rounding mode. First isolate them from FFmpeg. Test positive and negative ties under all four rounding modes, result widths, and invalid-operation behavior at the boundaries. |
 | 4 | **Preserve ordinary EOF on repeated reads. Source concern, independent reproduction pending.** [PDCLib read preparation](https://github.com/XboxDev/nxdk-pdclib/blob/9d257524e20e3e1ac90163b37f07702053e36321/functions/_PDCLIB/_PDCLIB_prepread.c) · [fork investigation #1](https://github.com/ZacharyLeahan/nxdk/issues/1) · [related fread work](https://github.com/XboxDev/nxdk-pdclib/pull/64) | The pinned implementation handles an existing EOF flag in the same branch as an invalid read and sets the error flag. Read twice past EOF, inspect `feof` and `ferror`, seek back, and verify the first byte. Compare stock and PR #64 on both small and large reads. If reproduced, separate the ordinary EOF case from the invalid-stream case in each affected path. |
-| 5 | **Convert local file timestamps to UTC. Existing upstream PR, xemu verification pending.** Nikola Antonić requested the API in [NXDK #705](https://github.com/XboxDev/nxdk/issues/705). Mohamed Rayan Bouchaibi implemented it in [NXDK PR #810](https://github.com/XboxDev/nxdk/pull/810). | Test the PR with a known nonzero timezone bias in xemu and link the NXDK Kodi comparison build without the two timezone hunks. Retire those hunks once the pinned SDK contains the verified implementation. [Patch scope and acceptance test](port/docs/NXDK-IMPROVEMENT-LEDGER.md#local-file-timestamps-to-utc) |
 
 ## Feasibility check for a second network interface
 

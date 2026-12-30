@@ -1,59 +1,13 @@
 diff --git a/bin/nxdk-cxx b/bin/nxdk-cxx
-index 1724f62..1b587df 100755
+index 5aa07fd..e566040 100755
 --- a/bin/nxdk-cxx
 +++ b/bin/nxdk-cxx
-@@ -22,5 +22,4 @@ clang \
-     -DNXDK \
+@@ -23,5 +23,4 @@ clang \
+     -DXBOX=1 \
      -D__STDC__=1 \
      -U__STDC_NO_THREADS__ \
 -    -fno-exceptions \
      "$@"
-diff --git a/lib/winapi/timezoneapi.c b/lib/winapi/timezoneapi.c
-index fd89316..85b52eb 100644
---- a/lib/winapi/timezoneapi.c
-+++ b/lib/winapi/timezoneapi.c
-@@ -296,3 +296,29 @@ BOOL FileTimeToLocalFileTime (const FILETIME *lpFileTime, LPFILETIME lpLocalFile
-     lpLocalFileTime->dwHighDateTime = fileTime.HighPart;
-     return TRUE;
- }
-+
-+BOOL LocalFileTimeToFileTime (const FILETIME *lpLocalFileTime, LPFILETIME lpFileTime)
-+{
-+    if (!lpLocalFileTime || !lpFileTime) {
-+        SetLastError(ERROR_INVALID_PARAMETER);
-+        return FALSE;
-+    }
-+
-+    TIME_ZONE_INFORMATION timeZoneInformation;
-+    GetTimeZoneInformation(&timeZoneInformation);
-+
-+    // Get the timezone offset bias in 100-nanosecond intervals
-+    LARGE_INTEGER offset;
-+    offset.QuadPart = timeZoneInformation.Bias;
-+    offset.QuadPart *= 60LL * 10000000LL;
-+
-+    LARGE_INTEGER localFileTime;
-+    localFileTime.LowPart = lpLocalFileTime->dwLowDateTime;
-+    localFileTime.HighPart = lpLocalFileTime->dwHighDateTime;
-+
-+    localFileTime.QuadPart += offset.QuadPart;
-+
-+    lpFileTime->dwLowDateTime = localFileTime.LowPart;
-+    lpFileTime->dwHighDateTime = localFileTime.HighPart;
-+    return TRUE;
-+}
-diff --git a/lib/winapi/timezoneapi.h b/lib/winapi/timezoneapi.h
-index 3d9ccc2..3ce6b77 100644
---- a/lib/winapi/timezoneapi.h
-+++ b/lib/winapi/timezoneapi.h
-@@ -33,6 +33,7 @@ DWORD GetTimeZoneInformation (LPTIME_ZONE_INFORMATION lpTimeZoneInformation);
- BOOL FileTimeToSystemTime (const FILETIME *lpFileTime, LPSYSTEMTIME lpSystemTime);
- BOOL SystemTimeToFileTime (const SYSTEMTIME *lpSystemTime, LPFILETIME lpFileTime);
- BOOL FileTimeToLocalFileTime (const FILETIME *lpFileTime, LPFILETIME lpLocalFileTime);
-+BOOL LocalFileTimeToFileTime (const FILETIME *lpLocalFileTime, LPFILETIME lpFileTime);
- 
- #ifdef __cplusplus
- }
 diff --git a/lib/xboxkrnl/xboxdef.h b/lib/xboxkrnl/xboxdef.h
 index b9794fc..7a12d8f 100644
 --- a/lib/xboxkrnl/xboxdef.h

@@ -1,5 +1,13 @@
 # NXDK update validation
 
+## Upstream revision `112f0f4a` (December 30, 2026)
+
+The clean bootstrap and repeat pin check passed. The SDK now ships both timezone conversions through [NXDK #810](https://github.com/XboxDev/nxdk/pull/810), so the runtime patch no longer supplies them. The remaining wrapper patch follows the upstream XBOX define.
+
+Runtime XBE `4e7399584953e0a773378959aad7090c99be6cc57cad4ec4b89b42d00eaafb82` passed all 16 checks in 128 MiB xemu at zero and +300 minutes of bias. A separate setup program configured a disposable EEPROM. The unmodified probe read the bias, checked noon local against 17:00 UTC at +300, reversed the conversion and checked both null argument cases. Physical testing remains open.
+
+The comparison application built with MSYS2 Clang 22 and the existing FFmpeg prefix. The packaged ISO contains XBE `a72ee2ba5e5211ec95917a5a3a8530ec1e25873c85ecf46f90cf939711db8649`. In 128 MiB xemu, the log recorded joystick detection and a completed Games index (248 ms on the seeded ISO run). The display stayed black on both HDD and ISO launches. The UI and picker remain unverified. Compare the previous SDK on the same disk before assigning a cause. The local picker and offline Insignia filter share the Xbox index. Live activity, artwork downloads and MCP require the XODK build.
+
 ## Upstream revision `848bc0e9`
 
 A clean Windows checkout applied all five Kodi patches and passed the bootstrap’s repeat verification of the SDK, submodule pins and patches. The 64 MiB xemu guest displayed 12 passes and zero failures with the runtime test XBE (`d81b0e592941e37dcee612402d352a4535303bed9814b4113e0e7717f8027454`). The previous SDK also passed the same 12 checks in that guest.

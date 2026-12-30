@@ -8,7 +8,7 @@ if [[ ! -d "$NXDK_DIR" || -f "$NXDK_DIR/.kodi-toolchain.json" ]]; then
   python3 "$src/scripts/bootstrap-nxdk.py" --directory "$NXDK_DIR"
 fi
 export PATH="$NXDK_DIR/bin:$PATH"
-if [[ ! -f "$NXDK_DIR/lib/libnxdk.lib" ]]; then
+if [[ ! -f "$NXDK_DIR/lib/nxdk.lib" ]]; then
   make -C "$NXDK_DIR" NXDK_ONLY=y -j"${JOBS:-4}"
 fi
 if [[ ! -x "$NXDK_DIR/tools/cxbe/cxbe" || ! -x "$NXDK_DIR/tools/extract-xiso/build/extract-xiso" ]]; then

@@ -957,22 +957,22 @@ if(KODI_XODK)
   set(ZLIB_INCLUDE_DIR "${XODK_SDK}/include" CACHE PATH "" FORCE)
 else()
 # Bring in networking support
-target_link_libraries(xbmc PUBLIC ${NXDK_DIR}/lib/libnxdk_net.lib)
+target_link_libraries(xbmc PUBLIC ${NXDK_DIR}/lib/nxdk_net.lib)
 target_include_directories(xbmc PRIVATE ${NXDK_DIR}/lib/net/lwip/src/include ${NXDK_DIR}/lib/net/nforceif/include ${NXDK_DIR}/lib/net/nvnetdrv)
 
 # Bring in SDL support
-target_link_libraries(xbmc PUBLIC ${NXDK_DIR}/lib/libSDL2.lib)
+target_link_libraries(xbmc PUBLIC ${NXDK_DIR}/lib/SDL2.lib)
 target_include_directories(xbmc PRIVATE ${NXDK_DIR}/lib/sdl/SDL2/include)
 
 # Bring in pbkit support
-target_link_libraries(xbmc PUBLIC ${NXDK_DIR}/lib/libpbkit.lib)
+target_link_libraries(xbmc PUBLIC ${NXDK_DIR}/lib/pbkit.lib)
 
 # Bring in libjpeg-turbo support
-target_link_libraries(xbmc PUBLIC ${NXDK_DIR}/lib/libjpeg.lib)
+target_link_libraries(xbmc PUBLIC ${NXDK_DIR}/lib/jpeg.lib)
 target_include_directories(xbmc PRIVATE ${NXDK_DIR}/lib/libjpeg ${NXDK_DIR}/lib/libjpeg/libjpeg-turbo)
 
 # Bring in zlib support
-target_link_libraries(xbmc PUBLIC ${NXDK_DIR}/lib/libzlib.lib)
+target_link_libraries(xbmc PUBLIC ${NXDK_DIR}/lib/zlib.lib)
 target_include_directories(xbmc PRIVATE ${NXDK_DIR}/lib/zlib/zlib)
 
 endif()
@@ -1005,7 +1005,7 @@ set(ENABLE_OPT OFF CACHE BOOL "Build as static library")
 set(SPNG_SHARED OFF CACHE BOOL "Build as static library")
 set(BUILD_EXAMPLES OFF CACHE BOOL "Do not build tests")
 if(NOT KODI_XODK)
-  set(ZLIB_LIBRARY ${NXDK_DIR}/lib/libzlib.lib CACHE PATH "" FORCE)
+  set(ZLIB_LIBRARY ${NXDK_DIR}/lib/zlib.lib CACHE PATH "" FORCE)
 endif()
 if(NOT KODI_XODK)
   set(ZLIB_INCLUDE_DIR ${NXDK_DIR}/lib/zlib/zlib CACHE STRING "" FORCE)
@@ -1090,7 +1090,7 @@ FetchContent_Declare(
 set(PCRE2_BUILD_TESTS OFF CACHE BOOL "Disable PCRE2 tests")
 set(PCRE2_BUILD_PCRE2GREP OFF CACHE BOOL "Disable building pcre2grep program")
 if(NOT KODI_XODK)
-  set(ZLIB_LIBRARY ${NXDK_DIR}/lib/libzlib.lib CACHE PATH "" FORCE)
+  set(ZLIB_LIBRARY ${NXDK_DIR}/lib/zlib.lib CACHE PATH "" FORCE)
 endif()
 if(NOT KODI_XODK)
   set(ZLIB_INCLUDE_DIR ${NXDK_DIR}/lib/zlib/zlib CACHE STRING "" FORCE)
@@ -1153,7 +1153,7 @@ set(FT_DISABLE_PNG TRUE CACHE BOOL "" FORCE)
 set(FT_DISABLE_HARFBUZZ TRUE CACHE BOOL "" FORCE)
 set(FT_DISABLE_BROTLI TRUE CACHE BOOL "" FORCE)
 if(NOT KODI_XODK)
-  set(ZLIB_LIBRARY ${NXDK_DIR}/lib/libzlib.lib CACHE PATH "" FORCE)
+  set(ZLIB_LIBRARY ${NXDK_DIR}/lib/zlib.lib CACHE PATH "" FORCE)
 endif()
 if(NOT KODI_XODK)
   set(ZLIB_INCLUDE_DIR ${NXDK_DIR}/lib/zlib/zlib CACHE STRING "" FORCE)
