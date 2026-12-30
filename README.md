@@ -1,5 +1,12 @@
 # Kodi Omega for the original Xbox
 
+> [!IMPORTANT]
+> **AI disclosure — This Xbox port is and will remain an AI-first, agentic project.**
+>
+> We use [OpenAI Codex](https://openai.com/codex/) to write code, investigate bugs and test changes. Our [ESP-KVM for the original Xbox](https://github.com/ZacharyLeahan/espkvm-xbox) puts AI in the hardware testing loop. Through this IPKVM, Codex can send controller input to a real Xbox, inspect HDMI video and audio, then use what happened on the console to guide the next change.
+>
+> We will keep learning from [sister projects](#feature-comparisons), including those developed without AI. We credit the people behind the work, link the source revisions we adapt and preserve license and copyright notices. This disclosure describes our fork’s workflow. [Project credits](#project-credits)
+
 Browse games, movies, music and photos from the couch with one controller. This fork brings Kodi 21.3 Omega and Estuary to the original Xbox using [XODK](https://github.com/kooscode/xodk), with a patched [nxdk](https://github.com/XboxDev/nxdk) build for comparison.
 
 Thanks to [Nikola Antonić](https://github.com/antonic901) and the [Kodi4Xbox contributors](https://github.com/xbmc4xbox/kodi4xbox) for bringing Kodi’s interface to the original Xbox with nxdk. This fork builds on their port. [Full credits](#project-credits)
@@ -97,13 +104,23 @@ To reach Kodi outside your home with an SSH-enabled build, open **Settings → C
 
 ## Project intent
 
-Windows Kodi Omega is our first reference for the skin, navigation, and controller conventions. ES-DE is our reference for game discovery and library maintenance. For original-Xbox behavior, we look to XBMC4Xbox Redux, Rocky5’s XBMC4Gamers, and Rocky5’s XBMC-Emustation.
-
-Use the earlier Kodi4Xbox nxdk roadmap to track the porting problems both projects face. Measure browsing and playback on a 64 MiB configuration and report expanded-memory results separately so owners know what to expect on their console.
+Preserve the Kodi experience and expand what the original Xbox can do. Use modern development tools to deliver native features with minimal runtime overhead.
 
 For Games wall performance, the 6,780-game benchmark compares how quickly Small and Medium respond to the controller, how long covers take to appear, and where paging failed under the 64 MiB title limit. It covers the candidate builds in [PR #64](https://github.com/ZacharyLeahan/xbmc-nxdk/pull/64). [Measurements and hardware test procedure](xbox/tools/games-wall-timing/COVER-SIZES.md)
 
 ### Design principles
+
+1. **Performance first.** Account for CPU time, memory and storage when adding a feature. Protect smooth playback and responsive controls, especially while artwork loads or the library updates.
+2. **Fewer clicks, fewer decisions.** Put common destinations one press away. Remember choices, offer filters where people browse and keep secondary Home entries optional.
+3. **Build add-on features in native C++.** Study useful Python add-ons in Kodi and sister projects and implement their behavior in C++ for Xbox. We accept rebuilding and deploying the XBE to avoid interpreter startup and memory costs. Keep the Python interpreter, scripts and add-ons out of the Xbox runtime. Python remains useful for host builds, tooling and tests. [First milestone](xbox/OMEGA-PARITY.md#native-movie-and-tv-scraping-on-xodk)
+4. **Design for stock hardware.** Treat 64 MiB as a first-class target. Use extra memory where available and report 128 MiB results separately.
+5. **Preserve the Kodi experience.** Follow Windows Kodi Omega and Estuary for navigation, controller gestures, dialogs and media management.
+6. **Learn from sister projects.** Look to ES-DE for discovery and library maintenance, XBMC4Xbox Redux for dashboard behavior, Rocky5’s XBMC4Gamers for game management and XBMC-Emustation for emulator integration. Track shared porting problems against the [Kodi4Xbox NXDK roadmap](xbox/KODI4XBOX-PARITY.md). Credit each reference where it informs a feature.
+7. **Make the Xbox self-sufficient.** Let people organize libraries, fetch artwork and metadata, and configure the dashboard on the console wherever practical.
+8. **Measure what players experience.** Time button presses through visible results. Check frame delivery, audio and memory on physical hardware. Label emulator results separately.
+9. **Keep the port maintainable.** Isolate Xbox changes under [`xbox/`](xbox/README.md#source-layout), reuse shared Kodi code and pin tested SDK revisions. Revisit local fixes when updating either SDK and send generally useful fixes upstream with a small reproduction.
+
+### Browsing with a controller
 
 We obsess over keeping the interface simple. Once you know how to browse games, you should already know how to browse movies, albums, and photos. Each of the three views earns its place by helping you find something a different way.
 
@@ -123,7 +140,6 @@ We obsess over keeping the interface simple. Once you know how to browse games, 
 - Show one cover per game. When multiple versions are installed, offer a choice at launch and remember the selection. Start a preview when focus settles and stop it when the player moves on.
 - Keep filters checked across fields. Match any selected value within a field and every selected field. Show the resulting game count before selection.
 - Measure speed by what players see, including time to highlight the next tile and time for sharp covers to appear.
-- Pin tested SDK revisions. Revisit local fixes when updating either SDK and send generally useful fixes upstream with a small reproduction.
 
 [Controller and personal agent journeys](xbox/USER-JOURNEYS.md) pairs each task with button counts, example phrases, RPC requests and MCP tools.
 
