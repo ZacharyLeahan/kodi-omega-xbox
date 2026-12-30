@@ -1144,7 +1144,7 @@ std::string DispatchMcp(const std::string& body, const std::string& ingress, Mcp
     tool["inputSchema"]["required"] = {"action"};
     action["enum"] = {"filters", "filter_values", "search", "details", "show_results", "focus", "save_states", "launch"};
     Json properties = {{"action", action},
-      {"filters", {{"type", "object"}, {"description", "Field names from filters; each value is an array of alternatives. Use null for unknown metadata. Set feature to [\"Insignia\"] for supported Xbox games or [\"Insignia matchmaking\"] for matchmaking support. Neither means players are online."},
+      {"filters", {{"type", "object"}, {"description", "Field names from filters; each value is an array of alternatives. Use null for unknown metadata. Set insignia to [\"Supported\"] for supported Xbox games or [\"Matchmaking\"] for matchmaking support. Neither means players are online."},
                    {"additionalProperties", {{"type", "array"}, {"items", {{"type", {"string", "null"}}}}}}}},
       {"query",{{"type","string"},{"description","Case-insensitive title substring for search or show_results (omit filters.title), or substring for filter_values."}}},
       {"field", {{"type", "string"}, {"description", "Field for filter_values; counts predict toggling each choice."}}},

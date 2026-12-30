@@ -307,8 +307,9 @@ When a title supplies features, **Game features** groups games by their metadata
 such as Local multiplayer or System Link. Omega reads both Redux feature columns and
 repeated `generalfeature` and `onlinefeature` elements in local game metadata.
 
-After **Update library**, select **Game features → Insignia** or **Insignia matchmaking**.
-Open **Xbox add-ons → Insignia** for live player counts, installed games and upcoming events.
+In **Play → Xbox**, look for Insignia badges on supported games. Highlight a game for
+its player count when available. Open the side menu and select **Insignia** to show
+only supported games. Select it again to clear, or open **Insignia activity** for events.
 [Catalog matching, MCP examples and limitations](INSIGNIA.md)
 
 Use the context menu on an installed game to add it to **Favourites**. Omega can launch

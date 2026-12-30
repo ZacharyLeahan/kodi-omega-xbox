@@ -8,6 +8,7 @@
 
 #include "XboxDirectory.h"
 #include "XboxGameLibrary.h"
+#include "Insignia.h"
 
 #include <algorithm>
 #include <atomic>
@@ -347,6 +348,22 @@ bool CXboxGamesDirectory::ReadGames(const CURL& url, CFileItemList& items, const
       ApplyXboxGameDetails(*game, *candidate.details);
       if (!candidate.details->features.empty())
         items.SetProperty("XboxGameFeatures", true);
+    }
+    // Existing profiles may predate stored certificate IDs. Resolve once during
+    // wall indexing, never on focus or while drawing a cover.
+    const auto id = candidate.details && candidate.details->installStamp == candidate.stamp &&
+                            candidate.details->certificateId
+                        ? *candidate.details->certificateId
+                        : ReadXboxGameTitleId(launcher);
+    if (const auto* match = KODI::Xbox::Insignia::Find(id))
+    {
+      game->SetProperty("game.insignia.id", static_cast<int64_t>(id));
+      game->SetProperty("game.insignia", match->matchmaking ? "Supported / Matchmaking" : "Supported");
+      auto features = game->GetProperty("game.features").asString();
+      if (!features.empty())
+        features += " / ";
+      game->SetProperty("game.features", features + KODI::Xbox::Insignia::Features(*match));
+      items.SetProperty("XboxGameFeatures", true);
     }
     game->SetLabelPreformatted(true);
     game->SetArt("icon", "DefaultProgram.png");

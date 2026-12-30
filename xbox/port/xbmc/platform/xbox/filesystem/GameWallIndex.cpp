@@ -16,7 +16,7 @@ namespace GameWallFields
 constexpr const char* fieldProperties[] = {
     "",          "game.genre",    "game.publisher",     "game.developer",
     "game.year", "game.platform", "game.method",        "game.year",
-    "game.year", "game.features", "native.availability"};
+    "game.year", "game.features", "native.availability", "game.insignia"};
 std::vector<std::string> Values(const CFileItem& item, int field)
 {
   if (field == AVAILABILITY)
@@ -206,7 +206,7 @@ GameWallIndex::GameWallIndex(bool ignoreArticles, const std::string& file)
          "CREATE TABLE IF NOT EXISTS games(k TEXT PRIMARY KEY,path TEXT,title TEXT COLLATE "
          "game_title,"
          "platform TEXT,installed INTEGER,discover INTEGER,data "
-         "TEXT,f0,f1,f2,f3,f4,f5,f6,f7,f8,f9,f10);"
+         "TEXT,f0,f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11);"
          "CREATE INDEX IF NOT EXISTS wall_path ON games(path); CREATE INDEX IF NOT EXISTS "
          "wall_titles ON games(installed,title,k,f0);"
          "CREATE INDEX IF NOT EXISTS wall_platform ON games(platform,installed,title,k);"
@@ -214,10 +214,14 @@ GameWallIndex::GameWallIndex(bool ignoreArticles, const std::string& file)
          "CREATE TABLE IF NOT EXISTS suggestions(field INTEGER,value TEXT,PRIMARY "
          "KEY(field,value)) WITHOUT ROWID;"
          "CREATE TABLE IF NOT EXISTS paths(path TEXT,k TEXT,PRIMARY KEY(path,k)) WITHOUT ROWID");
+    // Retain the last complete wall during the background catalog refresh.
+    if (sqlite3_table_column_metadata(m_db, nullptr, "games", "f11", nullptr, nullptr,
+                                      nullptr, nullptr, nullptr) != SQLITE_OK)
+      Exec(m_db, "ALTER TABLE games ADD COLUMN f11");
     m_alias = Prepare(m_db, "INSERT OR IGNORE INTO paths VALUES(?,?)").release();
     m_lookup = Prepare(m_db, "SELECT path,f0,data FROM games WHERE k=?").release();
     m_store =
-        Prepare(m_db, "REPLACE INTO games VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").release();
+        Prepare(m_db, "REPLACE INTO games VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").release();
   }
   catch (...)
   {

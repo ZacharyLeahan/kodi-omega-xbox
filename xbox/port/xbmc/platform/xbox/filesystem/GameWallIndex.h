@@ -28,6 +28,7 @@ enum FilterField
   TO_YEAR,
   FEATURE,
   AVAILABILITY,
+  INSIGNIA,
   FIELD_COUNT
 };
 inline const std::string missing(1, '\x01');

@@ -1,14 +1,18 @@
 # Insignia on the original Xbox
 
-## Find supported games offline
+## Play → Xbox
 
-Open a Games collection under **Play**, choose **Update library** and let the scan finish.
-In the Games filter choose **Game features → Insignia** for all listed titles or
-**Insignia matchmaking** for the narrower multiplayer selection. Combine one of these
-with another field such as Genre. Choices in the same field are alternatives.
+Supported covers show an Insignia badge automatically. Highlight a game to see its
+online count beside the title on the wall or in the details on Filmstrip and List.
+An absent count means no current figure is available. Support remains visible offline.
 
-The scan reads the title ID from each installed `default.xbe` certificate and stores it
-in the profile database. A renamed folder is fine. A launcher with a different ID,
+Select **Insignia** in the Xbox or All games side menu to show supported titles.
+Select it again to clear the filter. For games with matchmaking, choose
+**Filter → Insignia → Matchmaking**. Combine this with Genre or another field.
+
+Play uses the title ID from each installed `default.xbe` certificate. It fills missing
+IDs during indexing. Existing libraries can show the previous view until the background
+refresh finishes. A renamed folder is fine. A launcher with a different ID,
 a missing certificate or a game absent from the bundled list can go unmatched.
 Rescan after replacing a game or updating the bundled catalog. A match means the
 service lists the title. It cannot verify console registration, a particular disc
@@ -16,8 +20,10 @@ revision, installed updates or whether a game has a joinable lobby.
 
 ## See who is playing
 
-Open **Xbox add-ons → Insignia** to fetch the [public Insignia homepage](https://insignia.live/).
-Reopen to refresh. Online includes people signed in outside a match. Public session
+After focus settles on a supported game, Play checks the [public Insignia homepage](https://insignia.live/)
+in the background. One snapshot serves all covers for a minute. Open **Insignia activity**
+in the Xbox side menu to see active titles and upcoming events.
+Online includes people signed in outside a match. Public session
 figures count players. Upcoming events use UTC. Choose a matching installed title,
 then confirm the local launch path. This starts the game. Joining a match happens
 inside the game. No Insignia credentials are required to browse the list.
@@ -31,13 +37,13 @@ The app never takes an executable path from the website.
 Use the existing `games` tool. Each line is a separate arguments object.
 
 ```json
-{"action":"filter_values","field":"feature","query":"Insignia"}
+{"action":"filter_values","field":"insignia"}
 ```
 ```json
-{"action":"search","filters":{"feature":["Insignia"]}}
+{"action":"search","filters":{"insignia":["Supported"]}}
 ```
 ```json
-{"action":"show_results","filters":{"feature":["Insignia matchmaking"]}}
+{"action":"show_results","filters":{"insignia":["Matchmaking"]}}
 ```
 
 Search leaves the TV alone. The last call displays the matching wall.

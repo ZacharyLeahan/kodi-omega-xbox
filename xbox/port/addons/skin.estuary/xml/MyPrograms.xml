@@ -40,7 +40,7 @@
                 </control>
                 <control type="label">
                     <left>668</left><top>206</top><width>1192</width><height>48</height><font>font25</font><textcolor>FF90DDF2</textcolor>
-                    <label>$INFO[ListItem.Property(game.platform)]$INFO[ListItem.Property(game.year),   ]$INFO[ListItem.Property(game.publisher),   ]</label>
+                    <label>[COLOR FF79E7B1]$INFO[Window.Property(InsigniaBadge),,   ][/COLOR]$INFO[ListItem.Property(game.platform)]$INFO[ListItem.Property(game.year),   ]$INFO[ListItem.Property(game.publisher),   ]</label>
                 </control>
                 <control type="textbox">
                     <left>668</left><top>258</top><width>1192</width><height>320</height><font>font27</font>
@@ -109,7 +109,7 @@
                     <control type="label">
                         <top>652</top><width>1112</width><height>48</height>
                         <font>font25</font><textcolor>FFBDE8FA</textcolor>
-                        <label>$INFO[ListItem.Property(game.platform)]$INFO[ListItem.Property(game.year),   ]$INFO[ListItem.Property(game.publisher),   ]</label>
+                        <label>[COLOR FF79E7B1]$INFO[Window.Property(InsigniaBadge),,   ][/COLOR]$INFO[ListItem.Property(game.platform)]$INFO[ListItem.Property(game.year),   ]$INFO[ListItem.Property(game.publisher),   ]</label>
                     </control>
                     <control type="textbox">
                         <top>710</top><bottom>0</bottom><width>1112</width>
@@ -454,7 +454,7 @@
                 <control type="label" id="9561">
                     <left>24</left><width min="1" max="800">auto</width><height>60</height>
                     <aligny>center</aligny><font>font25</font><textcolor>FFFFFFFF</textcolor>
-                    <scroll>false</scroll><label>$INFO[ListItem.Label]</label>
+                    <scroll>false</scroll><label>[COLOR FF79E7B1]$INFO[Window.Property(InsigniaBadge),,   ][/COLOR]$INFO[ListItem.Label]</label>
                 </control>
                 <control type="label">
                     <right>687</right><width>202</width><height>60</height>
@@ -512,6 +512,12 @@
                 </control>
             </control>
             <control type="label">
+                <visible>!String.IsEmpty(Window.Property(InsigniaFilter)) + Integer.IsEqual(Container.NumItems,0)</visible>
+                <centerleft>50%</centerleft><centertop>50%</centertop><width>1600</width><height>80</height>
+                <font>font30</font><align>center</align><aligny>center</aligny>
+                <label>No matching games. Select Insignia again to clear the filter.</label>
+            </control>
+            <control type="label">
                 <visible>String.IsEqual(Container.FolderPath,consoles://platforms/get/) + Integer.IsEqual(Container.NumItems,0)</visible>
                 <centerleft>50%</centerleft><centertop>50%</centertop><width>1200</width><height>80</height>
                 <font>font30</font><align>center</align><aligny>center</aligny>
@@ -542,6 +548,17 @@
 						<label>$LOCALIZE[31020]</label>
 						<visible>Control.IsVisible(621)</visible>
 					</control>
+                    <control type="button" id="640">
+                        <include>MediaMenuItemsCommon</include>
+                        <label>Insignia</label>
+                        <label2>$INFO[Window.Property(InsigniaFilter)]</label2>
+                        <visible>String.IsEqual(Container.FolderPath,consoles://platforms/system/Xbox/) | String.IsEqual(Container.FolderPath,consoles://platforms/all/)</visible>
+                    </control>
+                    <control type="button" id="641">
+                        <include>MediaMenuItemsCommon</include>
+                        <label>Insignia activity</label>
+                        <visible>String.IsEqual(Container.FolderPath,consoles://platforms/system/Xbox/)</visible>
+                    </control>
                     <control type="button" id="639">
                         <include>MediaMenuItemsCommon</include>
                         <label>Cover size</label>

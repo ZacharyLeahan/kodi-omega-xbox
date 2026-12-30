@@ -1078,7 +1078,7 @@ void LogWallIndexChange(const std::string& before, const std::string& after)
 
 std::string WallIndexGeneration(bool& ignoreArticles)
 {
-  auto generation = XFILE::CXboxGamesDirectory::CacheContext(true);
+  auto generation = XFILE::CXboxGamesDirectory::CacheContext(true) + "|insignia-1";
   for (const char* path : {"special://profile/emulators.tsv", "special://profile/cartridge-art.tsv",
                            "special://profile/game-previews.tsv", "special://profile/game-ports.xml",
                            "special://database/XboxGameMetadata.db", "special://database/MyPrograms1.db",

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "XboxGameLibrary.h"
 #include "XboxTitleImage.h"
-#include "Insignia.h"
 #include "SnesLibrary.h"
 
 #include "FileItem.h"
@@ -273,39 +272,6 @@ uint32_t ReadXboxGameTitleId(const std::string& path)
   return ReadGameCertificate(path).titleId;
 }
 
-// Resolve live entries only against scanned games in current game roots.
-// No network-supplied text becomes a launch path.
-std::multimap<uint32_t, std::string> InstalledXboxTitles(const std::vector<uint32_t>& ids)
-{
-  std::multimap<uint32_t, std::string> found;
-  if (ids.empty())
-    return found;
-  auto db = Open("XboxGameMetadata.db", SQLITE_OPEN_READONLY);
-  if (!db)
-    return found;
-  auto rows = Prepare(db.get(), "SELECT path,title_id FROM xbe_ids");
-  if (!rows)
-    return found;
-  std::map<std::string, uint32_t> candidates;
-  while (sqlite3_step(rows.get()) == SQLITE_ROW)
-  {
-    const uint32_t id = sqlite3_column_int64(rows.get(), 1);
-    if (std::find(ids.begin(), ids.end(), id) != ids.end())
-      candidates.emplace(StringUtils::ToLower(Text(rows.get(), 0)), id);
-  }
-  if (!candidates.empty())
-  {
-    for (const auto& folder : ListXboxGameFolders())
-    {
-      const auto path = URIUtils::AddFileToFolder(folder.path, "default.xbe");
-      const auto it = candidates.find(StringUtils::ToLower(path));
-      if (it != candidates.end() && ReadXboxGameTitleId(path) == it->second)
-        found.emplace(it->second, path);
-    }
-  }
-  return found;
-}
-
 std::map<std::string, XboxGameDetails> ReadXboxGameLibrary()
 {
   std::map<std::string, XboxGameDetails> games;
@@ -369,11 +335,8 @@ std::map<std::string, XboxGameDetails> ReadXboxGameLibrary()
     auto ids = Prepare(db.get(), "SELECT path,title_id FROM xbe_ids");
     while (ids && sqlite3_step(ids.get()) == SQLITE_ROW)
     {
-      if (const auto* match = KODI::Xbox::Insignia::Find(sqlite3_column_int64(ids.get(), 1)))
-      {
-        auto& game = games[StringUtils::ToLower(Text(ids.get(), 0))];
-        game.features = CombineFeatures(std::move(game.features), KODI::Xbox::Insignia::Features(*match));
-      }
+      games[StringUtils::ToLower(Text(ids.get(), 0))].certificateId =
+          static_cast<uint32_t>(sqlite3_column_int64(ids.get(), 1));
     }
     auto installs = Prepare(db.get(), "SELECT path,stamp,small,full,fanart,thumbnail FROM installs");
     while (installs && sqlite3_step(installs.get()) == SQLITE_ROW)

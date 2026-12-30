@@ -7,7 +7,6 @@
 #include "KodiSounds.h"
 #include "AtomicFile.h"
 #include "XboxWeather.h"
-#include "platform/xbox/filesystem/InsigniaActivity.h"
 #include "OpenSubtitles.h"
 #include "SaveBackups.h"
 #include "XisoInstaller.h"
@@ -27,7 +26,6 @@
 #include "programs/GamePreviewRepair.h"
 #endif
 #include "ServiceBroker.h"
-#include "programs/GUIWindowPrograms.h"
 #include "dialogs/GUIDialogTextViewer.h"
 #include "filesystem/SpecialProtocol.h"
 #include "guilib/GUIComponent.h"
@@ -52,60 +50,6 @@ struct Tool
   const char* help;
   void (*open)();
 };
-
-void BrowseInsignia()
-{
-  std::vector<Insignia::Entry> entries;
-  std::multimap<uint32_t, std::string> installed;
-  if (!AddonUI::Run("Insignia", "Checking online games and upcoming events...",
-                    [&](const auto& cancel, auto& percent) {
-                      const auto page = AddonUI::Get("https://insignia.live/", 512 * 1024);
-                      if (!cancel)
-                        entries = Insignia::ParseActivity(page);
-                      std::vector<uint32_t> active;
-                      for (const auto& entry : entries)
-                        if (entry.id)
-                          active.push_back(entry.id);
-                      installed = InstalledXboxTitles(active);
-                      percent = 100;
-                    }))
-    return;
-
-  std::vector<std::string> labels;
-  for (const auto& entry : entries)
-    labels.emplace_back((installed.count(entry.id) ? "Installed - " : "") + entry.title +
-                        "   " + entry.detail);
-  int selected = 0;
-  while ((selected = AddonUI::Choose("Insignia - online now and upcoming events (UTC)", labels, selected)) >= 0)
-  {
-    const auto& entry = entries.at(selected);
-    if (installed.count(entry.id))
-    {
-      std::vector<std::string> choices;
-      auto [first, last] = installed.equal_range(entry.id);
-      for (auto it = first; it != last; ++it)
-        choices.push_back("Launch " + it->second);
-      const int choice = AddonUI::Choose(entry.title + " - " + entry.detail, choices);
-      if (choice < 0)
-        continue;
-      const auto& path = std::next(first, choice)->second;
-      if (ReadXboxGameTitleId(path) != entry.id)
-      {
-        AddonUI::Notice(entry.title, "Installation changed. Update the game library.");
-        return;
-      }
-      auto game = std::make_shared<CFileItem>(path, false);
-      game->SetLabel(entry.title);
-      game->SetProperty("game.platform", "Xbox");
-      CGUIMessage launch(CGUIWindowPrograms::WebPlayGame, 0, 0, 0, 0, game);
-      CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(launch, WINDOW_PROGRAMS);
-      return;
-    }
-    AddonUI::Notice(entry.title, entry.detail +
-        "[CR]Online includes players outside matchmaking. Public counts show players in public sessions."
-        "[CR]Find installed games in Play under Game features > Insignia.");
-  }
-}
 
 constexpr Tool tools[] = {
     {"xbins", "Xbins", "DefaultAddonGame.png",
@@ -150,10 +94,6 @@ constexpr Tool tools[] = {
      "Customize buttons for browsing, full-screen video and music visualizations.",
      "Choose a button and action, then review and save. Back stays available to exit. These shortcuts do not change gameplay controls.",
      ControllerMap::Edit},
-    {"insignia", "Insignia", "DefaultAddonGame.png",
-     "Check online player counts and upcoming Insignia events.",
-     "Open to refresh from insignia.live. Update the Games library once to filter installed titles by Insignia support offline.",
-     BrowseInsignia},
 };
 
 constexpr char preferences[] = "XboxHiddenTools.txt";
