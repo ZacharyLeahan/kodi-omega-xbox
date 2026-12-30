@@ -114,11 +114,16 @@ private:
   void ReleaseWallSizes();
   void ChangeCoverSize(int direction);
   struct InsigniaSnapshot;
-  std::shared_ptr<InsigniaSnapshot> m_insignia;
+  std::shared_ptr<InsigniaSnapshot> m_insignia, m_title, m_cover;
+  std::weak_ptr<CFileItem> m_coverItem, m_coverFirst;
+  std::chrono::steady_clock::time_point m_nextCover{};
+  std::set<uint32_t> m_attemptedCovers;
+  int m_coverNext{};
+  void FillInsigniaCovers(const CFileItemPtr& focused);
   uint32_t m_insigniaFocus{};
   bool m_insigniaReady{};
   void RefreshInsignia();
-  void UpdateInsignia(uint32_t id);
+  void UpdateInsignia(CFileItem* item);
   void ShowInsigniaActivity();
   struct BadgeBatch;
   std::shared_ptr<BadgeBatch> m_badges;

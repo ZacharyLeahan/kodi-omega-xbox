@@ -18,31 +18,30 @@ int main(int argc, char** argv)
   }
   assert(std::string(Features(*Find(0x4D530064))) == "Insignia / Insignia matchmaking");
   assert(std::string(Features(*Find(0x4D53004A))) == "Insignia");
-  const auto rows = ParseActivity(R"(
-    <section id="events"><li><a data-event-open="1">A &amp; B</a>
-    <time datetime="2026-12-31T03:00:00+00:00"></time></li></section>
-    <section id="games"><h2>Active Games</h2>
-    <article><span>MS-100</span><span>4D530064</span>
-    <span>9 online</span><span>2 in public sessions</span></article>
-    <article><span>MS-074</span><span>4D53004A</span>
-    <span>3 online</span><span>2 in game</span></article>
-    <article><span>Bad</span><span>zzzzzzzz</span><span>1 online</span></article>
-    </section>)");
-  assert(rows.size() == 3 && rows[0].id == 0x4D530064 && rows[0].title == "Halo 2");
-  assert(rows[0].detail == "9 online / 2 in public sessions");
-  assert(rows[1].detail == "3 online / 2 in game");
-  assert(!rows[2].id && rows[2].title == "A & B" && rows[2].detail == "2026-12-31 03:00 UTC");
-  try
-  {
-    ParseActivity("<html>offline</html>");
-    assert(false);
-  }
-  catch (const std::runtime_error&) {}
+  const auto rows = ParseActivity(R"([
+    {"hex_id":"4d530064","active_user_count":10},
+    {"hex_id":"4D53004A","active_user_count":0},
+    {"hex_id":"fffe07d1","active_user_count":42},
+    {"hex_id":"4D530064","active_user_count":-1},
+    {"hex_id":"4D530064","active_user_count":null},
+    {"hex_id":"4D530064","active_user_count":"5"},
+    {"hex_id":"4D530064","active_user_count":4294967296},
+    {"hex_id":"4D530064extra","active_user_count":7}
+  ])");
+  assert(rows.size() == 2 && rows[0].id == 0x4D530064 && rows[0].title == "Halo 2");
+  assert(rows[0].active == 10 && rows[1].active == 0);
+  assert(ParseActivity("<html>offline</html>").empty());
+  auto info = ParseDetails(R"({"online_count":11,"match_sessions_count":0,
+    "front_cover_url":"https://r2-cdn.insignia.live/cover.jpeg",
+    "icon_url":"https://r2-cdn.insignia.live.example.org/icon.png"})");
+  assert(info.online == 11 && info.sessions == 0 && !info.front.empty() && info.icon.empty());
+  assert(!ParseDetails("bad").online && !ParseDetails("{}").sessions);
   if (argc == 2)
   {
     std::ifstream file(argv[1]);
-    const std::string page((std::istreambuf_iterator<char>(file)), {});
-    for (const auto& row : ParseActivity(page))
-      std::cout << row.title << " : " << row.detail << '\n';
+    const std::string body((std::istreambuf_iterator<char>(file)), {});
+    const auto entries = ParseActivity(body);
+    assert(!entries.empty());
+    std::cout << entries.size() << " known titles" << std::endl;
   }
 }

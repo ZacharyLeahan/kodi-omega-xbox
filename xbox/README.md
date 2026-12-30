@@ -309,7 +309,7 @@ repeated `generalfeature` and `onlinefeature` elements in local game metadata.
 
 In **Play → Xbox**, look for Insignia badges on supported games. Highlight a game for
 its player count when available. Open the side menu and select **Insignia** to show
-only supported games. Select it again to clear, or open **Insignia activity** for events.
+only supported games. Select it again to clear, or open **Insignia activity** for active games.
 [Catalog matching, MCP examples and limitations](INSIGNIA.md)
 
 Use the context menu on an installed game to add it to **Favourites**. Omega can launch
