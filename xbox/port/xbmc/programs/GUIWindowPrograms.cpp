@@ -30,6 +30,7 @@
 #include "settings/MediaSourceSettings.h"
 #include "utils/StringUtils.h"
 #include <atomic>
+#include <thread>
 #ifdef _XBOX
 #include "GUILargeTextureManager.h"
 #include "guilib/TextureManager.h"
@@ -52,6 +53,10 @@
 #include "utils/XBMCTinyXML.h"
 #ifdef KODI_XODK_APPLICATION
 #include "NativePorts.h"
+#include "../addons/AddonUI.h"
+#include "filesystem/SpecialProtocol.h"
+#include <mutex>
+#include "platform/xbox/filesystem/InsigniaActivity.h"
 #include "GUIUserMessages.h"
 #include "messaging/ApplicationMessenger.h"
 #include "application/ApplicationComponents.h"
@@ -706,6 +711,299 @@ struct CGUIWindowPrograms::GameOverview
   std::atomic<bool> ready{false};
 };
 
+#ifdef KODI_XODK_APPLICATION
+namespace
+{
+namespace Live = KODI::Xbox::Insignia;
+using Clock = std::chrono::steady_clock;
+
+template<typename T>
+struct InsigniaCache
+{
+  Clock::time_point expires{};
+  T data{};
+
+  template<typename Parse>
+  const T& Read(const std::string& url, Parse parse)
+  {
+    if (Clock::now() >= expires)
+    {
+      data = {};
+      try
+      {
+        data = parse(KODI::Xbox::AddonUI::Get(url));
+      }
+      catch (const std::exception& e)
+      {
+        CLog::Log(LOGDEBUG, "Insignia unavailable: {}", e.what());
+      }
+      expires = Clock::now() + std::chrono::minutes(1);
+    }
+    return data;
+  }
+};
+
+// Only job and RPC workers perform HTTP. Share each response across both callers.
+std::vector<Live::Entry> ActiveTitles()
+{
+  static std::mutex mutex;
+  static InsigniaCache<std::vector<Live::Entry>> cache;
+  std::lock_guard<std::mutex> lock(mutex);
+  return cache.Read(std::string(Live::Titles) + "?sort=active_user_count", Live::ParseActivity);
+}
+
+Live::Details TitleDetails(uint32_t id)
+{
+  static std::mutex mutex;
+  static std::map<uint32_t, InsigniaCache<Live::Details>> cache;
+  std::lock_guard<std::mutex> lock(mutex);
+  return cache[id].Read(StringUtils::Format("{}/{:08X}", Live::Titles, id), Live::ParseDetails);
+}
+
+bool NeedsCover(const CFileItem& item)
+{
+  return !item.HasArt("poster") && !item.HasArt("boxfront");
+}
+
+std::string FetchCover(uint32_t id)
+{
+  using XFILE::CFile;
+  const auto base = CSpecialProtocol::TranslatePath(
+      StringUtils::Format("special://profile/insignia-{:08X}", id));
+  for (const char* suffix : {".jpg", ".png"})
+    if (CFile::Exists(base + suffix))
+      return base + suffix;
+  const auto details = TitleDetails(id);
+  for (const auto* url : {&details.front, &details.icon})
+  {
+    if (url->empty())
+      continue;
+    try
+    {
+      const auto bytes = KODI::Xbox::AddonUI::Get(*url, 2 * 1024 * 1024);
+      const bool png = bytes.compare(0, 8, "\x89PNG\r\n\x1a\n") == 0;
+      if (!png && bytes.compare(0, 3, "\xff\xd8\xff") != 0)
+        continue;
+      const auto path = base + (png ? ".png" : ".jpg");
+      const auto temp = base + ".tmp";
+      CFile file;
+      if (!file.OpenForWrite(temp, true))
+        continue;
+      const auto written = file.Write(bytes.data(), bytes.size());
+      file.Close();
+      if (written == static_cast<ssize_t>(bytes.size()) && CFile::Rename(temp, path))
+        return path;
+      CFile::Delete(temp);
+    }
+    catch (const std::exception& e)
+    {
+      CLog::Log(LOGDEBUG, "Insignia cover unavailable: {}", e.what());
+    }
+  }
+  return {};
+}
+} // namespace
+
+struct CGUIWindowPrograms::InsigniaSnapshot
+{
+  Clock::time_point started{Clock::now()};
+  std::vector<Live::Entry> entries;
+  uint32_t id{};
+  Live::Details details;
+  std::string cover;
+  std::atomic<bool> ready{false};
+};
+
+void CGUIWindowPrograms::RefreshInsignia()
+{
+  m_insignia = std::make_shared<InsigniaSnapshot>();
+  CServiceBroker::GetJobManager()->Submit([snapshot = m_insignia] {
+    for (auto& entry : ActiveTitles())
+      if (entry.active)
+        snapshot->entries.push_back(std::move(entry));
+    snapshot->ready = true;
+  });
+}
+
+// Fill missing posters one at a time. The worker never touches a GUI item.
+// Prefer the highlighted game, then walk the rest of the loaded page at idle.
+void CGUIWindowPrograms::FillInsigniaCovers(const CFileItemPtr& focused)
+{
+  if (m_cover)
+  {
+    if (!m_cover->ready)
+      return;
+    auto item = m_coverItem.lock();
+    if (item && !m_cover->cover.empty() && NeedsCover(*item) &&
+        item->GetProperty("game.insignia.id").asInteger() == m_cover->id)
+    {
+      const auto& path = m_cover->cover;
+      item->SetArt("poster", path);
+      item->SetArt("boxfront", path);
+      if (!item->HasArt("thumb"))
+        item->SetArt("thumb", path);
+      if (!item->HasArt("icon") || item->GetArt("icon") == "DefaultProgram.png")
+        item->SetArt("icon", path);
+      item->SetArt("wall", CTextureUtils::GetWrappedImageURL(path, "gamewall"));
+      item->SetInvalid();
+    }
+    m_cover.reset();
+  }
+  if (m_vecItems->IsEmpty())
+    return;
+  if (m_coverFirst.lock() != (*m_vecItems)[0])
+  {
+    m_coverFirst = (*m_vecItems)[0];
+    m_coverNext = 0;
+    m_attemptedCovers.clear();
+  }
+  if (Clock::now() < m_nextCover || Clock::now() - m_selectionChanged < std::chrono::milliseconds(400))
+    return;
+  auto queue = [&](const CFileItemPtr& game) {
+    const uint32_t id = game->GetProperty("game.insignia.id").asInteger();
+    if (!id || !NeedsCover(*game) || !Live::Find(id) || !m_attemptedCovers.insert(id).second)
+      return false;
+    m_coverItem = game;
+    m_cover = std::make_shared<InsigniaSnapshot>();
+    m_cover->id = id;
+    m_nextCover = Clock::now() + std::chrono::seconds(2);
+    CServiceBroker::GetJobManager()->Submit([snapshot = m_cover] {
+      try
+      {
+        snapshot->cover = FetchCover(snapshot->id);
+      }
+      catch (const std::exception& e)
+      {
+        CLog::Log(LOGDEBUG, "Insignia cache unavailable: {}", e.what());
+      }
+      snapshot->ready = true;
+    });
+    return true;
+  };
+  if (focused && NeedsCover(*focused) && queue(focused))
+    return;
+  // Bound work per frame even for a large unpaged library.
+  for (int i = 0; i < 8 && m_coverNext < m_vecItems->Size(); ++i)
+    if (queue((*m_vecItems)[m_coverNext++]))
+      break;
+}
+
+void CGUIWindowPrograms::UpdateInsignia(CFileItem* item)
+{
+  const uint32_t id = item ? item->GetProperty("game.insignia.id").asInteger() : 0;
+  if (id != m_insigniaFocus)
+  {
+    m_insigniaFocus = id;
+    m_insigniaReady = false;
+    SetProperty("InsigniaBadge", id ? "Insignia" : "");
+  }
+  if (!id || Clock::now() - m_selectionChanged < std::chrono::milliseconds(300))
+    return;
+  // Keep one request in flight even when scrolling through many games.
+  if (m_title && !m_title->ready)
+    return;
+  if (!m_title || m_title->id != id || Clock::now() - m_title->started >= std::chrono::minutes(1))
+  {
+    m_title = std::make_shared<InsigniaSnapshot>();
+    m_title->id = id;
+    m_insigniaReady = false;
+    SetProperty("InsigniaBadge", "Insignia");
+    CServiceBroker::GetJobManager()->Submit([snapshot = m_title] {
+      snapshot->details = TitleDetails(snapshot->id);
+      snapshot->ready = true;
+    });
+    return;
+  }
+  if (m_insigniaReady)
+    return;
+  m_insigniaReady = true;
+  std::string label = "Insignia";
+  const auto& info = m_title->details;
+  if (info.online)
+    label += "   " + std::to_string(*info.online) + " online";
+  if (info.sessions && *info.sessions)
+    label += "   " + std::to_string(*info.sessions) + (*info.sessions == 1 ? " session" : " sessions");
+  SetProperty("InsigniaBadge", label);
+}
+
+void CGUIWindowPrograms::ShowInsigniaActivity()
+{
+  namespace AddonUI = KODI::Xbox::AddonUI;
+  RefreshInsignia();
+  if (!m_insignia->ready)
+  {
+    const auto pending = m_insignia;
+    if (!AddonUI::Run("Insignia", "Checking activity...", [pending](const auto& cancel, auto&) {
+          while (!cancel && !pending->ready)
+            std::this_thread::sleep_for(std::chrono::milliseconds(40));
+        }))
+      return;
+  }
+  const auto snapshot = m_insignia;
+  if (snapshot->entries.empty())
+  {
+    AddonUI::Notice("Insignia", "Live activity is unavailable. You can still filter supported games.");
+    return;
+  }
+  const auto& entries = snapshot->entries;
+  // Match against the same Play catalog as the overlay. Paths come only
+  // from local records, and we check the certificate again before launch.
+  std::multimap<uint32_t, std::string> installed;
+  auto collect = [&](const CFileItemPtr& item) {
+    const uint32_t id = item->GetProperty("game.insignia.id").asInteger();
+    if (id && std::any_of(entries.begin(), entries.end(), [id](const auto& entry) { return entry.id == id; }))
+      installed.emplace(id, item->GetPath());
+    return true;
+  };
+  if (UsePagedGameWall())
+  {
+    WallFilters supported{};
+    supported[GameWallFields::INSIGNIA] = {"Supported"};
+    XFILE::CConsoleDirectory().OpenWallIndex()->Visit("Xbox", false, false, 0, -1, collect, supported);
+  }
+  else
+  {
+    for (const auto& item : *m_unfilteredItems)
+      collect(item);
+  }
+  std::vector<std::string> labels;
+  for (const auto& entry : entries)
+    labels.emplace_back((installed.count(entry.id) ? "Installed - " : "") + entry.title +
+                        "   " + entry.detail);
+  int selected = 0;
+  while ((selected = AddonUI::Choose("Insignia - active players", labels, selected)) >= 0)
+  {
+    const auto& entry = entries.at(selected);
+    if (installed.count(entry.id))
+    {
+      std::vector<std::string> choices;
+      auto [first, last] = installed.equal_range(entry.id);
+      for (auto it = first; it != last; ++it)
+        choices.push_back("Launch " + it->second);
+      const int choice = AddonUI::Choose(entry.title + " - " + entry.detail, choices);
+      if (choice < 0)
+        continue;
+      const auto& path = std::next(first, choice)->second;
+      if (ReadXboxGameTitleId(path) != entry.id)
+      {
+        AddonUI::Notice(entry.title, "Installation changed. Update the game library.");
+        return;
+      }
+      auto game = std::make_shared<CFileItem>(path, false);
+      game->SetLabel(entry.title);
+      game->SetProperty("game.platform", "Xbox");
+      CGUIMessage launch(CGUIWindowPrograms::WebPlayGame, 0, 0, 0, 0, game);
+      CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(launch, WINDOW_PROGRAMS);
+      return;
+    }
+    AddonUI::Notice(entry.title, entry.detail +
+        "[CR]Active users may be outside matchmaking."
+        "[CR]Find installed games in Play with the Insignia filter.");
+  }
+}
+
+#endif
+
 void CGUIWindowPrograms::FrameMove()
 {
   CGUIMediaWindow::FrameMove();
@@ -790,6 +1088,9 @@ void CGUIWindowPrograms::FrameMove()
                     selection < m_vecItems->Size() && !(*m_vecItems)[selection]->m_bIsFolder;
   if (!show)
   {
+#ifdef KODI_XODK_APPLICATION
+    UpdateInsignia(nullptr);
+#endif
     if (!m_overviewPath.empty())
     {
 #if defined(KODI_XODK_APPLICATION) && defined(KODI_XBOX_FFMPEG)
@@ -812,6 +1113,8 @@ void CGUIWindowPrograms::FrameMove()
     SetProperty("XboxGameOverview", {});
   }
 #ifdef KODI_XODK_APPLICATION
+  UpdateInsignia((*m_vecItems)[selection].get());
+  FillInsigniaCovers((*m_vecItems)[selection]);
   if (CServiceBroker::GetPeripherals().IsTriggerDown())
   {
     if (m_badges) m_badges->stop = true;
@@ -823,6 +1126,23 @@ void CGUIWindowPrograms::FrameMove()
 #ifdef KODI_XODK_APPLICATION
   UpdateSaveBadges(view);
 #endif
+  // The live count can change after the synopsis arrives. Follow the
+  // auto-width title without restarting the marquee on unchanged frames.
+  if (view == 562)
+  {
+    auto* title = GetControl(9561);
+    auto* summary = GetControl(9562);
+    auto* count = GetControl(9563);
+    if (title && summary && count)
+    {
+      const float left = title->GetXPosition() + title->GetWidth() + 36;
+      if (summary->GetXPosition() != left)
+      {
+        summary->SetPosition(left, summary->GetYPosition());
+        summary->SetWidth(std::max(1.0f, count->GetXPosition() - left - 24));
+      }
+    }
+  }
   if (!m_overviewRequested && !m_gameOverview && std::chrono::steady_clock::now() - m_selectionChanged >=
                                   std::chrono::milliseconds(180))
   {
@@ -846,22 +1166,12 @@ void CGUIWindowPrograms::FrameMove()
       auto& text = m_gameOverview->text;
       if (view == 562)
       {
-        // The full wall has one line. Measure the settled auto-width title
-        // once per selection and reserve the fixed counter at the right.
+        // The full wall has one line.
         StringUtils::Replace(text, "\r", " ");
         StringUtils::Replace(text, "\n", " ");
         StringUtils::Replace(text, "[CR]", " ");
         StringUtils::RemoveDuplicatedSpacesAndTabs(text);
         StringUtils::Trim(text);
-        auto* title = GetControl(9561);
-        auto* summary = GetControl(9562);
-        auto* count = GetControl(9563);
-        if (title && summary && count)
-        {
-          const float left = title->GetXPosition() + title->GetWidth() + 36;
-          summary->SetPosition(left, summary->GetYPosition());
-          summary->SetWidth(std::max(1.0f, count->GetXPosition() - left - 24));
-        }
       }
       SetProperty("XboxGameOverview", text.empty() && view != 562 ? g_localizeStrings.Get(19055) : text);
     }
@@ -872,7 +1182,7 @@ void CGUIWindowPrograms::FrameMove()
 namespace
 {
 using namespace GameWallFields;
-constexpr int fieldLabels[] = {369, 515, 39333, 39334, 345, 0, 0, 39335, 39336, 39322, 0};
+constexpr int fieldLabels[] = {369, 515, 39333, 39334, 345, 0, 0, 39335, 39336, 39322, 0, 0};
 bool IsYearRange(int field)
 {
   return field == FROM_YEAR || field == TO_YEAR;
@@ -880,6 +1190,7 @@ bool IsYearRange(int field)
 
 std::string GameFilterLabel(int field)
 {
+  if (field == INSIGNIA) return "Insignia";
   if (field == PLATFORM) return "Original console";
   if (field == AVAILABILITY) return "Availability";
   if (field == METHOD) return "Version type";
@@ -887,7 +1198,7 @@ std::string GameFilterLabel(int field)
 }
 
 using Selections = std::vector<std::string>;
-using Filters = std::array<Selections, FIELD_COUNT>;
+using Filters = WallFilters;
 
 bool Accepts(const Selections& values, int field, const std::string& choice)
 {
@@ -1064,12 +1375,92 @@ void EditField(CGUIDialogSelect& dialog, int field, Filters& draft, const CFileI
 }
 
 #ifdef KODI_XODK_APPLICATION
+namespace
+{
+void ResolveCollection(WallFilters& filters)
+{
+  using namespace GameCollections;
+  filters.titleIds.clear();
+  if (filters.collection == Online)
+  {
+    auto entries = ActiveTitles();
+    if (entries.empty())
+      throw std::runtime_error("Insignia activity is unavailable. Try again later.");
+    for (const auto& entry : entries)
+      if (entry.active > 0)
+        filters.titleIds.push_back(entry.id);
+  }
+  if (filters.collection == Continue)
+  {
+    CFileItemList titles;
+    XFILE::CDirectory::GetDirectory("E:\\UDATA\\", titles, "", XFILE::DIR_FLAG_BYPASS_CACHE);
+    for (const auto& title : titles)
+    {
+      const auto id = title->GetLabel();
+      if (!title->m_bIsFolder || id.size() != 8 ||
+          id.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos)
+        continue;
+      CFileItemList slots;
+      XFILE::CDirectory::GetDirectory(title->GetPath(), slots, "", XFILE::DIR_FLAG_BYPASS_CACHE);
+      for (const auto& slot : slots)
+        if (slot->m_bIsFolder && !slot->IsParentFolder() &&
+            XFILE::CFile::Exists(URIUtils::AddFileToFolder(slot->GetPath(), "SaveMeta.xbx")))
+        {
+          filters.titleIds.push_back(static_cast<uint32_t>(std::strtoul(id.c_str(), nullptr, 16)));
+          break;
+        }
+    }
+  }
+}
+} // namespace
+
+void CGUIWindowPrograms::ChooseCollection()
+{
+  namespace UI = KODI::Xbox::AddonUI;
+  using namespace GameCollections;
+  std::vector<std::string> rows(std::begin(labels), std::end(labels));
+  rows.emplace_back("Insignia activity");
+  const auto current = m_gameFilters.collection;
+  const int selected = UI::Choose("Collections", rows, current == All ? Couch : current);
+  if (selected < 0)
+    return;
+  if (selected == Count)
+  {
+    ShowInsigniaActivity();
+    return;
+  }
+  auto draft = std::make_shared<WallFilters>(m_gameFilters);
+  draft->collection = static_cast<Kind>(selected);
+  draft->titleIds.clear();
+  if ((selected == Online || selected == Continue) &&
+      !UI::Run(labels[selected], selected == Online ? "Checking Insignia..." : "Checking saves...",
+               [draft](const auto&, auto&) { ResolveCollection(*draft); }))
+    return;
+  const auto platform = m_vecItems->GetProperty("wall.platform").asString();
+  if (selected != All &&
+      !XFILE::CConsoleDirectory().OpenWallIndex()->Count(platform, false, *draft))
+  {
+    UI::Notice(labels[selected], selected == Recent
+        ? "New games appear here for 30 days after the initial library scan."
+        : selected == Couch
+        ? "No matches. Check the filters and scan games with local player information."
+        : "No games match this collection and your current filters.");
+    return;
+  }
+  m_gameFilters = std::move(*draft);
+  m_gamePageOffset = 0;
+  OnFilterItems("");
+  if (!m_vecItems->IsEmpty())
+    m_viewControl.SetSelectedItem(0);
+  m_focusAfterFilter = !m_vecItems->IsEmpty();
+}
+
 nlohmann::json CGUIWindowPrograms::QueryGames(const nlohmann::json& args)
 {
   using Json = nlohmann::json;
   constexpr const char* allGames = "consoles://platforms/all/";
   static const std::array<std::string, FIELD_COUNT> keys = {"title", "genre", "publisher",
-      "developer", "year", "platform", "version_type", "from_year", "to_year", "feature", "availability"};
+      "developer", "year", "platform", "version_type", "from_year", "to_year", "feature", "availability", "insignia"};
   auto fieldIndex = [&](const std::string& name) -> int {
     const auto it = std::find(keys.begin(), keys.end(), name);
     if (it == keys.end()) throw -32602;
@@ -1094,7 +1485,7 @@ nlohmann::json CGUIWindowPrograms::QueryGames(const nlohmann::json& args)
   if (args.contains("sort") && (action != "search" || (sort != "last_played" && sort != "play_count")))
     throw -32602;
   if (action == "filters")
-    return {{"fields", keys}, {"unknown_value", nullptr}};
+    return {{"fields", keys}, {"collections", GameCollections::keys}, {"unknown_value", nullptr}};
   Filters filters{};
   auto criteria = args.value("filters", Json::object());
   if (!criteria.is_object()) throw -32602;
@@ -1116,6 +1507,18 @@ nlohmann::json CGUIWindowPrograms::QueryGames(const nlohmann::json& args)
       if (value.empty()) throw -32602;
       filters[field].push_back(value);
     }
+  }
+  if (args.contains("collection"))
+  {
+    if (action != "search" && action != "show_results" && action != "filter_values")
+      throw -32602;
+    const auto name = args.at("collection").get<std::string>();
+    const auto& names = GameCollections::keys;
+    auto it = std::find(std::begin(names), std::end(names), name);
+    if (it == std::end(names))
+      throw -32602;
+    filters.collection = static_cast<GameCollections::Kind>(it - std::begin(names));
+    ResolveCollection(filters);
   }
   const int offset = args.value("offset", 0), limit = args.value("limit", 20);
   if (offset < 0 || limit < 1 || limit > 50) throw -32602;
@@ -1317,9 +1720,31 @@ nlohmann::json CGUIWindowPrograms::QueryGames(const nlohmann::json& args)
     }
     return result;
   };
-  auto row = [](const CFileItem& item, const XboxPlayHistory& plays) -> Json {
-    return {{"game_id", item.GetPath()}, {"title", item.GetLabel()}, {"play_count", plays.playCount},
+  std::optional<std::vector<Live::Entry>> activity;
+  auto row = [&](const CFileItem& item, const XboxPlayHistory& plays) -> Json {
+    Json result = {{"game_id", item.GetPath()}, {"title", item.GetLabel()}, {"play_count", plays.playCount},
             {"last_played", plays.lastPlayed.empty() ? Json(nullptr) : Json(plays.lastPlayed)}};
+    const uint32_t titleId = item.GetProperty("game.insignia.id").asInteger();
+    if (titleId && Live::Find(titleId))
+    {
+      if (!activity)
+        activity = ActiveTitles();
+      Json live = {{"hex_id", StringUtils::Format("{:08X}", titleId)}, {"active_user_count", nullptr}};
+      for (const auto& entry : *activity)
+        if (entry.id == titleId)
+        {
+          live["active_user_count"] = entry.active;
+          break;
+        }
+      if (action == "details")
+      {
+        const auto info = TitleDetails(titleId);
+        live["online_count"] = info.online ? Json(*info.online) : Json(nullptr);
+        live["match_sessions_count"] = info.sessions ? Json(*info.sessions) : Json(nullptr);
+      }
+      result["insignia"] = std::move(live);
+    }
+    return result;
   };
   struct RankedGame { const CFileItem* item; XboxPlayHistory plays; };
   std::vector<RankedGame> ranked;
@@ -1456,6 +1881,17 @@ nlohmann::json CGUIWindowPrograms::QueryGames(const nlohmann::json& args)
 }
 #endif
 
+void CGUIWindowPrograms::FormatAndSort(CFileItemList& items)
+{
+  // The paged query already returned preformatted items in rank order.
+  // A second title sort would scramble each page and disagree with MCP.
+  if (items.GetProperty("wall.paged").asBoolean() &&
+      (m_gameFilters.collection == GameCollections::Most ||
+       m_gameFilters.collection == GameCollections::Recent))
+    return;
+  CGUIMediaWindow::FormatAndSort(items);
+}
+
 void CGUIWindowPrograms::FormatItemLabels(CFileItemList& items, const LABEL_MASKS& masks)
 {
   // These labels already include their display formatting. Keeping the sort state
@@ -1470,6 +1906,11 @@ void CGUIWindowPrograms::FormatItemLabels(CFileItemList& items, const LABEL_MASK
 bool CGUIWindowPrograms::GetFilteredItems(const std::string& filter, CFileItemList& items)
 {
   const auto& filters = items.IsPath("consoles://library/snes/") ? m_snesFilters : m_gameFilters;
+  SetProperty("CollectionStatus", filters.collection == GameCollections::All ? "" : "On");
+  SetProperty("PlayCollection", filters.collection == GameCollections::All ? "" :
+      GameCollections::labels[filters.collection]);
+  SetProperty("InsigniaFilter", filters[INSIGNIA].empty() ? "" :
+      filters[INSIGNIA] == Selections{"Matchmaking"} ? "Matchmaking" : "On");
   if (items.GetProperty("wall.paged").asBoolean())
   {
 #if defined(KODI_XODK_APPLICATION) && defined(KODI_XBOX_FFMPEG)
@@ -1494,7 +1935,7 @@ bool CGUIWindowPrograms::GetFilteredItems(const std::string& filter, CFileItemLi
     auto query = filters;
     if (!filter.empty() && query[TITLE].empty()) query[TITLE] = {filter};
     const bool descending = m_guiState && m_guiState->GetSortOrder() == SortOrderDescending;
-    const bool firstPage = !m_gamePageOffset && !descending && m_unfilteredItems->HasProperty("wall.total") &&
+    const bool firstPage = query.collection == GameCollections::All && !m_gamePageOffset && !descending && m_unfilteredItems->HasProperty("wall.total") &&
         std::all_of(query.begin(), query.end(), [](const auto& choices) { return choices.empty(); });
     auto db = firstPage ? nullptr : XFILE::CConsoleDirectory().OpenWallIndex();
     const int count = firstPage ? m_unfilteredItems->GetProperty("wall.total").asInteger() :
@@ -1519,7 +1960,7 @@ bool CGUIWindowPrograms::GetFilteredItems(const std::string& filter, CFileItemLi
     else
       ReadWallPage(*db, items, platform, descending, m_gamePageOffset, GameWallPageSize(), query);
     if (count > m_gamePageOffset + GameWallPageSize()) pageLink(m_gamePageOffset + GameWallPageSize(), false);
-    if (!count && firstPage && items.IsPath("consoles://platforms/all/"))
+    if (!count && firstPage && filters[INSIGNIA].empty() && items.IsPath("consoles://platforms/all/"))
     {
       auto get = std::make_shared<CFileItem>("consoles://platforms/get/", true);
       get->SetLabel("Get games");
@@ -1554,7 +1995,7 @@ bool CGUIWindowPrograms::GetFilteredItems(const std::string& filter, CFileItemLi
     items.ClearItems();
     items.Append(matches);
   }
-  if (items.IsPath("consoles://platforms/all/") && items.IsEmpty() && filter.empty() &&
+  if (items.IsPath("consoles://platforms/all/") && items.IsEmpty() && filters.collection == GameCollections::All && filters[INSIGNIA].empty() && filter.empty() &&
       std::all_of(filters.begin(), filters.end(), [](const auto& field) { return field.empty(); }))
   {
     auto get = std::make_shared<CFileItem>("consoles://platforms/get/", true);
@@ -1681,6 +2122,8 @@ void CGUIWindowPrograms::EditGameFilters(bool quickTitle)
 bool CGUIWindowPrograms::OnMessage(CGUIMessage& message)
 {
 #ifdef KODI_XODK_APPLICATION
+  if (message.GetMessage() == GUI_MSG_WINDOW_DEINIT)
+    UpdateInsignia(nullptr);
   if (message.GetMessage() == WebPlayGame && message.GetItem())
   {
     LaunchLibraryGame(std::static_pointer_cast<CFileItem>(message.GetItem()), false, message.GetParam1() != 0);
@@ -1759,6 +2202,23 @@ bool CGUIWindowPrograms::OnMessage(CGUIMessage& message)
       {
         m_preview.Clear();
         AuditGameMedia(*m_vecItems);
+        return true;
+      }
+#endif
+#ifdef KODI_XODK_APPLICATION
+      if (message.GetSenderId() == 640)
+      {
+        auto& selected = m_gameFilters[INSIGNIA];
+        selected = selected.empty() ? Selections{"Supported"} : Selections{};
+        m_gamePageOffset = 0;
+        OnFilterItems("");
+        if (!m_vecItems->IsEmpty()) m_viewControl.SetSelectedItem(0);
+        m_focusAfterFilter = !m_vecItems->IsEmpty();
+        return true;
+      }
+      if (message.GetSenderId() == 641)
+      {
+        ChooseCollection();
         return true;
       }
 #endif

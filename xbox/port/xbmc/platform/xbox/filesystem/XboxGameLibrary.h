@@ -2,6 +2,7 @@
 #pragma once
 
 #include <map>
+#include <optional>
 #include <cstdint>
 #include <vector>
 #include <string>
@@ -34,6 +35,7 @@ struct XboxGameDetails
   XboxInstallArt art;
   int64_t installStamp{-1};
   std::string preview;
+  std::optional<uint32_t> certificateId;
 };
 
 // Reads a profile-local Redux catalog, if present, and overlays this profile's launch history.

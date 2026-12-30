@@ -38,6 +38,18 @@
         <gamepreview>$PARAM[focused]</gamepreview>
         <aspectratio>keep</aspectratio><texture background="true">$VAR[XboxGameWallImage]</texture>
       </control>
+      <!-- Mark supported covers even when the network is unavailable. -->
+      <control type="image">
+        <visible>!String.IsEmpty(ListItem.Property(game.insignia.id))</visible>
+        <left>$PARAM[margin]</left><top>$PARAM[margin]</top><width>112</width><height>36</height>
+        <texture colordiffuse="EC103C33">colors/white.png</texture>
+      </control>
+      <control type="label">
+        <visible>!String.IsEmpty(ListItem.Property(game.insignia.id))</visible>
+        <left>$PARAM[margin]</left><top>$PARAM[margin]</top><width>112</width><height>36</height>
+        <font>font10</font><align>center</align><aligny>center</aligny>
+        <textcolor>FF99F6CE</textcolor><label>Insignia</label>
+      </control>
     </definition>
   </include>
   <variable name="XboxAddonBreadcrumb">

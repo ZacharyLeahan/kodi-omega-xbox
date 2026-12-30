@@ -19,6 +19,7 @@
 #include "guilib/GUIMessage.h"
 #endif
 
+#include "platform/xbox/filesystem/GameCollections.h"
 #include "ThumbLoader.h"
 #include "dialogs/GUIDialogProgress.h"
 #include "windows/GUIMediaWindow.h"
@@ -82,7 +83,7 @@ private:
   CGamePreview m_preview;
   std::unique_ptr<CTexture> m_saveBookmark;
 #endif
-  using GameFilters = std::array<std::vector<std::string>, 11>;
+  using GameFilters = WallFilters;
   int m_gamePageOffset{};
   std::string m_randomGame; // Select this game once its console opens.
   unsigned int m_libraryRevision{};
@@ -95,6 +96,7 @@ private:
   void DoRender() override;
   void HoldVisibleWallCovers();
   void EditGameFilters(bool quickTitle = false);
+  void FormatAndSort(CFileItemList& items) override;
   void FormatItemLabels(CFileItemList& items, const LABEL_MASKS& masks) override;
   bool GetFilteredItems(const std::string& filter, CFileItemList& items) override;
 #ifdef KODI_XODK_APPLICATION
@@ -113,6 +115,19 @@ private:
   void WarmWallSizes();
   void ReleaseWallSizes();
   void ChangeCoverSize(int direction);
+  struct InsigniaSnapshot;
+  std::shared_ptr<InsigniaSnapshot> m_insignia, m_title, m_cover;
+  std::weak_ptr<CFileItem> m_coverItem, m_coverFirst;
+  std::chrono::steady_clock::time_point m_nextCover{};
+  std::set<uint32_t> m_attemptedCovers;
+  int m_coverNext{};
+  void FillInsigniaCovers(const CFileItemPtr& focused);
+  uint32_t m_insigniaFocus{};
+  bool m_insigniaReady{};
+  void RefreshInsignia();
+  void UpdateInsignia(CFileItem* item);
+  void ShowInsigniaActivity();
+  void ChooseCollection();
   struct BadgeBatch;
   std::shared_ptr<BadgeBatch> m_badges;
   std::weak_ptr<CGUIListItem> m_badgeFirst;
