@@ -49,6 +49,25 @@ Run `python3 -B xbox/tools/test_settings.py` to check the hub, packaged labels, 
 
 **🟡 Movie identity repairs.** Choosing a poster could leave an old year and synopsis because the scanner skipped populated fields. Confirming a different match now saves the poster, IMDb ID, title, year, synopsis and genres together. Watch showed the corrected movie immediately on hardware and the next scan found no conflict. Only four of thirteen filenames exposed an identity for comparison. Older posters with hashed names still need visual review.
 
+## Native movie and TV scraping on XODK
+
+⬜ **First milestone — automatic movie and TV metadata.** Run **Update library** on the Xbox and get movie, series and episode details without preparing local NFOs or artwork on a PC. Follow the [native C++ design principle](../README.md#design-principles).
+
+Use Team Kodi’s [TMDB movie scraper](../addons/metadata.themoviedb.org.python/python/scraper.py) and [TV scraper](../addons/metadata.tvshows.themoviedb.org.python/libs/actions.py) as behavior references. Nikola Antonić (antonic901) credited astarivi for the Clang approach in [Xodi / XBMC4Xbox Redux PR #281](https://github.com/antonic901/xbmc4xbox-redux/pull/281). That work shows how Redux hosts Python. Omega will implement the selected features directly in C++ and keep Python out of the Xbox package.
+
+### Implementation plan
+
+1. **Movies.** Extend the [native Cinemeta lookup](xodk/application/movies/MovieArt.cpp) to read available ratings, cast, directors, writers and runtime from the existing response. Allow metadata refresh even when a poster exists. Preserve user-selected artwork, local metadata and playback progress.
+2. **TV shows.** Match a series once, retain its provider ID and map local season and episode numbers to the provider’s episode list. Save titles, plots, air dates and thumbnails through Kodi’s library. Leave ambiguous matches for review and keep local NFO scans available.
+3. **Resource limits.** Reuse the Xbox network and artwork cache. Bound memory use for long series, allow cancellation and keep the last good library data on a failed refresh. Check the staged Xbox package for Python scripts, add-ons and interpreter binaries.
+
+### First hardware acceptance test
+
+- Start with fresh profiles on Windows Omega and a physical Xbox in a separate application directory. Use one movie named by title and year and three episodes across two seasons named with `SxxEyy`. Omit NFOs, artwork and prebuilt databases.
+- Run the TMDB add-ons on Windows and the native scan on Xbox. Verify the intended matches, posters, movie credits, season grouping, episode names, numbers and plots. Record provider differences separately from missing functionality.
+- Rescan, restart offline and verify one movie, one show and exactly three episodes with cached artwork. Check that a failed refresh preserves manual poster choices and resume points. Reconnect, retry and play a movie and an episode with sound.
+- Record the XBE hash, SDK revision, providers, scan logs and HDMI evidence. Compare scan time and minimum free RAM against the previous Xbox build on the same files. Check memory after repeated scans and during playback. Report 64 MiB and 128 MiB separately and identify emulator runs.
+
 ## What this fork adds beyond stock Windows Kodi 21.3
 
 The [Xbox add-on browser](README.md#xbox-add-ons) uses Estuary and the existing add-on window. Its tools are native. Support for a curated game or sound package does not establish Python or binary add-on compatibility. See [controller and memory checks](ADDON-PARITY.md#builds-and-regression-results).
