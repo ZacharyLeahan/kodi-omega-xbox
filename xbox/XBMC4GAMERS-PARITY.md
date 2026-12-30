@@ -58,6 +58,22 @@ Rocky5’s published synopsis example gives both projects the same inputs. Use a
 | **🔍 Unverified** | Cover geometry | The wall should prefer `artwork/poster_small.jpg`. Check the information screen separately before claiming support for the rest of the artwork set. |
 | **🟡 Partial** | Local players and System Link | A fresh scan indexed comma-separated XBMC4Gamers fields and repeated Redux fields as individual labels. In a three-installation xemu fixture, **Players 1-4** matched two games. Adding a publisher narrowed the wall to one. Restarting the guest and reapplying both filters returned the same results. On hardware, adding a publisher narrowed the player-count filter. After a restart, the predicted count still matched the displayed covers and the controller could select the next result. |
 
+**Play collections, December 30, 2026.** The 128 MiB xemu test used a disposable
+library with synthetic metadata, save and history records. The first 18 installs
+established the baseline. Adding a nineteenth returned just that game under Recently
+added. Couch multiplayer matched six, or five combined with Insignia. A System
+Link and online-only fixture stayed out. Continue playing matched one Xbox slot,
+Never played returned 16 and Most played showed the same 12, 6, 2 launch order
+on the wall and in MCP. The tested XBE SHA-256 was
+`f8e05ca616de9db7614ecf7ac01c98005abb4eabb2749c70575a43a045c529b0`.
+
+Online now showed three installed games through MCP and on the wall on the
+preceding build `b9d9fc8111078492fb6859e8813b6adf5895bee252af118acf9f4bf7ec2c4eab`.
+The final build returned unavailable on a boot without Insignia connectivity.
+Repeat with live service access on hardware and verify against real local
+player labels, save slots and a large library. The fixture checks the filters,
+not the games' actual multiplayer features.
+
 Cover workers can release a GPU texture while holding the artwork list lock. The GUI can request that list while holding the graphics lock. The Xbox renderer now queues texture IDs for deletion under a separate lock. In a 64 MiB xemu probe, the old lock order blocked the worker for the full 500 ms observation. The new path completed in 1 ms while the GUI still held the graphics lock. The separate deletion lock alone still allowed an intermittent freeze on the physical Xbox. The Games filter now requests one cover per GUI frame and holds the prepared covers through the first wall draw. Ten rapid combined-filter applications passed in 64 MiB xemu. The same retail filter passed on two launches with the updated cover handling. These runs do not identify the exact instruction that caused the earlier freeze.
 
 **🟡 Partial · Cover loading during trigger scrolling.** On the Omega 64 MiB xemu Games wall, skipping offscreen preloads kept the settled covers and labels pixel-identical at the sampled position. Across 30 releases matched for visible cover count, the median time for the covers to settle fell from 855 to 541 ms. The test used Omega's 966-entry fixture. A matched native-library run in XBMC4Gamers would be needed to compare the two dashboards’ scrolling speeds. [Artwork measurements](KODI4XBOX-PARITY.md#ten-pass-artwork-and-home-control)

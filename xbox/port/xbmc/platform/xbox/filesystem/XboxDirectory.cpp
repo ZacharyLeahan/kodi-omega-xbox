@@ -355,6 +355,7 @@ bool CXboxGamesDirectory::ReadGames(const CURL& url, CFileItemList& items, const
                             candidate.details->certificateId
                         ? *candidate.details->certificateId
                         : ReadXboxGameTitleId(launcher);
+    game->SetProperty("game.xbox.id", static_cast<int64_t>(id));
     if (const auto* match = KODI::Xbox::Insignia::Find(id))
     {
       game->SetProperty("game.insignia.id", static_cast<int64_t>(id));

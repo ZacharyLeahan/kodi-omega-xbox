@@ -307,9 +307,27 @@ When a title supplies features, **Game features** groups games by their metadata
 such as Local multiplayer or System Link. Omega reads both Redux feature columns and
 repeated `generalfeature` and `onlinefeature` elements in local game metadata.
 
+In **Play → Xbox** or **All games**, open the side menu and choose **Collections**.
+**Couch multiplayer** is highlighted first. It looks for local player counts of
+two to four, local multiplayer, local co-op or split-screen metadata. System Link
+and online features alone do not qualify. Games without local player metadata can
+be missing. Choose **Update library** after adding game descriptions.
+
+- **Online now** checks installed games for positive Insignia activity when selected.
+- **Continue playing** finds Xbox SaveMeta.xbx slots and indexed SNES saves.
+  Xbox games load saves through their own menus.
+- **Never played** uses recorded history, which may omit launches from other dashboards.
+- **Most played** ranks up to 25 games by launch count within the current filters.
+- **Recently added** tracks newly indexed installs for 30 days after the initial scan.
+
+Choose **All games** in Collections to remove the collection and retain other filters.
+MCP accepts the same choices through the games tool, for example
+`{"action":"search","collection":"couch_multiplayer","filters":{"insignia":["Supported"]}}`.
+Use `show_results` to put the matches on the TV. The `filters` action lists the collection keys.
+
 In **Play → Xbox**, look for Insignia badges on supported games. Highlight a game for
 its player count when available. Open the side menu and select **Insignia** to show
-only supported games. Select it again to clear, or open **Insignia activity** for active games.
+only supported games. Select it again to clear, or open **Collections → Insignia activity** for active games.
 [Catalog matching, MCP examples and limitations](INSIGNIA.md)
 
 Use the context menu on an installed game to add it to **Favourites**. Omega can launch

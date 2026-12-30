@@ -2,6 +2,7 @@
 #pragma once
 
 #include "FileItem.h"
+#include "GameCollections.h"
 #include "XboxGameLibrary.h"
 
 #include <array>
@@ -34,7 +35,7 @@ enum FilterField
 inline const std::string missing(1, '\x01');
 std::vector<std::string> Values(const CFileItem& item, int field);
 } // namespace GameWallFields
-using WallFilters = std::array<std::vector<std::string>, GameWallFields::FIELD_COUNT>;
+static_assert(WallFilters::fieldCount == GameWallFields::FIELD_COUNT);
 class GameWallIndex
 {
 public:
@@ -47,7 +48,7 @@ public:
   // The stamp of the last complete build, or empty if none finished.
   std::string Stamp();
   void Begin();
-  void Finish(const std::string& generation);
+  void Finish(const std::string& generation, GameWallIndex* previous = nullptr);
   CFileItemPtr Find(const std::string& key);
   void Store(const std::string& key, CFileItem& item);
   using Visitor = std::function<bool(const CFileItemPtr&)>;
@@ -95,6 +96,7 @@ private:
   sqlite3_stmt* m_lookup{};
   sqlite3_stmt* m_store{};
   sqlite3_stmt* m_alias{};
+  sqlite3_stmt* m_collection{};
 };
 
 void ReadWallPage(GameWallIndex& db,

@@ -22,7 +22,7 @@ revision, installed updates or whether a game has a joinable lobby.
 
 After focus settles for 300 ms, Play checks the selected title through the
 [Insignia v2 API](https://insignia.live/api/v2/titles/4D530064). Online users can
-be outside matchmaking. The session figure counts matches. **Insignia activity**
+be outside matchmaking. The session figure counts matches. **Collections → Insignia activity**
 lists games with active users from the [title list](https://insignia.live/api/v2/titles?sort=active_user_count).
 Choose an installed title and confirm the local path to launch. Join inside the game.
 Neither endpoint provides the previous homepage event calendar.

@@ -1078,7 +1078,7 @@ void LogWallIndexChange(const std::string& before, const std::string& after)
 
 std::string WallIndexGeneration(bool& ignoreArticles)
 {
-  auto generation = XFILE::CXboxGamesDirectory::CacheContext(true) + "|insignia-1";
+  auto generation = XFILE::CXboxGamesDirectory::CacheContext(true) + "|collections-1";
   for (const char* path : {"special://profile/emulators.tsv", "special://profile/cartridge-art.tsv",
                            "special://profile/game-previews.tsv", "special://profile/game-ports.xml",
                            "special://database/XboxGameMetadata.db", "special://database/MyPrograms1.db",
@@ -1186,7 +1186,10 @@ std::unique_ptr<GameWallIndex> XFILE::CConsoleDirectory::BuildWallIndex(
   CFileItemList unused;
   if (!ReadDirectory(CURL("consoles://library/"), unused, {}, db.get(), onRecord))
     throw std::runtime_error("Cannot index the Games library");
-  db->Finish(generation);
+  {
+    GameWallIndex prior(ignoreArticles, WallIndexFiles[current]);
+    db->Finish(generation, previous.empty() ? nullptr : &prior);
+  }
   UseWallIndexFile(next);
   {
     auto fresh = db->PlatformCounts();

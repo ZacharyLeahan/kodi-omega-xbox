@@ -19,6 +19,7 @@
 #include "guilib/GUIMessage.h"
 #endif
 
+#include "platform/xbox/filesystem/GameCollections.h"
 #include "ThumbLoader.h"
 #include "dialogs/GUIDialogProgress.h"
 #include "windows/GUIMediaWindow.h"
@@ -82,7 +83,7 @@ private:
   CGamePreview m_preview;
   std::unique_ptr<CTexture> m_saveBookmark;
 #endif
-  using GameFilters = std::array<std::vector<std::string>, 12>;
+  using GameFilters = WallFilters;
   int m_gamePageOffset{};
   std::string m_randomGame; // Select this game once its console opens.
   unsigned int m_libraryRevision{};
@@ -95,6 +96,7 @@ private:
   void DoRender() override;
   void HoldVisibleWallCovers();
   void EditGameFilters(bool quickTitle = false);
+  void FormatAndSort(CFileItemList& items) override;
   void FormatItemLabels(CFileItemList& items, const LABEL_MASKS& masks) override;
   bool GetFilteredItems(const std::string& filter, CFileItemList& items) override;
 #ifdef KODI_XODK_APPLICATION
@@ -125,6 +127,7 @@ private:
   void RefreshInsignia();
   void UpdateInsignia(CFileItem* item);
   void ShowInsigniaActivity();
+  void ChooseCollection();
   struct BadgeBatch;
   std::shared_ptr<BadgeBatch> m_badges;
   std::weak_ptr<CGUIListItem> m_badgeFirst;

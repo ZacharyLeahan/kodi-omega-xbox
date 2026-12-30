@@ -9,6 +9,7 @@
 #include "utils/StringUtils.h"
 
 #include <algorithm>
+#include <ctime>
 #include <stdexcept>
 
 namespace GameWallFields
@@ -107,11 +108,40 @@ std::string Tokens(const CFileItem& item, unsigned field)
     return values.front();
   return '\x1f' + StringUtils::Join(values, "\x1f") + '\x1f';
 }
+void LoadScores(sqlite3* db)
+{
+  // History changes after every launch; the library and its variant paths do not.
+  Exec(db,
+       "CREATE TEMP TABLE IF NOT EXISTS scores(k TEXT PRIMARY KEY, played TEXT, plays INTEGER);"
+       "DELETE FROM scores");
+  auto record = Prepare(db, "INSERT INTO scores SELECT k,?,? FROM paths WHERE path=? "
+                              "ON CONFLICT(k) DO UPDATE SET played=max(played,excluded.played),"
+                              "plays=plays+excluded.plays");
+  for (const auto& [path, plays] : ReadXboxPlayHistory())
+  {
+    sqlite3_reset(record.get());
+    Bind(record.get(), 1, plays.lastPlayed);
+    sqlite3_bind_int64(record.get(), 2, plays.playCount);
+    Bind(record.get(), 3, path);
+    Next(record.get());
+  }
+}
+
+std::string WallOrder(const WallFilters& filters, bool descending)
+{
+  std::string sql = " ORDER BY ";
+  if (filters.collection == GameCollections::Most)
+    sql += "(SELECT plays FROM scores WHERE scores.k=games.k) DESC,";
+  if (filters.collection == GameCollections::Recent)
+    sql += "(SELECT added FROM collections WHERE collections.k=games.k) DESC,";
+  return sql + (descending ? "title DESC,k DESC" : "title,k");
+}
+
 struct Predicate
 {
   std::string sql;
   std::vector<std::string> binds;
-  Predicate(const std::string& platform,
+  Predicate(sqlite3* db, const std::string& platform,
             bool discovery,
             const WallFilters& filters,
             bool includeCatalog = false)
@@ -123,6 +153,29 @@ struct Predicate
     {
       sql += " AND platform=?";
       binds.push_back(platform);
+    }
+    using namespace GameCollections;
+    if (filters.collection != All)
+      sql += " AND installed=1";
+    if (filters.collection == Couch)
+      sql += " AND k IN (SELECT k FROM collections WHERE couch=1)";
+    else if (filters.collection == Recent)
+      sql += " AND k IN (SELECT k FROM collections WHERE added>0 AND added>=" +
+             std::to_string(std::time(nullptr) - 30 * 86400) + ")";
+    else if (filters.collection == Online || filters.collection == Continue)
+    {
+      // IDs are unsigned certificate numbers, never caller-supplied SQL.
+      std::string ids = "0";
+      for (uint32_t id : filters.titleIds)
+        ids += "," + std::to_string(id);
+      sql += " AND k IN (SELECT k FROM collections WHERE (xid>0 AND xid IN (" + ids + "))" +
+             (filters.collection == Continue ? " OR saved=1)" : ")");
+    }
+    else if (filters.collection == Most || filters.collection == Never)
+    {
+      LoadScores(db);
+      if (filters.collection == Never)
+        sql += " AND k NOT IN (SELECT k FROM scores WHERE plays>0 OR played>'')";
     }
     for (unsigned field = 0; field < filters.size(); ++field)
     {
@@ -149,6 +202,11 @@ struct Predicate
       }
       sql += ")";
     }
+    // Rank within the current platform and filters so another console cannot
+    // crowd the entire Xbox selection out of the top 25.
+    if (filters.collection == Most)
+      sql = " WHERE k IN (SELECT k FROM games JOIN scores USING(k)" + sql +
+            " AND plays>0 ORDER BY plays DESC,played DESC,k LIMIT 25)";
   }
   void Apply(sqlite3_stmt* stmt) const
   {
@@ -218,6 +276,9 @@ GameWallIndex::GameWallIndex(bool ignoreArticles, const std::string& file)
     if (sqlite3_table_column_metadata(m_db, nullptr, "games", "f11", nullptr, nullptr,
                                       nullptr, nullptr, nullptr) != SQLITE_OK)
       Exec(m_db, "ALTER TABLE games ADD COLUMN f11");
+    Exec(m_db, "CREATE TABLE IF NOT EXISTS collections(k TEXT PRIMARY KEY,couch INTEGER,"
+               "xid INTEGER,saved INTEGER,added INTEGER) WITHOUT ROWID");
+    m_collection = Prepare(m_db, "INSERT OR REPLACE INTO collections VALUES(?,?,?,?,0)").release();
     m_alias = Prepare(m_db, "INSERT OR IGNORE INTO paths VALUES(?,?)").release();
     m_lookup = Prepare(m_db, "SELECT path,f0,data FROM games WHERE k=?").release();
     m_store =
@@ -225,6 +286,7 @@ GameWallIndex::GameWallIndex(bool ignoreArticles, const std::string& file)
   }
   catch (...)
   {
+    sqlite3_finalize(m_collection);
     sqlite3_finalize(m_alias);
     sqlite3_finalize(m_lookup);
     sqlite3_close(m_db);
@@ -233,6 +295,7 @@ GameWallIndex::GameWallIndex(bool ignoreArticles, const std::string& file)
 }
 GameWallIndex::~GameWallIndex()
 {
+  sqlite3_finalize(m_collection);
   sqlite3_finalize(m_alias);
   sqlite3_finalize(m_lookup);
   sqlite3_finalize(m_store);
@@ -249,10 +312,26 @@ std::string GameWallIndex::Stamp()
 }
 void GameWallIndex::Begin()
 {
-  Exec(m_db, "BEGIN IMMEDIATE; DELETE FROM paths; DELETE FROM games; DELETE FROM stamp");
+  Exec(m_db, "BEGIN IMMEDIATE; DELETE FROM paths; DELETE FROM collections; DELETE FROM games; DELETE FROM stamp");
 }
-void GameWallIndex::Finish(const std::string& generation)
+void GameWallIndex::Finish(const std::string& generation, GameWallIndex* previous)
 {
+  // First scan establishes a baseline. Carry discovery times across the two
+  // alternating indexes, including a pre-collections index with no timestamps.
+  if (previous)
+  {
+    Exec(m_db, ("UPDATE collections SET added=" + std::to_string(std::time(nullptr))).c_str());
+    auto prior = Prepare(previous->m_db, "SELECT games.k,coalesce(added,0) FROM games "
+                                       "LEFT JOIN collections USING(k) WHERE installed=1");
+    auto retain = Prepare(m_db, "UPDATE collections SET added=? WHERE k=?");
+    while (Next(prior.get()))
+    {
+      sqlite3_reset(retain.get());
+      sqlite3_bind_int64(retain.get(), 1, sqlite3_column_int64(prior.get(), 1));
+      Bind(retain.get(), 2, Text(prior.get(), 0));
+      Next(retain.get());
+    }
+  }
   // Phone typeahead reads these five short lists together. Avoid five scans
   // of the full launch records every time a client opens the search box.
   Exec(m_db, "DELETE FROM suggestions");
@@ -294,6 +373,19 @@ void GameWallIndex::Store(const std::string& key, CFileItem& item)
   for (unsigned i = 0; i < FIELD_COUNT; ++i)
     Bind(m_store, 8 + i, Tokens(item, i));
   Next(m_store);
+  bool couch = GameCollections::CouchLabel(item.GetProperty("game.players").asString(), true);
+  bool saved = false;
+  for (const auto& label : GameWallFields::Values(item, GameWallFields::FEATURE))
+  {
+    couch |= GameCollections::CouchLabel(label);
+    saved |= label == "Has a save";
+  }
+  sqlite3_reset(m_collection);
+  Bind(m_collection, 1, key);
+  sqlite3_bind_int(m_collection, 2, couch);
+  sqlite3_bind_int64(m_collection, 3, item.GetProperty("game.xbox.id").asInteger());
+  sqlite3_bind_int(m_collection, 4, saved);
+  Next(m_collection);
   auto addPath = [&](const std::string& path)
   {
     sqlite3_reset(m_alias);
@@ -314,9 +406,9 @@ void GameWallIndex::Visit(const std::string& platform,
                           const Visitor& visit,
                           const WallFilters& filters)
 {
-  Predicate where(platform, discovery, filters);
+  Predicate where(m_db, platform, discovery, filters);
   const auto sql = "SELECT path,f0,data FROM games" + where.sql +
-                   (descending ? " ORDER BY title DESC,k DESC" : " ORDER BY title,k") +
+                   WallOrder(filters, descending) +
                    " LIMIT ? OFFSET ?";
   auto stmt = Prepare(m_db, sql.c_str());
   where.Apply(stmt.get());
@@ -328,7 +420,7 @@ void GameWallIndex::Visit(const std::string& platform,
 }
 int GameWallIndex::Count(const std::string& platform, bool discovery, const WallFilters& filters)
 {
-  Predicate where(platform, discovery, filters);
+  Predicate where(m_db, platform, discovery, filters);
   auto sql = "SELECT COUNT(*) FROM games" + where.sql;
   auto stmt = Prepare(m_db, sql.c_str());
   where.Apply(stmt.get());
@@ -347,7 +439,7 @@ std::vector<std::string> GameWallIndex::Platforms()
 std::map<std::string, int> GameWallIndex::PlatformCounts()
 {
   std::map<std::string, int> result;
-  Predicate where({}, false, {});
+  Predicate where(m_db, {}, false, {});
   const auto sql = "SELECT platform, COUNT(*) FROM games" + where.sql + " GROUP BY platform";
   auto stmt = Prepare(m_db, sql.c_str());
   where.Apply(stmt.get());
@@ -358,7 +450,7 @@ std::map<std::string, int> GameWallIndex::PlatformCounts()
 
 std::pair<std::string, std::string> GameWallIndex::Random()
 {
-  Predicate where({}, false, {});
+  Predicate where(m_db, {}, false, {});
   const auto sql = "SELECT platform, path FROM games" + where.sql + " ORDER BY random() LIMIT 1";
   auto stmt = Prepare(m_db, sql.c_str());
   where.Apply(stmt.get());
@@ -381,10 +473,10 @@ void GameWallIndex::Values(unsigned field,
 {
   if (field >= filters.size())
     throw std::out_of_range("Unknown Games filter");
-  Predicate where(platform, false, filters, field == AVAILABILITY);
+  Predicate where(m_db, platform, false, filters, field == AVAILABILITY);
   const auto sql = (field == TITLE ? "SELECT " : "SELECT DISTINCT ") + std::string("f") +
                    std::to_string(field) + " FROM games" + where.sql;
-  const bool suggestions = field >= GENRE && field <= PLATFORM && platform.empty() &&
+  const bool suggestions = filters.collection == GameCollections::All && field >= GENRE && field <= PLATFORM && platform.empty() &&
                            std::all_of(filters.begin(), filters.end(),
                                        [](const auto& choices) { return choices.empty(); });
   auto stmt =
@@ -412,7 +504,7 @@ void GameWallIndex::FacetRows(unsigned field,
 {
   if (field >= filters.size())
     throw std::out_of_range("Unknown Games filter");
-  Predicate where(platform, false, filters, field == AVAILABILITY);
+  Predicate where(m_db, platform, false, filters, field == AVAILABILITY);
   auto sql = "SELECT f" + std::to_string(field) + ",installed FROM games" + where.sql;
   auto stmt = Prepare(m_db, sql.c_str());
   where.Apply(stmt.get());
@@ -436,9 +528,9 @@ void GameWallIndex::OrderedTitles(
     bool descending,
     const std::function<bool(const std::string&, const std::string&)>& visit)
 {
-  Predicate where(platform, false, filters);
+  Predicate where(m_db, platform, false, filters);
   auto sql = "SELECT f0,path FROM games" + where.sql +
-             (descending ? " ORDER BY title DESC,k DESC" : " ORDER BY title,k");
+             WallOrder(filters, descending);
   auto stmt = Prepare(m_db, sql.c_str());
   where.Apply(stmt.get());
   while (Next(stmt.get()) && visit(Text(stmt.get(), 0), Text(stmt.get(), 1)))
@@ -453,22 +545,9 @@ void GameWallIndex::VisitHistory(const WallFilters& filters,
                                  int limit,
                                  const HistoryVisitor& visit)
 {
-  // History changes after every launch; the library and its variant paths do not.
-  Exec(m_db,
-       "CREATE TEMP TABLE IF NOT EXISTS scores(k TEXT PRIMARY KEY, played TEXT, plays INTEGER);"
-       "DELETE FROM scores");
-  auto record = Prepare(m_db, "INSERT INTO scores SELECT k,?,? FROM paths WHERE path=? "
-                              "ON CONFLICT(k) DO UPDATE SET played=max(played,excluded.played),"
-                              "plays=plays+excluded.plays");
-  for (const auto& [path, plays] : ReadXboxPlayHistory())
-  {
-    sqlite3_reset(record.get());
-    Bind(record.get(), 1, plays.lastPlayed);
-    sqlite3_bind_int64(record.get(), 2, plays.playCount);
-    Bind(record.get(), 3, path);
-    Next(record.get());
-  }
-  Predicate where({}, false, filters);
+  if (filters.collection != GameCollections::Most && filters.collection != GameCollections::Never)
+    LoadScores(m_db);
+  Predicate where(m_db, {}, false, filters);
   // Sort compact keys and score columns before fetching the page's launch records.
   const auto order = std::string(byCount ? "n DESC," : "") + "played DESC,path";
   auto sql = "SELECT games.path,games.f0,games.data,page.played,page.n FROM ("
@@ -490,7 +569,17 @@ int GameWallIndex::Position(const std::string& path,
                             const WallFilters& filters,
                             bool descending)
 {
-  Predicate where(platform, false, filters);
+  Predicate where(m_db, platform, false, filters);
+  if (filters.collection == GameCollections::Most || filters.collection == GameCollections::Recent)
+  {
+    const auto sql = "SELECT path FROM games" + where.sql + WallOrder(filters, descending);
+    auto rows = Prepare(m_db, sql.c_str());
+    where.Apply(rows.get());
+    for (int i = 0; Next(rows.get()); ++i)
+      if (Text(rows.get(), 0) == path)
+        return i;
+    return -1;
+  }
   auto key = Prepare(m_db, ("SELECT title,k FROM games" + where.sql + " AND path=?").c_str());
   where.Apply(key.get());
   Bind(key.get(), where.binds.size() + 1, path);

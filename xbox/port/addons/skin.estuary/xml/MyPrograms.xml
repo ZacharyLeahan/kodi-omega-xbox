@@ -44,7 +44,7 @@
                 </control>
                 <control type="textbox">
                     <left>668</left><top>258</top><width>1192</width><height>320</height><font>font27</font>
-                    <label>$INFO[Window.Property(XboxGameOverview)]</label>
+                    <label>[COLOR FF79E7B1]$INFO[Window.Property(PlayCollection),,   ][/COLOR]$INFO[Window.Property(XboxGameOverview)]</label>
                     <autoscroll delay="9000" time="3000" repeat="9000">true</autoscroll>
                 </control>
             </control>
@@ -113,7 +113,7 @@
                     </control>
                     <control type="textbox">
                         <top>710</top><bottom>0</bottom><width>1112</width>
-                        <font>font27</font><label>$INFO[Window.Property(XboxGameOverview)]</label>
+                        <font>font27</font><label>[COLOR FF79E7B1]$INFO[Window.Property(PlayCollection),,   ][/COLOR]$INFO[Window.Property(XboxGameOverview)]</label>
                         <autoscroll delay="7500" time="3000" repeat="8000">true</autoscroll>
                     </control>
                 </control>
@@ -467,7 +467,7 @@
                     <aligny>center</aligny><font>font25</font><textcolor>FFB8CAD6</textcolor>
                     <scroll>true</scroll><scrollcontinuous>true</scrollcontinuous>
                     <scrollspeed>60</scrollspeed><scrollsuffix>     •     </scrollsuffix>
-                    <label>$INFO[Window.Property(XboxGameOverview)]</label>
+                    <label>[COLOR FF79E7B1]$INFO[Window.Property(PlayCollection),,   ][/COLOR]$INFO[Window.Property(XboxGameOverview)]</label>
                 </control>
                 <control type="label" id="9563">
                     <right>900</right><width>158</width><height>60</height>
@@ -512,10 +512,10 @@
                 </control>
             </control>
             <control type="label">
-                <visible>!String.IsEmpty(Window.Property(InsigniaFilter)) + Integer.IsEqual(Container.NumItems,0)</visible>
+                <visible>[!String.IsEmpty(Window.Property(InsigniaFilter)) | !String.IsEmpty(Window.Property(PlayCollection))] + Integer.IsEqual(Container.NumItems,0)</visible>
                 <centerleft>50%</centerleft><centertop>50%</centertop><width>1600</width><height>80</height>
                 <font>font30</font><align>center</align><aligny>center</aligny>
-                <label>No matching games. Select Insignia again to clear the filter.</label>
+                <label>No matches. Open the side menu to change your filters.</label>
             </control>
             <control type="label">
                 <visible>String.IsEqual(Container.FolderPath,consoles://platforms/get/) + Integer.IsEqual(Container.NumItems,0)</visible>
@@ -548,16 +548,17 @@
 						<label>$LOCALIZE[31020]</label>
 						<visible>Control.IsVisible(621)</visible>
 					</control>
+                    <control type="button" id="641">
+                        <include>MediaMenuItemsCommon</include>
+                        <label>Collections</label>
+                        <label2>$INFO[Window.Property(CollectionStatus)]</label2>
+                        <visible>String.IsEqual(Container.FolderPath,consoles://platforms/system/Xbox/) | String.IsEqual(Container.FolderPath,consoles://platforms/all/)</visible>
+                    </control>
                     <control type="button" id="640">
                         <include>MediaMenuItemsCommon</include>
                         <label>Insignia</label>
                         <label2>$INFO[Window.Property(InsigniaFilter)]</label2>
                         <visible>String.IsEqual(Container.FolderPath,consoles://platforms/system/Xbox/) | String.IsEqual(Container.FolderPath,consoles://platforms/all/)</visible>
-                    </control>
-                    <control type="button" id="641">
-                        <include>MediaMenuItemsCommon</include>
-                        <label>Insignia activity</label>
-                        <visible>String.IsEqual(Container.FolderPath,consoles://platforms/system/Xbox/)</visible>
                     </control>
                     <control type="button" id="639">
                         <include>MediaMenuItemsCommon</include>
