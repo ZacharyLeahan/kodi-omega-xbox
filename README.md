@@ -149,10 +149,10 @@ Each SDK has a report tracking proposed fixes, test evidence and when local work
 
 | Build | SDK version | Upstream commit | Upstream patch candidates |
 | --- | --- | --- | --- |
-| Kodi player build | Koos’s [XODK v0.1.15-BETA](https://github.com/kooscode/xodk/releases/tag/v0.1.15-BETA) | [`0e76ce855f25605b4a95b2fd147dcae5b3cfb3a2`](https://github.com/kooscode/xodk/commit/0e76ce855f25605b4a95b2fd147dcae5b3cfb3a2) | [XODK candidates](xbox/XODK-UPSTREAM-CANDIDATES.md) |
-| nxdk comparison build | XboxDev/nxdk, pinned by commit, plus local runtime and library patches | [`848bc0e9b4cfbc07905b95acd63d7a08f82f89dc`](https://github.com/XboxDev/nxdk/commit/848bc0e9b4cfbc07905b95acd63d7a08f82f89dc) | [nxdk candidates](xbox/NXDK-UPSTREAM-CANDIDATES.md) |
+| Kodi player build | Koos’s [XODK v0.1.16-BETA](https://github.com/kooscode/xodk/releases/tag/v0.1.16-BETA) | [`95f3df3fa0dda94e9c685883062b5909cacb977c`](https://github.com/kooscode/xodk/commit/95f3df3fa0dda94e9c685883062b5909cacb977c) | [XODK candidates](xbox/XODK-UPSTREAM-CANDIDATES.md) |
+| nxdk comparison build | XboxDev/nxdk, pinned by commit, plus local runtime and library patches | [`112f0f4a52076a6db1f8f67c6ca7b118cc9341e9`](https://github.com/XboxDev/nxdk/commit/112f0f4a52076a6db1f8f67c6ca7b118cc9341e9) | [nxdk candidates](xbox/NXDK-UPSTREAM-CANDIDATES.md) |
 
-The pinned nxdk runtime passed all 12 exception, RTTI and library checks in xemu. [Runtime validation](xbox/port/tools/nxdk/VALIDATION.md)
+The pinned nxdk runtime passed all 16 exception, RTTI, library and timestamp checks in xemu. The comparison app completed indexing but displayed a black screen in the same emulator. [Runtime validation](xbox/port/tools/nxdk/VALIDATION.md)
 
 The nxdk comparison build requires patches for C++ exceptions and RTTI, among other compatibility changes. [nxdk patch provenance](xbox/port/tools/nxdk/README.md)
 

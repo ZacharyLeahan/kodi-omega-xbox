@@ -1,6 +1,6 @@
 # Kodi 21.3 NXDK toolchain
 
-The comparison build pins [XboxDev/nxdk at `848bc0e9`](https://github.com/XboxDev/nxdk/commit/848bc0e9b4cfbc07905b95acd63d7a08f82f89dc) and its recursive submodules. The bootstrap applies the Kodi compatibility patches listed below. The RTTI patch uses C++17-compatible exception declarations for dynamic casts and type identification.
+The comparison build pins [XboxDev/nxdk at `112f0f4a`](https://github.com/XboxDev/nxdk/commit/112f0f4a52076a6db1f8f67c6ca7b118cc9341e9) and its recursive submodules. The bootstrap applies the Kodi compatibility patches listed below. The RTTI patch uses C++17-compatible exception declarations for dynamic casts and type identification.
 See [validation results](VALIDATION.md) for the clean build and physical Xbox
 exception/RTTI checks.
 
@@ -10,7 +10,7 @@ tests required before proposing upstream changes or retiring local patches.
 
 | Patch | Origin and purpose |
 | --- | --- |
-| `runtime.patch` | Changes from the merge base `d0ae96acc926a6c3f6254b289a1a9a3c1db182f1` to [xbmc4xbox/nxdk `6200488`](https://github.com/xbmc4xbox/nxdk/commit/6200488): C++ exception unwinding, RTTI, timezone conversion, float stub removal and zlib source fixes. Excludes fork submodule downgrades and demo programs. |
+| `runtime.patch` | Changes from the merge base `d0ae96acc926a6c3f6254b289a1a9a3c1db182f1` to [xbmc4xbox/nxdk `6200488`](https://github.com/xbmc4xbox/nxdk/commit/6200488): C++ exception unwinding, RTTI, float stub removal and zlib source fixes. Excludes fork submodule downgrades and demo programs. |
 | `libcxx.patch` | [xbmc4xbox/nxdk-libcxx `87c2941`](https://github.com/xbmc4xbox/nxdk-libcxx/commit/87c2941b84a7a67d32d8d272998e76aa3a862c54): avoid steady-clock arithmetic overflow. |
 | `pdclib.patch` | Fork changes through [xbmc4xbox/nxdk-pdclib `06690c0`](https://github.com/xbmc4xbox/nxdk-pdclib/commit/06690c033f4472cad81de9cfd1edde47bae77f11): floating-point parsing/formatting and log2 implementations, applied on top of current upstream PDCLib. Preserves upstream's later mutex and C++ stdint fixes. |
 

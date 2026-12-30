@@ -91,12 +91,12 @@ The Xbox sources come from Nikola Antonić’s separately maintained NXDK port a
 
 ## XODK application
 
-The Xbox fork also builds the full Kodi Omega application with XODK 0.1.15-BETA,
+The Xbox fork also builds the full Kodi Omega application with XODK 0.1.16-BETA,
 SDL3 and its OpenGL implementation. Use LLVM 21.1.8, NASM, GNU patch, the matching SDK source
 checkout with its lwIP submodule initialized, and a clean FFmpeg n9.1 source tree.
 
-    # Extract the v0.1.15-BETA release archive, then fetch its matching source.
-    git clone --branch v0.1.15-BETA --depth 1 https://github.com/kooscode/xodk.git /absolute/path/to/xodk-sources
+    # Extract the v0.1.16-BETA release archive, then fetch its matching source.
+    git clone --branch v0.1.16-BETA --depth 1 https://github.com/kooscode/xodk.git /absolute/path/to/xodk-sources
     git -C /absolute/path/to/xodk-sources submodule update --init third_party/lwip
     export XODK_SDK=/absolute/path/to/installed/xodk
     export XODK_SOURCE=/absolute/path/to/xodk-sources
@@ -104,14 +104,10 @@ checkout with its lwIP submodule initialized, and a clean FFmpeg n9.1 source tre
     python3 xbox/tools/xssh-xodk/build.py --xssh /absolute/path/to/pinned-xssh --sdk "$XODK_SDK" --source "$XODK_SOURCE" --output xbox/build/xssh
     bash xbox/xodk/application/build.sh
 
-`build.sh` first runs `xbox/xodk/patch-sdk.sh`, which recompiles the XODK sources changed by
-`xbox/xodk/sdk-patches/` with the SDK's own flags and swaps them into `libxodk.a`. It keeps the
-release's archive as `libxodk.a.stock`. The one patch is upstream commit
-[f606a1e7a](https://github.com/kooscode/xodk/commit/f606a1e7a), from after 0.1.15-BETA. In 0.1.15 the
-sound chip wrote each frame where the S/PDIF output was reading. An HDMI adapter that takes S/PDIF
-played music muffled and harsh, with dropouts. Measured through a Cam Link on the 128 MiB Xbox, a song lost
-6 dB at 63 Hz and gained 4 to 18 dB of artifacts above 4 kHz. With the patch, it matched the file
-within 1 dB from 63 Hz to 10 kHz. Remove the patch once the pinned XODK release includes it.
+Use the unmodified v0.1.16-BETA archive. Its audio engine includes the
+[upstream S/PDIF timing correction](https://github.com/kooscode/xodk/commit/f606a1e7a).
+The old build step that rewrote `libxodk.a` has been removed.
+See [XODK validation](XODK-UPSTREAM-CANDIDATES.md) for the previous audio comparison.
 
 Use the [pinned XSSH source and build prerequisites](tools/xssh-xodk/README.md#build) for the ngrok library. The XODK dashboard requires both Tailscale and native ngrok support. A deployment to an already paired console can replace the XBE in its existing installation directory and reuse its saved profile and identities.
 
@@ -319,6 +315,9 @@ be missing. Choose **Update library** after adding game descriptions.
 - **Never played** uses recorded history, which may omit launches from other dashboards.
 - **Most played** ranks up to 25 games by launch count within the current filters.
 - **Recently added** tracks newly indexed installs for 30 days after the initial scan.
+
+The NXDK comparison build offers the five local collections and the offline Insignia filter.
+Online now, live counts, artwork downloads and MCP require the XODK player.
 
 Choose **All games** in Collections to remove the collection and retain other filters.
 MCP accepts the same choices through the games tool, for example

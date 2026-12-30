@@ -126,6 +126,24 @@ int main()
     char formatted[16];
     snprintf(formatted, sizeof(formatted), "%.2f", 1.25);
     check("float formatting", strcmp(formatted, "1.25") == 0);
+    TIME_ZONE_INFORMATION zone{};
+    GetTimeZoneInformation(&zone);
+    debugPrint("Time zone bias: %d minutes\n", static_cast<int>(zone.Bias));
+    constexpr unsigned long long noon = 133802064000000000ULL; // 2025-01-01 12:00
+    const FILETIME local{static_cast<DWORD>(noon), static_cast<DWORD>(noon >> 32)};
+    FILETIME utc{}, roundtrip{};
+    const auto expected = noon + static_cast<long long>(zone.Bias) * 600000000LL;
+    check("local file time to UTC", LocalFileTimeToFileTime(&local, &utc) &&
+          utc.dwLowDateTime == static_cast<DWORD>(expected) &&
+          utc.dwHighDateTime == static_cast<DWORD>(expected >> 32));
+    check("file time round trip", FileTimeToLocalFileTime(&utc, &roundtrip) &&
+          roundtrip.dwLowDateTime == local.dwLowDateTime && roundtrip.dwHighDateTime == local.dwHighDateTime);
+    SetLastError(0);
+    check("null local time", !LocalFileTimeToFileTime(nullptr, &utc) &&
+          GetLastError() == ERROR_INVALID_PARAMETER);
+    SetLastError(0);
+    check("null UTC output", !LocalFileTimeToFileTime(&local, nullptr) &&
+          GetLastError() == ERROR_INVALID_PARAMETER);
     const auto before = std::chrono::steady_clock::now();
     Sleep(100);
     const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(

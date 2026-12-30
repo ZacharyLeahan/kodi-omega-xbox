@@ -44,8 +44,8 @@ def main():
         objects.append(obj)
     exe = out / "probe.exe"
     ffmpeg = ["libavformat.lib", "libavcodec.lib", "libswresample.lib", "libavutil.lib"]
-    runtime = ["libwinapi.lib", "xboxkrnl/libxboxkrnl.lib", "libxboxrt.lib", "libpdclib.lib",
-               "libnxdk_hal.lib", "libnxdk.lib", "libnxdk_automount_d.lib"]
+    runtime = ["winapi.lib", "xboxkrnl.lib", "xboxrt.lib", "pdclib.lib",
+               "nxdk_hal.lib", "nxdk.lib", "nxdk_automount_d.lib"]
     subprocess.run(["lld-link", "/subsystem:windows", "/fixed", "/safeseh:no", "/base:0x10000",
                     "/stack:65536", "/merge:.edata=.edataxb", "/include:_automount_d_drive",
                     f"/out:{exe}", *objects, *(prefix / "lib" / n for n in ffmpeg),

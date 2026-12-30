@@ -108,7 +108,7 @@ During a later hard reset, HDMI stayed on the Xbox boot logo with the StellarOS 
 
 ### NXDK comparison build
 
-**✅ Runtime probe in xemu and Estuary startup on both xemu and retail hardware.** The comparison build pins XboxDev/nxdk `848bc0e9`. Its 12 exception, RTTI and library checks passed on a 64 MiB guest. The retail player uses XODK v0.1.11. An instrumented, movie-FFmpeg-disabled Kodi application on this pin cold-booted Estuary in 64 MiB xemu. The same NXDK pin also booted the diagnostic application on a 128 MiB original Xbox. General movie playback on this pin remains unverified. [SDK revisions](../README.md#xbox-sdk-revisions) · [Runtime test results](port/tools/nxdk/VALIDATION.md)
+**✅ Runtime probe in xemu and Estuary startup on both xemu and retail hardware.** The earlier comparison used XboxDev/nxdk `848bc0e9`. For the current pin see [NXDK validation](port/tools/nxdk/VALIDATION.md). Its 12 exception, RTTI and library checks passed on a 64 MiB guest. The retail player uses XODK v0.1.11. An instrumented, movie-FFmpeg-disabled Kodi application on this pin cold-booted Estuary in 64 MiB xemu. The same NXDK pin also booted the diagnostic application on a 128 MiB original Xbox. General movie playback on this pin remains unverified. [SDK revisions](../README.md#xbox-sdk-revisions) · [Runtime test results](port/tools/nxdk/VALIDATION.md)
 
 ### Physical idle refresh and NXDK memory
 
