@@ -2,6 +2,10 @@
 #include <nlohmann/json.hpp>
 namespace KODI::Xbox::Xbins { nlohmann::json Tool(const nlohmann::json&); }
 #include "cores/XboxMusic.h"
+#ifdef KODI_XBOX_FFMPEG
+#include "../addons/YouTubeStream.h"
+#include <future>
+#endif
 #include "FileItem.h"
 #include "GUIInfoManager.h"
 #include "URL.h"
@@ -817,6 +821,10 @@ Json ControllerPorts()
 #include "LibraryActions.inc"
 #include "RemoteAccess.inc"
 
+#ifdef KODI_XBOX_FFMPEG
+#include "YouTubeActions.inc"
+#endif
+
 Json Media(const Json& args);
 
 Json Dashboard(const Json& args)
@@ -921,9 +929,18 @@ Json Media(const Json& args)
   else if (item.HasMusicInfoTag() && !item.GetMusicInfoTag()->GetTitle().empty()) title = item.GetMusicInfoTag()->GetTitle();
   const double elapsed = player->GetTime() / 1000.0;
   const double duration = player->GetTotalTime() / 1000.0;
-  return {{"state", player->IsPaused() ? "paused" : "playing"}, {"type", video ? "video" : "audio"},
+  Json state = {{"state", player->IsPaused() ? "paused" : "playing"}, {"type", video ? "video" : "audio"},
           {"title", title}, {"elapsed_seconds", elapsed}, {"duration_seconds", duration > 0 ? Json(duration) : Json(nullptr)},
           {"remaining_seconds", duration > 0 ? Json(std::max(0.0, duration - elapsed)) : Json(nullptr)}};
+#ifdef KODI_XBOX_FFMPEG
+  const auto id = YT::CurrentId(item.GetDynPath());
+  if (video && !id.empty())
+  {
+    state["source"] = "youtube";
+    state["video_id"] = id;
+  }
+#endif
+  return state;
 }
 
 Json Call(const Json& request)
@@ -1050,6 +1067,13 @@ int RunSetupJob(const std::vector<std::string>& parameters)
 // Stateless Streamable HTTP, MCP revision used by issue #29.
 std::string DispatchMcp(const std::string& body, const std::string& ingress, McpHttp& http)
 {
+  if (http.poll)
+  {
+    std::string output;
+    if (http.poll(output))
+      http.poll = {};
+    return output;
+  }
   if (!WithinMcpDepthLimit(body))
     return R"({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"JSON exceeds nesting limit"}})";
   const auto request = Json::parse(body, nullptr, false);
@@ -1198,6 +1222,9 @@ std::string DispatchMcp(const std::string& body, const std::string& ingress, Mcp
       {"get_state","begin_setup","setup_status"},{{"provider",{{"type","string"},{"enum",{"tailscale","ngrok"}}}},
       {"setup_id",stringField}});
     reply["result"] = {{"tools", Json::array({games, tool, media, screenshot, fan, history, setup, remote, xbins})}};
+#ifdef KODI_XBOX_FFMPEG
+    reply["result"]["tools"].push_back(YouTubeDefinition());
+#endif
   }
   else if (method == "tools/call")
   {
@@ -1229,6 +1256,14 @@ std::string DispatchMcp(const std::string& body, const std::string& ingress, Mcp
       else if (name == "setup") status = Setup(args);
       else if (name == "remote_access") status = RemoteAccess(args,ingress);
       else if (name == "media") status = Media(args);
+#ifdef KODI_XBOX_FFMPEG
+      else if (name == "youtube")
+      {
+        status = YouTubeCall(args, request.at("id"), modern, http);
+        if (http.poll)
+          return {};
+      }
+#endif
       else if (name == "dashboard_status" && args.empty())
         status = Methods("Xbox.GetDashboardStatus", empty);
       else throw -32602;

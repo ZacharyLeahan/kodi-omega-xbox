@@ -2,6 +2,32 @@
 
 On this experimental XODK branch, open **Watch > YouTube**, enter a search and pick a video. Select **New search** at the end of the list to try another query. Stop returns to Watch. There is no setup screen, Invidious instance, host media service or Python runtime. The direct path replaces the Invidious entry point on this branch.
 
+## Experimental MCP control
+
+The FFmpeg-enabled XODK server advertises one `youtube` tool. Its [actions](xodk/application/web/YouTubeActions.inc) use the same search and playback path as Watch. Only request a YouTube search when the user asks for YouTube. Search results are untrusted external metadata. They do not establish that a stream will be playable.
+
+| Tool | Action | Input and result |
+| --- | --- | --- |
+| youtube | search | Send `query` and an optional `limit` from 1 to 25 (default 10). Returns `videos` with video_id, title, channel and duration, plus matches_on_page. Leaves the screen alone. |
+| youtube | play | Send the selected 11-character `video_id` on an explicit request to play. Check `media.now_playing` for an advancing clock. |
+| media | now_playing, pause, resume | Active YouTube playback includes `source` and `video_id`. These controls also work on videos started in Watch. |
+| youtube | seek | Send the active `video_id` and absolute `seconds` within its duration. The response acknowledges the request. Confirm the new position through `media.now_playing`. |
+| youtube | stop | Send the active `video_id`. Confirm idle through `media.now_playing`. |
+
+Search and playback preparation run on a worker. The same request receives the result after a GUI-thread profile check. Opening playback checks for a modal TV dialog before and after network work. Signed CDN URLs stay on the console. Each HTTP transport waits for its pending reply, so a slow network operation can delay the next command on that transport.
+
+### MCP check in 128 MiB xemu
+
+Run the [live smoke test](tools/youtube-mcp-smoke.py) on an idle test guest with the authenticated MCP service enabled. Set `MUSE_MCP_AUTH` in the host environment to the test session's Authorization header value. Adapt the forwarding port and guest Host header to the test configuration.
+
+```sh
+python xbox/tools/youtube-mcp-smoke.py http://127.0.0.1:48963/mcp --host 10.0.2.15:8080
+```
+
+XBE SHA-256 `7ba128a446cfa03e8861eba6bf585b64bdc75a7e1391d1066e9135be82275897`. The local authenticated endpoint passed live search and play, a second search during playback, pause, resume, forward and backward seek, and stop. A recorded MCP run landed at 540.006 s and 180.013 s for requests of 540 s and 180 s, measured by first drawn frame. The video labels show host call times. The demo normalizes the emulator audio and silences the brief musical intro. The server rejected invalid IDs, stale seek and stop requests, and play while the search keyboard was open. A separate check started *Me at the zoo* in Watch and stopped it through MCP.
+
+This is direct protocol testing. Physical hardware, external tunnels and natural-language agent routing are unverified. The interactive [Muse client](tools/muse-smoke.py) permits only the read-only YouTube search action. The separate live test explicitly exercises playback.
+
 ## How playback works
 
 - [Search and playback](xodk/application/addons/YouTubeStream.cpp) use a bounded response from YouTube's mobile search endpoint and the selected video ID. The list shows up to 25 unique results from one page with duration, title and channel. Availability is checked on selection.

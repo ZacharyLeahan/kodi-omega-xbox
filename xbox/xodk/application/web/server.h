@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 #include <string>
+#include <functional>
 
 namespace kodi::web
 {
@@ -10,6 +11,8 @@ struct McpHttp
 {
   std::string version, method, name;
   const char* status{"200 OK"};
+  // Run once per GUI frame until the pending tool response is ready.
+  std::function<bool(std::string&)> poll;
 };
 std::string DispatchMcp(const std::string& body, const std::string& ingress, McpHttp& http);
 void Stop(bool wait);

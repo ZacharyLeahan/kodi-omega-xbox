@@ -223,13 +223,9 @@ std::string Text(const nlohmann::json& field)
   return result;
 }
 
-struct Result
-{
-  Video video;
-  std::string length;
-};
+} // namespace
 
-std::vector<Result> Search(const std::string& query)
+std::vector<SearchResult> FindVideos(const std::string& query)
 {
   Session session;
   nlohmann::json request;
@@ -240,7 +236,7 @@ std::vector<Result> Search(const std::string& query)
                    "search?prettyPrint=false&fields=contents/sectionListRenderer/contents/"
                    "itemSectionRenderer/contents/videoWithContextRenderer(videoId,headline,"
                    "shortBylineText,lengthText)", request);
-  std::vector<Result> rows;
+  std::vector<SearchResult> rows;
   for (auto& group : data["contents"]["sectionListRenderer"]["contents"])
     for (auto& row : group["itemSectionRenderer"]["contents"])
     {
@@ -252,42 +248,66 @@ std::vector<Result> Search(const std::string& query)
         video.author = Text(item["shortBylineText"]);
       auto length = Text(item["lengthText"]);
       if (video.Valid() && length.size() <= 12 && length.find_first_not_of("0123456789:") == length.npos &&
-          std::none_of(rows.begin(), rows.end(), [&](auto& r) { return r.video.id == video.id; }))
-        rows.push_back({std::move(video), length});
+          std::none_of(rows.begin(), rows.end(), [&](auto& r) { return r.id == video.id; }))
+        rows.push_back({std::move(video.id), std::move(video.title), std::move(video.author), length});
       if (rows.size() >= 25)
         return rows;
     }
   return rows;
 }
 
-bool Play(const Video& video)
+namespace
 {
-  std::shared_ptr<Stream> prepared;
+bool Play(const SearchResult& video)
+{
+  Prepared prepared;
   if (!UI::Run("YouTube", "Opening video...", [&](const auto& cancelled, auto& progress) {
-    auto session = std::make_shared<Session>();
-    auto formats = Player(session->settings, video.id);
-    progress = 25;
-    if (!cancelled)
-      prepared = std::make_shared<Playback>(std::move(session), formats);
-    progress = 100;
-  }) || !prepared)
+        prepared = Prepare(video.id, &cancelled);
+        progress = 100;
+      }))
     return false;
-
-  const std::string path = "http://youtube.invalid/" + video.id + ".mp4";
-  {
-    std::lock_guard guard(lock);
-    pendingPath = path;
-    pending = std::move(prepared);
-  }
-  CFileItem item(path, false);
-  item.SetLabel(video.title);
-  if (g_application.PlayFile(item, ""))
+  if (Start(std::move(prepared)))
     return true;
-  Acquire(path);
   UI::Notice("YouTube", "Could not open this stream.");
   return false;
 }
+
+constexpr char prefix[] = "http://youtube.invalid/";
 } // namespace
+
+Prepared Prepare(const std::string& id, const std::atomic<bool>* cancelled)
+{
+  auto session = std::make_shared<Session>();
+  std::string title;
+  auto formats = Player(session->settings, id, title);
+  if (cancelled && *cancelled)
+    return {};
+  return {id, Invidious::Label(std::move(title)),
+          std::make_shared<Playback>(std::move(session), formats)};
+}
+
+std::string CurrentId(const std::string& path)
+{
+  if (!path.starts_with(prefix) || !path.ends_with(".mp4") || path.size() != sizeof(prefix) - 1 + 15)
+    return {};
+  return path.substr(sizeof(prefix) - 1, 11);
+}
+
+bool Start(Prepared video)
+{
+  const std::string path = prefix + video.id + ".mp4";
+  CFileItem item(path, false);
+  item.SetLabel(video.title);
+  {
+    std::lock_guard guard(lock);
+    pendingPath = path;
+    pending = std::move(video.stream);
+  }
+  if (g_application.PlayFile(item, ""))
+    return true;
+  Acquire(path);
+  return false;
+}
 
 std::shared_ptr<Stream> Acquire(const std::string& path)
 {
@@ -309,9 +329,9 @@ void Browse()
       UI::Notice("YouTube", "Try a shorter search.");
       continue;
     }
-    std::vector<Result> results;
+    std::vector<SearchResult> results;
     if (!UI::Run("YouTube", "Searching YouTube...", [&](const auto&, auto&) {
-          results = Search(query);
+          results = FindVideos(query);
         }))
       return;
     if (results.empty())
@@ -321,7 +341,7 @@ void Browse()
     }
     std::vector<std::string> rows;
     for (const auto& r : results)
-      rows.push_back(r.length + "   " + r.video.title + "  -  " + r.video.author);
+      rows.push_back(r.duration + "   " + r.title + "  -  " + r.channel);
     rows.emplace_back("New search");
     int selected = 0;
     for (;;)
@@ -331,7 +351,7 @@ void Browse()
         return;
       if (size_t(selected) == results.size())
         break;
-      if (Play(results[selected].video))
+      if (Play(results[selected]))
         return;
     }
   }

@@ -71,17 +71,18 @@ struct Session
   }
 };
 
-inline nlohmann::json Player(const tls::ClientSettings& settings, const std::string& id)
+inline nlohmann::json Player(const tls::ClientSettings& settings, const std::string& id, std::string& title)
 {
   nlohmann::json request;
   request["videoId"] = id;
   request["context"]["client"] = {{"clientName", "IOS_PRODUCER"}, {"clientVersion", "0.147.945"},
                                    {"hl", "en"}, {"gl", "US"}};
   auto response = Post(settings, "player?prettyPrint=false&fields=playabilityStatus(status),"
-      "videoDetails(videoId),streamingData(adaptiveFormats(itag,mimeType,width,height,fps,contentLength,url))",
+      "videoDetails(videoId,title),streamingData(adaptiveFormats(itag,mimeType,width,height,fps,contentLength,url))",
       request);
   if (response["playabilityStatus"]["status"] != "OK" || response["videoDetails"]["videoId"] != id)
     throw std::runtime_error("This video is unavailable.");
+  title = response["videoDetails"].value("title", id);
   return response["streamingData"]["adaptiveFormats"];
 }
 
