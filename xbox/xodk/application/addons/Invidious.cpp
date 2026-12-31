@@ -94,6 +94,64 @@ bool Resolve(const std::string& file, std::string& host, int& port, std::string&
   return true;
 }
 
+// Local diagnostic only. One public speech clip, no proxy, credentials or URL rewriting.
+void DirectProbe()
+{
+  const std::string title = "YouTube - Me at the zoo";
+  const std::string file = "Z:\\omega-yt-probe.mp4";
+  std::string stage = "Watch page";
+  if (!UI::Run(title, "Checking YouTube directly...", [&](const auto& cancelled, auto&) {
+    try
+    {
+      std::string url;
+      {
+        const auto html = UI::Get("https://m.youtube.com/watch?v=jNQXAC9IVRw", 3 * 1024 * 1024);
+        stage = "Player response (" + std::to_string(html.size()) + " bytes)";
+        const std::string marker = "var ytInitialPlayerResponse = ";
+        auto pos = html.rfind(marker);
+        if (pos == html.npos)
+          throw std::runtime_error("No player response.");
+        pos += marker.size();
+        const auto end = html.find(";</script>",pos);
+        const auto stop = html.find(";//#",pos);
+        auto limit = std::min(end,stop);
+        if (limit == html.npos)
+          throw std::runtime_error("Unknown page layout.");
+        auto data = nlohmann::json::parse(html.begin()+pos,html.begin()+limit,nullptr,false);
+        if (!data.is_object() || data["videoDetails"].value("videoId",std::string{}) != "jNQXAC9IVRw")
+          throw std::runtime_error("Video unavailable.");
+        for (auto& format : data["streamingData"]["formats"])
+        {
+          if (format["itag"] != 18 || !format.value("mimeType",std::string{}).starts_with("video/mp4"))
+            continue;
+          auto candidate = format.value("url",std::string{});
+          const auto slash = candidate.find('/',8);
+          if (candidate.starts_with("https://") && slash != candidate.npos &&
+              candidate.substr(8,slash-8).ends_with(".googlevideo.com") &&
+              candidate.substr(slash).starts_with("/videoplayback?") &&
+              candidate.find_first_of(" \r\n\t\\@#\0",0,8) == candidate.npos)
+            url = std::move(candidate);
+        }
+      }
+      if (url.empty()) throw std::runtime_error("No direct MP4 URL.");
+      if (cancelled) return;
+      stage = "YouTube media (format 18)";
+      auto video = UI::Get(url, 4 * 1024 * 1024);
+      if (video.size() < 12 || video.compare(4,4,"ftyp") != 0)
+        throw std::runtime_error("Invalid MP4 response.");
+      if (!cancelled && !AtomicFile::WriteAtomic(file,video))
+        throw std::runtime_error("Temporary storage failed.");
+    }
+    catch (const std::exception& e)
+    {
+      throw std::runtime_error(stage + " - " + e.what());
+    }
+  })) return;
+  CFileItem clip(file,false);
+  clip.SetLabel(title);
+  if (!g_application.PlayFile(clip,"")) UI::Notice(title,"Player rejected the MP4.");
+}
+
 void Browse()
 {
   Server server;
@@ -158,7 +216,7 @@ int BrowseInvidious(const std::vector<std::string>&)
 {
   try
   {
-    KODI::Xbox::Invidious::Browse();
+    KODI::Xbox::Invidious::DirectProbe();
   }
   catch (const std::exception& e)
   {
