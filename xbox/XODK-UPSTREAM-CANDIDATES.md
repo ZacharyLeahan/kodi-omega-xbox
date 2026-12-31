@@ -1,5 +1,7 @@
 # XODK upstream candidates for Kodi Omega
 
+For Omega’s comparison build, see the [NXDK upstream ledger](NXDK-UPSTREAM-CANDIDATES.md).
+
 This ledger tracks XODK changes needed by our original Xbox port of Kodi Omega. Each proposal ties an SDK change to a Kodi feature, build requirement or test from this fork.
 
 **December 30, 2026** · Three active proposals cover CMake packaging, MPEG input and virtual network interfaces.

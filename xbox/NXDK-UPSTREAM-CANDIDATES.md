@@ -1,5 +1,7 @@
 # NXDK upstream candidates for Kodi Omega
 
+For Omega’s primary build, see the [XODK upstream ledger](XODK-UPSTREAM-CANDIDATES.md).
+
 This ledger tracks NXDK changes that affect our original Xbox port of Kodi Omega. It covers workarounds we carry, tests from this fork and the checks needed to retire each workaround.
 
 **December 30, 2026** · Four active proposals cover the steady clock, bulk reads, integer rounding and repeated reads at EOF. The first two have open upstream PRs. The last two still need standalone tests.
