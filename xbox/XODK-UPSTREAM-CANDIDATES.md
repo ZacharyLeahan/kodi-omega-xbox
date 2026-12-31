@@ -28,7 +28,7 @@ A clean v0.1.14 application build linked the stock SDK runtime, passed the kerne
 
 On December 20 a v0.1.15-BETA build made on Windows ran on a physical 128 MiB Xbox under OXOS v0.6.11-BETA, started as an XBE. Menus, the Games wall, an AVI movie, music with a visualizer, a screensaver and FTP worked. It reused the FFmpeg and SSH archives. Two Windows tool problems need a minimal report before filing upstream: `xodk profile` and `xodk doctor` look for `clang` without `.exe` under `XODK_LLVM`, and `xodk discover` found no console on a PC with several network adapters. Passing the console's address works.
 
-Some xemu boots failed to initialize randomness for HTTPS. Subsequent boots with the same binary succeeded. Keep certificate checks enabled. Reproduce with a minimal application and compare physical cold starts before classifying this as another SDK candidate. [Build evidence](ADDON-PARITY.md#builds-and-regression-results)
+Some xemu boots failed to initialize randomness for HTTPS. Subsequent boots with the same binary succeeded. The [standalone HTTPS test](xodk/tests/https/README.md) now isolates a timing jitter health check failure on the emulator. An opt-in host entropy source passed there with certificate checks enabled. Keep this separate from the three active proposals pending physical cold starts and discussion of emulator support. [Build evidence](ADDON-PARITY.md#builds-and-regression-results)
 
 ## Virtual network interface integration
 

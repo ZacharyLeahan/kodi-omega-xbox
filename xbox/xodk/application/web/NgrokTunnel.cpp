@@ -374,6 +374,11 @@ void ProcessTunnel()
       result = R"({"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}})";
     }
     std::lock_guard guard(lock);
+    if (job->http.poll && !stopping)
+    {
+      pending = std::move(job);
+      return;
+    }
     job->result = std::move(result);
     job->done = true;
   }

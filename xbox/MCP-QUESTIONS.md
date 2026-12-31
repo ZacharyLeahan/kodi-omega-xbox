@@ -4,6 +4,21 @@ Physical Xbox, authenticated public MCP endpoint. The existing build answered 30
 
 Each question was mapped to MCP calls and checked against the returned fields or library results. Questions that share a status field used the same snapshot. For the five action requests at the end, the check inspected advertised actions. This measures what an agent can answer with MCP. Natural-language routing in individual agent apps needs a separate test.
 
+## YouTube in Watch
+
+These examples use the [YouTube tool](MCP-SKILLS-SPEC.md#youtube-in-watch) on FFmpeg-enabled XODK builds. The underlying actions were tested directly in 128 MiB xemu. The hardware scores above predate these examples.
+
+| Ask the agent | Tool and arguments |
+| --- | --- |
+| What's trending in Gaming on YouTube? | `youtube {"action":"trending_gaming","limit":5}` |
+| Which YouTube channels am I following on this Xbox? | `youtube {"action":"subscriptions"}` |
+| What's new on my YouTube channels? | `youtube {"action":"feed","limit":6}` |
+| Which Xbox mods has Macho Nacho covered on YouTube? | `youtube {"action":"search","query":"Macho Nacho Xbox mods"}` |
+| What's the latest from Modern Vintage Gamer? | With YouTube established, use `youtube {"action":"channel","channel_id":"UCjFaPUcJU1vwk193mnW_w1w","limit":3}` |
+| What else is like that Xbox anniversary build? | Use the selected video's ID, for example `youtube {"action":"related","video_id":"5P3w3Vbset8"}` |
+
+Ask before acting if the requested video or channel is ambiguous. Listing results leaves the TV alone. Only play a video or change the local channel list on an explicit request.
+
 ## Installed tool upgrades
 
 | Tool | Action | Result |

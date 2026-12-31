@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+  <include name="XboxYouTubeCard">
+    <definition>
+      <control type="group">
+        <left>$PARAM[x]</left><top>$PARAM[y]</top><width>566</width><height>100%</height>
+        <visible>!String.IsEmpty(Window.Property(yttitle$PARAM[n]))</visible>
+        <control type="image">
+          <left>-7</left><top>-0.49%</top><width>580</width><height>23.06%</height>
+          <texture colordiffuse="FF42CCFF">colors/white.png</texture>
+          <visible>String.IsEqual(Window.Property(ytfocus),$PARAM[n])</visible>
+        </control>
+        <control type="image">
+          <left>0</left><top>0.0%</top><width>566</width><height>22.08%</height>
+          <texture colordiffuse="FF203446">colors/white.png</texture>
+        </control>
+        <control type="image">
+          <left>0</left><top>0.0%</top><width>566</width><height>22.08%</height>
+          <texture background="true">$INFO[Window.Property(ytart$PARAM[n])]</texture><aspectratio>scale</aspectratio>
+        </control>
+        <control type="image">
+          <left>385</left><top>17.43%</top><width>168</width><height>3.82%</height>
+          <texture colordiffuse="E6081016">colors/white.png</texture>
+        </control>
+        <control type="label">
+          <left>385</left><top>17.43%</top><width>168</width><height>3.82%</height>
+          <label>$INFO[Window.Property(yttime$PARAM[n])]</label><font>font32</font><textcolor>FFFFFFFF</textcolor>
+          <align>center</align><aligny>center</aligny><scroll>false</scroll>
+        </control>
+        <control type="label">
+          <left>0</left><top>23.12%</top><width>566</width><height>4.1%</height>
+          <label>$INFO[Window.Property(yttitle$PARAM[n])]</label><font>font36_title</font><textcolor>FFFFFFFF</textcolor>
+          <align>left</align><aligny>center</aligny><scroll>false</scroll>
+          <visible>!String.IsEqual(Window.Property(ytfocus),$PARAM[n])</visible>
+        </control>
+        <control type="label">
+          <left>0</left><top>23.12%</top><width>566</width><height>4.1%</height>
+          <label>$INFO[Window.Property(yttitle$PARAM[n])]</label><font>font36_title</font><textcolor>FFFFFFFF</textcolor>
+          <align>left</align><aligny>center</aligny><scroll>true</scroll>
+          <visible>String.IsEqual(Window.Property(ytfocus),$PARAM[n])</visible>
+        </control>
+        <control type="label">
+          <left>0</left><top>27.08%</top><width>566</width><height>3.54%</height>
+          <label>$INFO[Window.Property(ytauthor$PARAM[n])]</label><font>font32</font><textcolor>FFA4C5DC</textcolor>
+          <align>left</align><aligny>center</aligny><scroll>false</scroll>
+        </control>
+      </control>
+    </definition>
+  </include>
+</includes>

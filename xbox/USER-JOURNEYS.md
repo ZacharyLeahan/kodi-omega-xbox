@@ -300,6 +300,9 @@ These journeys move input off the controller. Start in an authenticated browser 
 | Journey | Personal agent phrase | Technical query | MCP tool |
 |---|---|---|---|
 | Read the screen | What’s on my Xbox screen? | MCP `{}` | `screenshot` |
+| Browse YouTube Gaming | What's trending in Gaming on YouTube? | MCP `{"action":"trending_gaming","limit":5}` | `youtube.trending_gaming` |
+| Browse local subscriptions | What's new on my YouTube channels? | MCP `{"action":"feed","limit":6}` | `youtube.feed` |
+| Find related YouTube videos | What else is like that Xbox build? | MCP `{"action":"related","video_id":"5P3w3Vbset8"}` using the selected ID | `youtube.related` |
 | Discover recent movies | Which movies did I add recently? | `VideoLibrary.GetRecentlyAddedMovies` | `media.recent` |
 | Play a whole album | Play the Sinatra album we found. | MCP `{"action":"play_album","album_id":42}` with the returned numeric ID | `media.play_album` |
 | Check playback | How much time is left? | MCP `{"action":"now_playing"}` | `media.now_playing` |

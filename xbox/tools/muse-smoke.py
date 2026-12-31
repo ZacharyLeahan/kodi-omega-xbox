@@ -24,6 +24,7 @@ READS = {
     "setup": {"assess", "status"},
     "fan": {"get_state"},
     "remote_access": {"get_state", "setup_status"},
+    "youtube": {"search", "channel", "related", "subscriptions", "feed", "trending_gaming"},
     "media": {"search", "search_albums", "album_details", "recent", "now_playing"},
     "games": {"filters", "filter_values", "search", "details", "save_states"},
 }
@@ -48,7 +49,8 @@ def post(url, body, headers=None):
 
 
 class Server:
-    def __init__(self, url, auth=None, initialize_version=None):
+    def __init__(self, url, auth=None, initialize_version=None, *, host=None):
+        self.host = host
         self.initialize_version = initialize_version
         self.url = url
         self.auth = os.getenv("MUSE_MCP_AUTH") if auth is None else auth
@@ -80,6 +82,8 @@ class Server:
             if not plain or (value.startswith("=?base64?") and value.endswith("?=")):
                 value = "=?base64?" + base64.b64encode(value.encode()).decode() + "?="
             headers["Mcp-Name"] = value
+        if self.host:
+            headers["Host"] = self.host
         if self.auth:
             headers["Authorization"] = self.auth
         data = post(
@@ -274,7 +278,7 @@ def run(server, model, prompt, skills, tools, fixture=None, history=None):
         select = history[-1]["skill"]
     skill = server.skill(choices[select]["uri"])
     allowed = {
-        "xbox-find-content": ["media", "games"],
+        "xbox-find-content": ["media", "games", "youtube"],
         "xbox-cooling": ["fan", "thermals_history"],
         "xbox-library-setup": ["setup"],
         "xbox-remote-access": ["remote_access"],
@@ -306,7 +310,7 @@ def run(server, model, prompt, skills, tools, fixture=None, history=None):
     if select == "xbox-find-content":
         menu.append("search_all_catalogs")
     action_guidance = {
-        "xbox-find-content": "For titles of games use games.search with query. For a named album or musical EP use media.search_albums; media.search only searches movies. For an unspecified media type use search_all_catalogs. For playback use the previously selected ID.",
+        "xbox-find-content": "Only use youtube actions for explicit YouTube requests. Use feed for subscribed uploads, subscriptions for channels, trending_gaming for gaming trends. For titles of games use games.search with query. For a named album or musical EP use media.search_albums; media.search only searches movies. For an unspecified media type use search_all_catalogs. For playback use the previously selected ID.",
         "xbox-library-setup": "A question about what is worthwhile, missing, or available is setup.assess. Only start a job when the user expressly asks to run it. An existing job ID calls for setup.status.",
         "xbox-remote-access": "A reachability question uses remote_access.get_state. A request to start pairing uses remote_access.begin_setup.",
         "xbox-cooling": "Questions about temperature, noise, owners, fan response or tuning advice use fan.get_state. Only change settings for an explicit request.",
@@ -364,7 +368,17 @@ def run(server, model, prompt, skills, tools, fixture=None, history=None):
             "play_album": ["album_id"],
             "play_track": ["album_id", "track_id"],
             "play_movie": ["movie_id"],
-            "search": ["query", "offset", "limit"] + (["filters", "sort"] if kind == "games" else []),
+            "channel": ["channel_id", "limit"],
+            "related": ["video_id", "limit"],
+            "subscriptions": [],
+            "feed": ["limit"],
+            "trending_gaming": ["limit"],
+            "subscribe": ["channel_id"],
+            "unsubscribe": ["channel_id"],
+            "play": ["video_id"],
+            "seek": ["video_id", "seconds"],
+            "stop": ["video_id"],
+            "search": ["query", "limit"] if kind == "youtube" else ["query", "offset", "limit"] + (["filters", "sort"] if kind == "games" else []),
             "save_states": ["game_id", "version_index"],
             "launch": ["game_id", "version_index", "save_slot"],
             "details": ["game_id"],
@@ -381,7 +395,14 @@ def run(server, model, prompt, skills, tools, fixture=None, history=None):
             "album_details": ["album_id"],
             "play_track": ["album_id", "track_id"],
             "play_movie": ["movie_id"],
-            "search": ["query"] if kind == "media" or goal == "search_all_catalogs" else [],
+            "channel": ["channel_id"],
+            "related": ["video_id"],
+            "subscribe": ["channel_id"],
+            "unsubscribe": ["channel_id"],
+            "play": ["video_id"],
+            "seek": ["video_id", "seconds"],
+            "stop": ["video_id"],
+            "search": ["query"] if kind in ("media", "youtube") or goal == "search_all_catalogs" else [],
             "save_states": ["game_id"],
             "launch": ["game_id"],
             "details": ["game_id"],

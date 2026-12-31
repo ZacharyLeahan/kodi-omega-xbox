@@ -358,6 +358,11 @@ void Process()
 #endif
         job->mcp ? DispatchMcp(job->input, job->ingress, job->http) : Dispatch(job->input);
     std::lock_guard lock(jobsLock);
+    if (job->http.poll && !stopping)
+    {
+      pending = std::move(job);
+      return;
+    }
     job->output = std::move(output);
     job->done = true;
   }

@@ -5,6 +5,12 @@ xbox=$(cd "$(dirname "$0")/../.." && pwd)
 : "${XODK_SOURCE:?Set XODK_SOURCE to XODK v0.1.16-BETA sources with third_party/lwip initialized}"
 src=$(python3 "$xbox/prepare.py")
 out="$xbox/build/omega-xodk"
+xemu_rng=OFF
+if [[ ${1:-} == --xemu-rdrand ]]; then
+  shift
+  out="$xbox/build/omega-xodk-xemu"
+  xemu_rng=ON
+fi
 prefix=${FFMPEG_PREFIX:-"$xbox/build/xodk-ffmpeg"}
 # CMake caches compiler flags containing the SDK and source include paths.
 sdk_inputs=$(printf '%s\n' "$(cd "$XODK_SDK" && pwd -P)" "$(cd "$XODK_SOURCE" && pwd -P)")
@@ -17,7 +23,7 @@ if [[ -f "$out/CMakeCache.txt" ]]; then
 fi
 cmake "${configure[@]}" -S "$src" -B "$out" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
   -DCMAKE_TOOLCHAIN_FILE="$xbox/xodk/application/toolchain.cmake" \
-  -DKODI_XBOX_FFMPEG_PREFIX="$prefix" "$@"
+  -DKODI_XBOX_FFMPEG_PREFIX="$prefix" "$@" -DKODI_XEMU_RDRAND="$xemu_rng"
 printf '%s\n' "$sdk_inputs" > "$out/.xodk-inputs"
 cmake --build "$out" --parallel "${JOBS:-4}"
 tools="$XODK_SDK/bin"

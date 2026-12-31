@@ -36,6 +36,25 @@ extern "C" {
 #include "XboxFFmpegIO.h"
 using namespace XboxFFmpeg;
 
+#ifdef KODI_XODK_APPLICATION
+#include "YouTubeStream.h"
+#include <cstring>
+namespace
+{
+int ReadHeader(void* opaque, uint8_t* data, int size)
+{
+  auto& stream = *static_cast<KODI::Xbox::YouTube::Stream*>(opaque);
+  const auto& header = stream.Header();
+  const auto count = std::min<size_t>(size, header.size() - stream.position);
+  if (!count)
+    return AVERROR_EOF;
+  std::memcpy(data, header.data() + stream.position, count);
+  stream.position += count;
+  return static_cast<int>(count);
+}
+} // namespace
+#endif
+
 void CXboxMP4::ClearPictures()
 {
   for (auto* frame : m_pictures) av_frame_free(&frame);
@@ -68,7 +87,17 @@ bool CXboxMP4::Open(const std::string& path, CXboxPlaybackHost& p, double& fps, 
 #else
   // FFmpeg's AVIO buffer handles read-ahead. Send its 64-bit AVI index offsets
   // directly to the file backend, including offsets beyond 2 GiB.
+#ifdef KODI_XODK_APPLICATION
+  if (path.compare(0, 23, "http://youtube.invalid/") == 0)
+  {
+    m_stream = KODI::Xbox::YouTube::Acquire(path);
+    if (!m_stream)
+      return false;
+  }
+  const bool opened = m_stream || p.m_file.Open(path, XFILE::READ_NO_BUFFER);
+#else
   const bool opened = p.m_file.Open(path, XFILE::READ_NO_BUFFER);
+#endif
 #endif
   if (!opened) { CLog::Log(LOGERROR, "MP4 could not open {}", path); return false; }
   m_format = avformat_alloc_context();
@@ -77,7 +106,12 @@ bool CXboxMP4::Open(const std::string& path, CXboxPlaybackHost& p, double& fps, 
   if (!m_format || !m_packet || !m_frame) return false;
   auto* buffer = static_cast<uint8_t*>(av_malloc(65536));
   if (!buffer) return false;
-  m_io = avio_alloc_context(buffer, 65536, 0, &p.m_file, Read, nullptr, Seek);
+#ifdef KODI_XODK_APPLICATION
+  if (m_stream)
+    m_io = avio_alloc_context(buffer, 65536, 0, m_stream.get(), ReadHeader, nullptr, nullptr);
+  else
+#endif
+    m_io = avio_alloc_context(buffer, 65536, 0, &p.m_file, Read, nullptr, Seek);
   if (!m_io) { av_free(buffer); return false; }
   m_format->pb = m_io;
   m_format->flags |= AVFMT_FLAG_CUSTOM_IO;
@@ -98,6 +132,16 @@ bool CXboxMP4::Open(const std::string& path, CXboxPlaybackHost& p, double& fps, 
   m_videoIndex = av_find_best_stream(m_format, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
   if (m_videoIndex < 0) { CLog::Log(LOGERROR, "MP4 missing video {}", m_videoIndex); return false; }
   AVStream* video = m_format->streams[m_videoIndex];
+#ifdef KODI_XODK_APPLICATION
+  if (m_stream)
+  {
+    if (m_videoIndex != 0 || m_format->nb_streams != 2 ||
+        m_format->streams[1]->codecpar->codec_id != AV_CODEC_ID_AAC)
+      return false;
+    m_format->duration = std::llrint(m_stream->Duration() * AV_TIME_BASE);
+    video->avg_frame_rate = av_d2q(m_stream->Fps(), 1000000);
+  }
+#endif
   CLog::Log(LOGDEBUG, "FFmpeg video seek index: {} entries", avformat_index_get_entries_count(video));
   // The MOV demuxer leaves MPEG-4 Part 2 dimensions to the decoder.
   // Probe the first packets before allocating the display surface.
@@ -143,6 +187,10 @@ bool CXboxMP4::Open(const std::string& path, CXboxPlaybackHost& p, double& fps, 
   CLog::Log(LOGINFO, "MP4 texture path: {}", UsesYuy2() ? "NV2A YUY2" : "RGB");
 #endif
   m_audioIndex = videoOnly ? -1 : av_find_best_stream(m_format, AVMEDIA_TYPE_AUDIO, -1, -1, nullptr, 0);
+#ifdef KODI_XODK_APPLICATION
+  if (m_stream && m_audioIndex != 1)
+    return false;
+#endif
   if (m_audioIndex >= 0) {
     auto* stream = m_format->streams[m_audioIndex];
     const auto audioCodec = stream->codecpar->codec_id;
@@ -328,6 +376,9 @@ bool CXboxMP4::DrawPlanar(float x, float y, float width, float height, unsigned 
     picture.bt709 = m_pending->colorspace == AVCOL_SPC_BT709;
   }
   const bool ok = m_planar.Draw(m_pending ? &picture : nullptr, x, y, width, height, alpha);
+  if (ok && m_pending && m_stream)
+    m_stream->Presented(av_rescale_q(m_pending->best_effort_timestamp,
+                                    m_format->streams[m_videoIndex]->time_base, AVRational{1, 1000}));
   if (ok && m_pending && m_firstFrameAfterSeek >= 0)
   {
     const auto pts = av_rescale_q(m_pending->best_effort_timestamp,
@@ -418,7 +469,11 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
   if (p.m_start > 0) p.m_seek = static_cast<int64_t>(p.m_start * 1000);
   bool seekPictureNeeded = false;
   const auto readPacket = [&]() {
-    int rc = av_read_frame(m_format, m_packet);
+    int rc =
+#ifdef KODI_XODK_APPLICATION
+        m_stream ? m_stream->Read(m_packet) :
+#endif
+        av_read_frame(m_format, m_packet);
     if (rc == AVERROR_EOF) {
       rc = Decode(p, true, nullptr, start);
       if (!rc && m_audio) rc = Decode(p, false, nullptr, start);
@@ -446,6 +501,14 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
 #endif
     const auto requested = p.m_seek.exchange(-1);
     if (requested >= 0) {
+#ifdef KODI_XODK_APPLICATION
+      if (m_stream)
+      {
+        if (!m_stream->Seek(requested))
+          return false;
+      }
+      else
+#endif
       if (av_seek_frame(m_format, -1, requested * 1000, AVSEEK_FLAG_BACKWARD) < 0) return false;
       ClearPictures();
       seekPictureNeeded = true;

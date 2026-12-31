@@ -2,6 +2,7 @@
 #include "XboxHttpFile.h"
 #if defined(KODI_XODK_APPLICATION) && defined(KODI_XBOX_FFMPEG)
 #include "Jellyfin.h"
+#include "Invidious.h"
 #endif
 
 #include "URL.h"
@@ -28,6 +29,10 @@ bool CXboxHttpFile::Open(const CURL& url)
   m_port = url.GetPort() ? url.GetPort() : 80;
   m_target = "/" + url.GetFileName() + url.GetOptions();
 #if defined(KODI_XODK_APPLICATION) && defined(KODI_XBOX_FFMPEG)
+  if (m_host == "invidious.invalid" &&
+      (!url.GetOptions().empty() || !KODI::Xbox::Invidious::Resolve(
+           url.GetFileName(), m_host, m_port, m_target)))
+    return false;
   if (m_host == "jellyfin.invalid" &&
       (!url.GetOptions().empty() || !KODI::Xbox::Jellyfin::Resolve(
            url.GetFileName(), m_host, m_port, m_target, m_auth)))

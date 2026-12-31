@@ -2,6 +2,10 @@
 #pragma once
 #include <cstdint>
 #include <deque>
+#ifdef KODI_XODK_APPLICATION
+#include <memory>
+namespace KODI::Xbox::YouTube { class Stream; }
+#endif
 #include <string>
 struct AVCodecContext;
 struct AVFormatContext;
@@ -42,6 +46,7 @@ public:
 private:
 #if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
   CXboxPlanarVideo m_planar;
+  std::shared_ptr<KODI::Xbox::YouTube::Stream> m_stream;
   int64_t m_firstFrameAfterSeek{-1};
 #endif
   int Decode(CXboxPlaybackHost& player, bool video, const AVPacket* packet, double minimumPts);
