@@ -6,6 +6,14 @@ The comparison build now uses [XboxDev/nxdk `112f0f4a`](https://github.com/XboxD
 
 **Four active candidates** remain. Two have open upstream PRs (steady clock and bulk reads). Integer rounding and repeated EOF are local investigations. The broader watchlist also includes the open [AC’97 PR #806](https://github.com/XboxDev/nxdk/pull/806) and [PDCLib memory primitives PR #66](https://github.com/XboxDev/nxdk-pdclib/pull/66), for six distinct items.
 
+### Cross-project evidence at `112f0f4a`
+
+The SDK still pins libc++ at `3111bbf7` and PDCLib at `9d257524`. The steady-clock PR, bulk-read PR, AC’97 PR and memory-primitives PR were all open at this review. The two local PDCLib investigations still need standalone tests. [libc++ pin](https://github.com/XboxDev/nxdk/tree/112f0f4a52076a6db1f8f67c6ca7b118cc9341e9/lib/libcxx) · [PDCLib pin](https://github.com/XboxDev/nxdk/tree/112f0f4a52076a6db1f8f67c6ca7b118cc9341e9/lib/pdclib)
+
+Two additional candidates come from Perfect Dark. **Safe back-buffer acquisition** needs a small program that checks whether the render target can equal the displayed surface and whether rendering makes progress with the merged queue fix. **A numeric title ID option for `cxbe`** would let a build set its save-data identity during conversion. A small packaging test can check both a supplied ID and the existing default. The earlier VBlank queue-retirement fix already shipped in PR #805. [Perfect Dark candidate tracker](https://github.com/ZacharyLeahan/perfect-dark-x-nxdk/blob/port/docs/nxdk-upstream-candidates.md) · [Merged queue fix](https://github.com/XboxDev/nxdk/pull/805) · [Converter options](https://github.com/XboxDev/nxdk/blob/112f0f4a52076a6db1f8f67c6ca7b118cc9341e9/tools/cxbe/Main.cpp)
+
+Scratch Everywhere’s NXDK comparison collected two apples in Appel Level 1 with per-script logging off. Of 726 measured frame intervals, 673 lasted two refreshes, 33 lasted one and 20 lasted three. The XODK build on `9da9255c` held all 720 intervals for two refreshes on the same route. The ports use different frame schedulers and compilers, so this comparison cannot identify an NXDK presentation defect. [NXDK measurements](https://github.com/ZacharyLeahan/scratcheverywhere-nxdk/blob/192004c6ba43e92b902d814ff98fa2e9a815e4ed/docs/xbox-xodk-performance.md) · [XODK test](XODK-UPSTREAM-CANDIDATES.md#scratch-everywhere-check-against-upstream-dev-main)
+
 ### Retired local timestamp patch
 
 Mohamed Rayan Bouchaibi’s [NXDK PR #810](https://github.com/XboxDev/nxdk/pull/810) merged on December 19. It addresses [Nikola Antonić’s request](https://github.com/XboxDev/nxdk/issues/705). Removed both timezone hunks from the runtime overlay. The upstream conversion passed local noon to UTC, a round trip and both null-argument checks in xemu at biases of zero and +300 minutes. The probe does not exercise daylight-saving transitions.

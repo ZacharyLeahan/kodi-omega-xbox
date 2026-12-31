@@ -16,6 +16,12 @@ Some xemu boots failed to initialize randomness for HTTPS. Subsequent boots with
 
 **3 active Kodi-tracked SDK candidates** remain. All three are integration proposals with downstream examples or hardware evidence. The memory-release correction shipped in v0.1.14, and the released 128 MiB packaging option passed the physical Xbox check. The separate memory-unit PR closed without merging. The external-source rebuild issue also closed. [XODK PR #9](https://github.com/kooscode/xodk/pull/9) · [XODK issue #10](https://github.com/kooscode/xodk/issues/10)
 
+### Scratch Everywhere check against upstream `dev-main`
+
+Scratch Everywhere builds its Xbox release from `9da9255c`, 15 commits past the `v0.1.16-BETA` tag used by Kodi. The Mac build used that checkout for the headers, target libraries and native packaging tools. In xemu, Appel Level 1 collected two apples and presented all 720 measured frames exactly two refreshes apart (30.00 FPS over 24 seconds), matching the earlier v0.1.15 run. The build supplies a second CMake consumer for proposal 1. Kodi’s hardware probe remains the evidence for using an extracted release. [Scratch Everywhere build](https://github.com/ZacharyLeahan/scratcheverywhere-nxdk/commit/192004c6ba43e92b902d814ff98fa2e9a815e4ed) · [SDK comparison](https://github.com/kooscode/xodk/compare/v0.1.16-BETA...9da9255cbc6b0e5f0b6df9e9815acdffac61d954)
+
+**One additional Scratch Everywhere proposal — change the timeout on an open TLS connection.** The public SDK accepts a timeout when opening a connection. Scratch Everywhere’s native XODK networking backend carries a small patch to change that timeout before later reads and writes. The Appel build used the mbedTLS backend. Before proposing the API, use the native backend to test a short read timeout followed by a successful read on the same connection, and check write timeouts separately. [Public API](https://github.com/kooscode/xodk/blob/9da9255cbc6b0e5f0b6df9e9815acdffac61d954/src/network/tls/tls.hpp) · [Consumer calls](https://github.com/ZacharyLeahan/scratcheverywhere-nxdk/blob/192004c6ba43e92b902d814ff98fa2e9a815e4ed/source/net/tls/xbox/tls.cpp) · [Downstream patch](https://github.com/ZacharyLeahan/scratcheverywhere-nxdk/blob/192004c6ba43e92b902d814ff98fa2e9a815e4ed/cmake/patches/xbox-tls-timeout.patch)
+
 ## Active proposals
 
 | Priority | Candidate and status | Proposed change and evidence needed |
@@ -24,7 +30,7 @@ Some xemu boots failed to initialize randomness for HTTPS. Subsequent boots with
 | 2 | **Caller-supplied MPEG input verified.** Kodi accepts a seekable reader and handles short reads across packet boundaries. [Fork demuxer](port/lib/xodk-video/media/video/program_stream.cpp) | On the same fixture, the fork matched upstream v0.1.13 on audio and video bytes, picture timestamps, seeks and EOF. A physical Xbox played and sought through both disk and HTTP copies. Propose the reader contract and fragmented-read regression upstream. [Hardware results](tools/xodk-hardware/RESULTS.md#mpeg-program-stream-input) |
 | 3 | **Public virtual network interface lifecycle.** | Expose attach, input, output and detach through the public SDK. See the physical Ethernet probe below. |
 
-On v0.1.16-BETA the SDK still exposes path-based MPEG input, and its packaged headers still lack the lwIP netif header used by the virtual-interface probe. The CMake proposal concerns a reusable packaging example. [MPEG implementation](https://github.com/kooscode/xodk/blob/v0.1.14/src/media/video/program_stream.h) · [Release](https://github.com/kooscode/xodk/releases/tag/v0.1.14)
+At `9da9255c`, video still opens a filesystem path. A caller-supplied reader would let disk, HTTP and memory inputs share the decoder. For networking, XODK already implements a carried interface internally. Proposal 3 is to expose a supported lifecycle in the packaged SDK and rerun the existing Ethernet probe using only public headers. [Video API](https://github.com/kooscode/xodk/blob/9da9255cbc6b0e5f0b6df9e9815acdffac61d954/src/media/video/video.hpp) · [Internal interface](https://github.com/kooscode/xodk/blob/9da9255cbc6b0e5f0b6df9e9815acdffac61d954/src/network/stack_thread.h) · [Packaged network headers](https://github.com/kooscode/xodk/blob/9da9255cbc6b0e5f0b6df9e9815acdffac61d954/src/network/network.mk)
 
 ## Virtual network interface integration
 
