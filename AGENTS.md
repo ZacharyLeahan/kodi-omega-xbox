@@ -16,6 +16,22 @@ When merging upstream Omega, compare the changed upstream paths with `xbox/port/
 
 Build the SDK path affected by the change and exercise the user-visible workflow. The two build recipes and their dependencies live in the [XODK player guide](xbox/README.md#xodk-application) and the [NXDK build guide](xbox/README.md#build-the-xbox-application). For test evidence, attribution, and parity updates, follow the [Xbox contributor guide](xbox/CONTRIBUTING.md).
 
+## Test on the physical Xbox from Windows
+
+Keep Kodi's build and deployment workflow. For input and video on the four-S3 rig, use the [Windows companion guide](https://github.com/ZacharyLeahan/espkvm-xbox/blob/main/docs/WINDOWS-COMPANION.md). Keep the ESP32-P4 off. The laptop sends controls directly to the receivers over Wi-Fi and captures HDMI through the Cam Link. Skip KVM URLs and stream warmup.
+
+From the Kodi checkout in PowerShell, use the sibling ESP-KVM checkout with its local pairing and calibrated port order. Adjust the path if needed.
+
+```powershell
+$xbox = (Resolve-Path '..\espkvm-xbox\xbox.cmd').Path
+& $xbox status
+& $xbox screenshot
+```
+
+Inspect the returned PNG before sending input. On a safe menu, try `& $xbox press p1 down 110` or a short analog tilt such as `& $xbox stick p1 right 0 0.5 150`. Capture another screenshot to verify the visible result. For timing evidence, start `& $xbox record 10` in another shell with the same path set. Clips are silent. Keep pairing files and captures local.
+
+Report discovery, USB activity and Kodi behavior separately. The `check` command moves all four sticks. Use it only on a safe screen. If adapters move, follow the guide's calibration procedure before relying on player numbers.
+
 ## Continuing parity work
 
 Start with the matching [reference comparison](README.md#feature-comparisons). Keep the observed user-visible result and the open acceptance test in the report. Link detailed measurements beside their fixtures, and distinguish source inspection, xemu and physical Xbox results. A dashboard return alone cannot establish that a probe passed.
