@@ -105,7 +105,8 @@
 						<param name="button_label" value="$LOCALIZE[39662]" />
 						<param name="button_onclick" value="Xbox.FindMovieArt()" />
 						<param name="button_id" value="5500"/>
-						<param name="visible_2" value="false"/>
+						<param name="button2_label" value="YouTube"/>
+						<param name="button2_onclick" value="Xbox.YouTube()"/>
 					</include>
 					<include content="ImageWidget" condition="!Library.HasContent(tvshows) + !Library.HasContent(movies) + !System.Platform.XODK">
 						<param name="text_label" value="$LOCALIZE[31104]" />

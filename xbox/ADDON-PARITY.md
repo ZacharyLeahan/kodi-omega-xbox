@@ -162,8 +162,16 @@ plug-in code or user accounts from another dashboard are included.
 | OpenSubtitles 5.0.16 | amet and opensubtitles, GPL v2 | 2.1.0 | Search and select SubRip tracks, or reopen previously saved tracks offline. The live API still needs validation. |
 | Gismeteo 0.6.4 | vl.maksime, GPL-3.0-only | 2.25.0 | Saved cities and forecasts through Open-Meteo. Provider-specific data differs. |
 | nekoScraper 1.0.1 | faithvoid, GPL-2.0-or-later | 2.7.18 | Local metadata and verified packs cover parts of this workflow. No IGDB integration. |
-| Invidious 1.0.0 | antonic901, GPL-2.0-only | 2.25.0 | Outside the ten agreed workflows. |
+| Invidious 1.0.0 | antonic901, GPL-2.0-only | 2.25.0 | The newer 2.0.1 reference informed [YouTube in Watch](#youtube-in-watch). |
 | Python Test 1.0.0 | Team Xodi, Apache-2.0 | 2.26.0 | Outside scope. No Python runtime claim. |
+
+### YouTube in Watch
+
+[Anthony's Python add-on 2.0.1](https://github.com/antonic901/plugin.video.invidious/tree/3940c66c1184f6bd593e76347ff19986fb18c59f) inspired a native XODK client. From Watch, move right to YouTube on the empty shelf or use the lower row in All videos. Enter a trusted LAN Invidious IPv4 address and port. HTTP is unencrypted. Only the server address is saved in the profile by the client. Kodi may retain titles and video IDs in playback history. Set the instance to advertise this same HTTP origin and proxy media with Content-Length and byte ranges. Search, Trending (US) and Popular use video lists. Playback requests local=true and chooses progressive MP4 at 360p, 240p or 144p. No adaptive streams, external redirects, channel or playlist browsing, thumbnails or persistent search history in this version. Stopping returns to Watch.
+
+**December 30 XODK v0.1.16-BETA, 128 MiB xemu.** XBE a41992f3e93f6fca34dbf75fd6f6bd311c44756b0695a43cf18179c5bca2f1a6, empty movie shelf and preconfigured loopback service. Scripted JSON-RPC input opened the YouTube button, searched for "xbox test" and selected result two of 20. The [fixture](xodk/application/addons/tests/invidious_fixture.py) returned a 360p H.264/AAC test pattern with HTTP 206. The video advanced, Stop returned to Watch, and both feed routes populated. To reproduce, pass a generated MP4 to the fixture under host Python and use 10.0.2.2:48975 with xemu user networking. A real Invidious instance, populated Watch screen and physical Xbox playback remain unverified.
+
+**Parsing comparison.** The [host benchmark](xodk/application/addons/tests/bench_invidious.py) takes the reference checkout and [native executable](xodk/application/addons/tests/InvidiousTest.cpp) built with g++ -O3 -std=c++20 and the nlohmann headers. Both use identical synthetic JSON. Python uses json.loads, a three-field projection and the add-on's find_stream. Native code also validates identifiers, labels and proxy URLs. Five runs of 11 batches of 1,000 operations yielded median batch times per operation of 13.2 microseconds in C++ (GCC 16.2) and 13.5 in CPython 3.12.10. The ranges overlap. This excludes interpreter startup, Kodi UI, network and decoding. Test both clients against the same server and video on the same Xbox before drawing a playback speed conclusion.
 
 ### Dashboard references and downloads
 

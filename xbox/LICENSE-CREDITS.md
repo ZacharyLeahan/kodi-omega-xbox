@@ -2,6 +2,10 @@
 
 The Kodi application, including the combined original Xbox player, is distributed under GPL-2.0-or-later. The fork welcomes commercial and noncommercial reuse under the applicable licenses. For new, independently authored Xbox tools or components, this project prefers MIT when the contributor owns the rights and explicitly marks the file. The standalone [artwork audit tool](tools/audit-emulator-art.py) is one example. Keep its copyright and permission notice when redistributing it. [Kodi license](../LICENSE.md) · [MIT terms](../LICENSES/MIT)
 
+## YouTube in Watch
+
+[Nikola Antonić (antonic901), plugin.video.invidious 2.0.1](https://github.com/antonic901/plugin.video.invidious/tree/3940c66c1184f6bd593e76347ff19986fb18c59f) (GPL-2.0-only) provided the navigation and resolution fallback reference. The native client independently implements the [Invidious API](https://docs.invidious.io/api/). The optional host benchmark runs the reference stream selector from a separately provided checkout. The Xbox build includes no Python code from the add-on.
+
 ## Dashboard and Xbox-specific sources
 
 | Source | Use here | License or usage terms |

@@ -588,6 +588,9 @@ static int ToggleDirty(const std::vector<std::string>&)
 
 #ifdef XODK
 namespace kodi::web { int RunSetupJob(const std::vector<std::string>&); }
+#ifdef KODI_XBOX_FFMPEG
+int BrowseInvidious(const std::vector<std::string>&);
+#endif
 int ScanXboxAlbumArt(const std::vector<std::string>&);
 int ScanXboxTvArt(const std::vector<std::string>&);
 int ScanXboxMovieArt(const std::vector<std::string>&);
@@ -597,6 +600,9 @@ CBuiltins::CommandMap CGUIBuiltins::GetOperations() const
 {
   return {
 #ifdef XODK
+#ifdef KODI_XBOX_FFMPEG
+           {"xbox.youtube", {"Browse YouTube via Invidious", 0, BrowseInvidious}},
+#endif
            {"xbox.runsetupjob", {"Process a queued Xbox MCP workflow", 1, kodi::web::RunSetupJob}},
            {"xbox.findalbumart", {"Find missing album covers on the Xbox", 0, ScanXboxAlbumArt}},
            {"xbox.findtvart", {"Find missing TV series and season artwork", 0, ScanXboxTvArt}},

@@ -80,15 +80,23 @@
 			<control type="button" id="611">
 				<width>350</width><height>64</height>
 				<label>Find movie artwork</label><onclick>Xbox.FindMovieArt()</onclick>
-				<onup>510</onup><onright>612</onright>
+				<onup>510</onup><onright condition="Library.HasContent(tvshows)">612</onright><onright condition="!Library.HasContent(tvshows)">613</onright>
 				<visible>System.Platform.XODK + Library.HasContent(movies)</visible>
 			</control>
 			<control type="button" id="612">
 				<width>350</width><height>64</height>
 				<label>Find TV artwork</label><onclick>Xbox.FindTVArt()</onclick>
-				<onup>510</onup><onleft>611</onleft>
+				<onup>510</onup><onleft>611</onleft><onright>613</onright>
 				<visible>System.Platform.XODK + Library.HasContent(tvshows)</visible>
 			</control>
-		</control>
-	</controls>
+            <control type="button" id="613">
+                <width>260</width><height>64</height>
+                <label>YouTube</label><onclick>Xbox.YouTube()</onclick>
+                <onup>510</onup>
+                <onleft condition="Library.HasContent(tvshows)">612</onleft>
+                <onleft condition="!Library.HasContent(tvshows)">611</onleft>
+                <visible>System.Platform.XODK</visible>
+            </control>
+        </control>
+    </controls>
 </window>
