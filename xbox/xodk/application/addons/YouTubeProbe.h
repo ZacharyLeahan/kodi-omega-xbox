@@ -18,14 +18,14 @@ inline void Check(tls::Result rc)
     throw std::runtime_error(tls::DescribeResult(rc));
 }
 
-// Independent diagnostic inspired by FourthTube 347690c. Request only the
-// format descriptors needed for this public clip. Never log signed URLs.
-inline nlohmann::json Player(const tls::ClientSettings& settings)
+// Endpoint and client profile choices informed by FourthTube 347690c.
+// Only send queries and selected IDs. Never log signed media URLs.
+inline nlohmann::json Post(const tls::ClientSettings& settings, const std::string& endpoint,
+                           const nlohmann::json& payload)
 {
-  const std::string body = R"({"videoId":"jNQXAC9IVRw","context":{"client":{"clientName":"IOS_PRODUCER","clientVersion":"0.147.945","hl":"en","gl":"US"}}})";
+  auto body = payload.dump();
   const std::string request =
-      "POST /youtubei/v1/player?prettyPrint=false&fields=playabilityStatus(status),"
-      "videoDetails(videoId),streamingData(adaptiveFormats(itag,mimeType,width,height,fps,contentLength,url))"
+      "POST /youtubei/v1/" + endpoint +
       " HTTP/1.0\r\nHost: m.youtube.com\r\nUser-Agent: Kodi-Xbox-Omega/1.0\r\n"
       "Connection: close\r\nAccept-Encoding: identity\r\nContent-Type: application/json\r\n"
       "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
@@ -50,9 +50,38 @@ inline nlohmann::json Player(const tls::ClientSettings& settings)
   if (split == data.npos || split < 12 || !data.starts_with("HTTP/1.") || data.substr(9, 3) != "200")
     throw std::runtime_error("Player request failed.");
   auto response = nlohmann::json::parse(data.begin() + split + 4, data.end(), nullptr, false);
-  if (!response.is_object() || response["playabilityStatus"]["status"] != "OK" ||
-      response["videoDetails"]["videoId"] != "jNQXAC9IVRw")
-    throw std::runtime_error("This clip is unavailable.");
+  if (!response.is_object())
+    throw std::runtime_error("Invalid YouTube response.");
+  return response;
+}
+
+struct Session
+{
+  tls::CertificateAuthorities authorities;
+  tls::ClientSettings settings;
+  Session()
+  {
+    auto rc = tls::LoadCertificateAuthorities(authorities, "Q:\\ca_bundle.pem");
+    if (rc == tls::Result::FILE_UNREADABLE)
+      rc = tls::LoadCertificateAuthorities(authorities, tls::DISC_CA_BUNDLE_PATH);
+    Check(rc);
+    settings.authorities = &authorities;
+    settings.timeout = std::chrono::seconds(8);
+    settings.validityDates = tls::ValidityDates::ALWAYS_CHECK;
+  }
+};
+
+inline nlohmann::json Player(const tls::ClientSettings& settings, const std::string& id)
+{
+  nlohmann::json request;
+  request["videoId"] = id;
+  request["context"]["client"] = {{"clientName", "IOS_PRODUCER"}, {"clientVersion", "0.147.945"},
+                                   {"hl", "en"}, {"gl", "US"}};
+  auto response = Post(settings, "player?prettyPrint=false&fields=playabilityStatus(status),"
+      "videoDetails(videoId),streamingData(adaptiveFormats(itag,mimeType,width,height,fps,contentLength,url))",
+      request);
+  if (response["playabilityStatus"]["status"] != "OK" || response["videoDetails"]["videoId"] != id)
+    throw std::runtime_error("This video is unavailable.");
   return response["streamingData"]["adaptiveFormats"];
 }
 
@@ -76,40 +105,31 @@ inline Source Select(const nlohmann::json& formats, int tag, const char* mime, s
         url.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789.-", 8) != slash ||
         !url.substr(slash).starts_with("/videoplayback?") ||
         url.find_first_of(" \r\n\t\\@#\0", 0, 8) != url.npos ||
-        length.empty() || length.size() > 7 || length.find_first_not_of("0123456789") != length.npos)
+        length.empty() || length.size() > 9 || length.find_first_not_of("0123456789") != length.npos)
       continue;
     size_t size = std::stoul(length);
     if (size > 0 && size <= limit)
       return {std::move(url), size};
   }
-  throw std::runtime_error("Missing compatible track " + std::to_string(tag) + ".");
+  throw std::runtime_error("No supported 240p video and AAC audio for this selection.");
 }
 
-inline std::string Fetch(const Source& track, const tls::ClientSettings& settings,
-                         const std::atomic<bool>& cancel, std::atomic<int>& progress,
-                         size_t before, size_t total)
+inline std::string Range(const Source& track, const tls::ClientSettings& settings,
+                         size_t offset, size_t count)
 {
-  std::string data;
-  data.reserve(track.size);
-  while (data.size() < track.size)
-  {
-    if (cancel)
-      return {};
-    size_t count = std::min<size_t>(65536, track.size - data.size());
-    auto interval = std::to_string(data.size()) + "-" + std::to_string(data.size() + count - 1);
-    auto range = "bytes=" + interval;
-    const tls::HttpHeader headers[] = {{"User-Agent", "Kodi-Xbox-Omega/1.0"}, {"Range", range}};
-    tls::HttpRequestOptions request;
-    request.headers = headers;
-    request.mostRedirects = 0;
-    tls::HttpResponse response;
-    Check(tls::HttpsGet(track.url.c_str(), settings, request, &response, count));
-    if (response.status != 206 || response.body.size() != count ||
-        response.headers.find("bytes " + interval + "/" + std::to_string(track.size)) == std::string::npos)
-      throw std::runtime_error("Unexpected range response, HTTP " + std::to_string(response.status));
-    data += response.body;
-    progress = 5 + (before + data.size()) * 90 / total;
-  }
-  return data;
+  if (!count || offset >= track.size || count > track.size - offset)
+    throw std::runtime_error("Invalid track range.");
+  auto interval = std::to_string(offset) + "-" + std::to_string(offset + count - 1);
+  auto range = "bytes=" + interval;
+  const tls::HttpHeader headers[] = {{"User-Agent", "Kodi-Xbox-Omega/1.0"}, {"Range", range}};
+  tls::HttpRequestOptions request;
+  request.headers = headers;
+  request.mostRedirects = 0;
+  tls::HttpResponse response;
+  Check(tls::HttpsGet(track.url.c_str(), settings, request, &response, count));
+  if (response.status != 206 || response.body.size() != count ||
+      response.headers.find("bytes " + interval + "/" + std::to_string(track.size)) == std::string::npos)
+    throw std::runtime_error("Unexpected range response, HTTP " + std::to_string(response.status));
+  return std::move(response.body);
 }
 } // namespace KODI::Xbox::YouTube

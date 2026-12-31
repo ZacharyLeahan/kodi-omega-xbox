@@ -1,23 +1,57 @@
-# Direct YouTube playback experiment
+# YouTube search and streaming in Watch
 
-Local diagnostic branch only. The Watch button on this branch runs a single public clip test in place of the Invidious menu. Keep this branch out of releases. No Python, local media service or credentials are used.
+On this experimental XODK branch, open **Watch > YouTube**, enter a search and pick a video. Select **New search** at the end of the list to try another query. Stop returns to Watch. There is no setup screen, Invidious instance, host media service or Python runtime. The direct path replaces the Invidious entry point on this branch.
 
-[FourthTube at 347690c](https://github.com/erievs/FourthTube/blob/347690c7e32d5da364b1b363f22ae36932b7f81b/source/youtube_parser/video.cpp) checks for progressive format 18 and separate audio and video streams. That GPL-3.0 project is a reference. The original probe read a normal public watch page. The new experiment below uses a player profile from FourthTube. The public [YouTube player API](https://developers.google.com/youtube/iframe_api_reference) requires an embedded player. Check [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies) before any shipping integration.
+## How playback works
 
-## Original combined MP4 test
+- [Search and playback](xodk/application/addons/YouTubeStream.cpp) use a bounded response from YouTube's mobile search endpoint and the selected video ID. The list shows up to 25 unique results from one page with duration, title and channel. Availability is checked on selection.
+- [Transport](xodk/application/addons/YouTubeProbe.h) uses verified HTTPS, a Kodi user agent, the MWEB search profile and IOS_PRODUCER player profile. The player request and range strategy were informed by [FourthTube at 347690c](https://github.com/erievs/FourthTube/blob/347690c7e32d5da364b1b363f22ae36932b7f81b/source/youtube_parser/video.cpp). Omega requests the returned HTTPS media URLs directly without changing signatures. No account, API key or cookies. These interfaces are undocumented and may change.
+- Each track starts with a range of up to 64 KiB. The [MP4 parser](xodk/application/addons/YouTubeFragments.h) reads the initialization boxes and segment index, then fetches missing bytes of the first segment. Each track holds its initial range, current segment and at most one segment of read-ahead. Additional requests are capped at 192 KiB, individual segments at 2 MiB. Omega checks HTTP 206, range and body size. Nothing writes a movie to disk.
+- [XboxMP4](port/xbmc/cores/XboxMP4.cpp) consumes a small in-memory initialization header and compressed packets in decode order. Seeking selects each track's segment by timestamp. Video starts decoding at the sync sample and discards pictures before the target. A private one-use item path passes the prepared stream to the player without putting temporary CDN URLs in the media library.
+- The current target is on-demand 240p H.264 (133) and AAC (140) with compatible flat version-zero indexes and constant sample durations. No adaptive quality switching, live broadcasts, account support, pagination or expired URL renewal. Unsupported track layouts can fail on selection or during playback. Review [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies) before any distribution.
+
+## Reproducing the xemu test
+
+Use the [emulator-only HTTPS configuration](xodk/tests/https/README.md) with the XODK FFmpeg build and network enabled. For diagnostics, build with `bash xbox/xodk/application/build.sh --xemu-rdrand -DKODI_YOUTUBE_TRACE=ON` and stage on writable guest storage. On fresh nondeterministic boots use `-cpu pentium3,+rdrand`. Never deploy this test build to hardware. The optional `Q:\yt-stream.log` records segment byte offsets, media bytes received and the first drawn frame timestamp, without URLs, IDs or query text.
+
+XODK v0.1.16-BETA, xemu 0.8.140, 128 MiB. XBE SHA-256 `adb9c3e541ebc45f3efce97d6c7efc1ac391c611daf6bbbff1a16fa4ca987324`. The recorded run searched for **Steve Jobs Stanford 2005**, selected [Stanford's commencement address](https://www.youtube.com/watch?v=UF8uR6Z6KLc) and reported 15:04.203. The host supplied input and captured xemu video and process audio. All search, media requests, parsing and decoding ran inside the XBE.
+
+| Recorded event | Requested time | First drawn frame | Cumulative completed media response bytes |
+| --- | ---: | ---: | ---: |
+| Open | 0:00.000 | 0:00.000 | 229,096 |
+| JSON-RPC seek to 60% | 9:02.521 | 9:02.542 | 866,724 |
+| JSON-RPC seek to 20% | 3:00.840 | 3:00.847 | 1,311,625 |
+| Mapped D-pad Up | 4:07.154 | 4:07.180 | 1,727,807 |
+
+Both tracks together total 21,524,561 bytes. The two startup samples recorded 229,096 and 390,589 bytes by first draw, depending on read-ahead. Counts exclude partially received requests, API metadata, headers and TLS overhead. The first jump fetched video at byte 4,017,765 and audio at 8,727,083. Another run sought to 14:53.352, drew 14:53.359 and returned to Watch at the end. Seek errors describe media timestamps, not wall-clock latency. Controller actions were scripted through Omega's input API. No physical Xbox validation.
+
+A fresh launch with the query **Stanford Steve Jobs 2005** returned the same first video. After a jump to 33%, the player clock advanced 80.426 seconds in 80.437 seconds of wall time across multiple segment boundaries. Stop returned to Watch. The 41.63-second recording of the earlier run has normalized emulator audio and a muted intro. The standard build with the emulator and tracing options off also linked and passed the kernel import check.
+
+The [host test](xodk/application/addons/tests/YouTubeFragmentsTest.cpp) checks index boundaries, independent track IDs, sample offsets, malformed counts and truncated input.
+
+```sh
+c++ -std=c++20 -Wall -Wextra -Werror xbox/xodk/application/addons/tests/YouTubeFragmentsTest.cpp -o xbox/build/check-fragments
+xbox/build/check-fragments
+```
+
+## Earlier experiments
+
+[FourthTube at 347690c](https://github.com/erievs/FourthTube/blob/347690c7e32d5da364b1b363f22ae36932b7f81b/source/youtube_parser/video.cpp) checks for progressive format 18 and separate audio and video streams. That GPL-3.0 project is a reference. The original probe read a normal public watch page. The split-track experiment uses a player profile from FourthTube. The public [YouTube player API](https://developers.google.com/youtube/iframe_api_reference) requires an embedded player. Check [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies) before any shipping integration.
+
+### Original combined MP4 test
 
 - Use XODK 0.1.16-BETA with FFmpeg, 128 MiB xemu, working DNS and the CA bundle. XBE SHA-256 0fac9c81ad7ec6e3e819c77fd59672bcdae2525eb085232fe65396f166103608.
 - From the empty Watch shelf, choose YouTube. The test asks for [Me at the zoo](https://www.youtube.com/watch?v=jNQXAC9IVRw) and requires a direct HTTPS Google video MP4 URL. This short-clip diagnostic buffers up to 4 MiB before using the existing player. It does not implement general streaming.
 - All six launches failed before loading the watch page because the SDK could not initialize TLS randomness. The separate Insignia activity control also failed on the last boot. No TLS checks were disabled.
 - In a separate PC check, the desktop page returned adaptive formats without individual URLs. The mobile page listed a progressive H.264/AAC MP4, 240p at 15 fps. An ordinary request and a byte range request for the unmodified URL each returned HTTP 403 with zero bytes. The cause is unknown.
 
-## Retest with host entropy in xemu
+### Retest with host entropy in xemu
 
 The [isolated HTTPS test](xodk/tests/https/README.md) verified a YouTube GET with no saved seed. On two fresh starts of Omega with the same adapter, Insignia reported three active titles from the 19 test entries. Watch loaded the mobile page and reached the format 18 media URL. Both media requests returned HTTP 403, also seen on the PC. The cause of the refusal is still unknown.
 
-## Direct split-track playback
+### Previous buffered test at 2df7ce7d06
 
-On the local experiment branch, open **Watch** on the empty shelf and select **YouTube**. This invokes a single hard-coded [public speech clip](https://www.youtube.com/watch?v=jNQXAC9IVRw). It requires a working Internet connection and the [xemu entropy build and CPU option](xodk/tests/https/README.md). Do not deploy this emulator build to hardware.
+At that revision, open **Watch** on the empty shelf and select **YouTube**. This invokes a single hard-coded [public speech clip](https://www.youtube.com/watch?v=jNQXAC9IVRw). It requires a working Internet connection and the [xemu entropy build and CPU option](xodk/tests/https/README.md). Do not deploy this emulator build to hardware.
 
 [FourthTube's parser](https://github.com/erievs/FourthTube/blob/347690c7e32d5da364b1b363f22ae36932b7f81b/source/youtube_parser/video.cpp#L602-L669) uses a player POST with a selectable client profile. Its [network reader](https://github.com/erievs/FourthTube/blob/347690c7e32d5da364b1b363f22ae36932b7f81b/source/network_decoder/network_downloader.cpp#L307-L365) reads ranges and flags a failed on-demand HTTP response as an error. It does not repair a 403. That GPL-3.0 project informed the request and format choices. The Xbox implementation was written independently.
 
@@ -26,15 +60,8 @@ On the local experiment branch, open **Watch** on the empty shelf and select **Y
 - Omega buffers both tracks, capped at 3 MiB of video and 1 MiB of audio, checks the expected layouts and writes one temporary MP4 to Z: before calling the existing player. The file is replaced each run. The [sample interleaver](xodk/application/addons/YouTubeFragments.h) builds regular MP4 tables without re-encoding. Keeping entire fragments together initially produced about five seconds of black video while audio played. Sorting individual samples by decode time fixed that and required no change to the player.
 - This tests a specific pair of track layouts under 30 seconds. It does not implement general YouTube browsing, long-form streaming, live streams or account support. Physical hardware, seeking and distribution requirements remain unverified.
 
-### Verification
+#### Verification
 
 XODK v0.1.16-BETA, xemu 0.8.140, 128 MiB, XBE SHA-256 `423e812c7f6259b4835206863a16184b5c6679e8859343affd4c0d2814d2159d`. The emulator fetched both tracks directly on selection. No host resolver, Invidious server, media relay or prerecorded input was used. The host automated controller actions and recorded the xemu window and its process audio.
 
 In the first final-build capture, Select was sent at 4.11 seconds. The picture appeared at 6.20 seconds and the first audible signal around 6.50 seconds. The player clock advanced through 19.06 seconds. No freeze of at least 0.3 seconds was detected during motion. The last frame held for about four seconds before Watch returned. The local proof recording is 31.83 seconds long at 30 capture fps and includes normalized xemu audio. The capture rate is independent of source fps. A second selection in the same session also played through 19.06 seconds and returned to Watch. The final frame held again for about four seconds.
-
-Run the [synthetic host test](xodk/application/addons/tests/YouTubeFragmentsTest.cpp) with a C++20 compiler. It checks sample order, keyframes, track IDs, file offsets, truncation and invalid sample counts.
-
-```sh
-c++ -std=c++20 -Wall -Wextra -Werror xbox/xodk/application/addons/tests/YouTubeFragmentsTest.cpp -o xbox/build/check-fragments
-xbox/build/check-fragments
-```

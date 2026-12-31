@@ -167,7 +167,7 @@ plug-in code or user accounts from another dashboard are included.
 
 ### YouTube in Watch
 
-**Local diagnostic branch.** Watch currently launches [a direct public clip test](DIRECT-YOUTUBE-EXPERIMENT.md) in place of the server menu. The 128 MiB xemu test played the clip with sound. The following describes the separate Invidious implementation.
+**Experimental XODK branch.** Watch opens [direct YouTube search](DIRECT-YOUTUBE-EXPERIMENT.md). In 128 MiB xemu a 15-minute video started with a partial buffer and played after both forward and backward seeks. The following describes the separate Invidious implementation.
 
 [Anthony's Python add-on 2.0.1](https://github.com/antonic901/plugin.video.invidious/tree/3940c66c1184f6bd593e76347ff19986fb18c59f) inspired a native XODK client. From Watch, move right to YouTube on the empty shelf or use the lower row in All videos. Enter a trusted LAN Invidious IPv4 address and port. HTTP is unencrypted. Only the server address is saved in the profile by the client. Kodi may retain titles and video IDs in playback history. Set the instance to advertise this same HTTP origin and proxy media with Content-Length and byte ranges. Search, Trending (US) and Popular use video lists. Playback requests local=true and chooses progressive MP4 at 360p, 240p or 144p. No adaptive streams, external redirects, channel or playlist browsing, thumbnails or persistent search history in this version. Stopping returns to Watch.
 

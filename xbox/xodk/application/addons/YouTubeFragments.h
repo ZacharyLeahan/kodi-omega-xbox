@@ -75,142 +75,133 @@ inline std::string U32(uint32_t value)
   return out;
 }
 
-// A regular MP4 sample table avoids feeding seconds of video to Omega before
-// the audio clock can start. Each chunk carries one compressed sample.
-struct Track
+struct Segment
 {
-  bool video;
-  uint32_t scale;
-  uint32_t step{};
-  View description;
-  std::vector<View> samples;
-  std::string sync, offsets, composition, sizes;
+  uint32_t offset, size, start, duration;
+};
 
-  Track(View input, bool isVideo) : video(isVideo)
+struct Index
+{
+  uint32_t scale{}, duration{}, delay{};
+  std::vector<Segment> segments;
+  std::string fileType, movie, track, defaults;
+
+  // The initial range contains the file type, initialization metadata and
+  // a version-zero, flat segment index. Reject nested and partial indexes.
+  Index(View prefix, size_t total, bool video)
   {
-    const auto parts = Children(input);
-    Require(parts.size() >= 4 && parts[0].substr(4, 4) == "ftyp" && parts[1].substr(4, 4) == "moov");
-    description = Find(parts[1], "trak");
-    auto media = Find(description, "mdia");
-    auto mdhd = Find(media, "mdhd");
-    Require(Read(mdhd, 8) == 0 && Read(Find(description, "tkhd"), 8) < 0x1000000);
-    Require(Find(media, "hdlr").substr(16, 4) == (video ? "vide" : "soun"));
-    scale = Read(mdhd, 20);
-    Require(scale && scale <= 192000 && Read(Find(parts[1], "mvhd"), 20) == scale);
-    for (size_t i = 2; i < parts.size(); ++i)
+    auto take = [&](View type) {
+      auto size = Read(prefix, 0);
+      Require(size >= 8 && size <= prefix.size() && prefix.substr(4, 4) == type);
+      auto box = prefix.substr(0, size);
+      prefix.remove_prefix(size);
+      return box;
+    };
+    fileType = take("ftyp");
+    auto moov = take("moov");
+    auto index = take("sidx");
+    auto mdia = Find(Find(moov, "trak"), "mdia");
+    auto mdhd = Find(mdia, "mdhd");
+    scale = Read(index, 16);
+    Require(scale && scale <= 192000 && Read(index, 8) == 0 && Read(index, 12) == 1 &&
+            Read(index, 20) == 0 && Read(index, 24) == 0 && Read(mdhd, 8) == 0 &&
+            Read(mdhd, 20) == scale && Find(mdia, "hdlr").substr(16, 4) == (video ? "vide" : "soun"));
+    movie = Find(moov, "mvhd");
+    track = Find(moov, "trak");
+    defaults = Find(Find(moov, "mvex"), "trex");
+    auto tkhd = Find(track, "tkhd");
+    Require(movie.size() == 108 && Read(movie, 8) == 0 && Read(movie, 20) == scale &&
+            tkhd.size() == 92 && Read(tkhd, 8) < 0x1000000 && Read(tkhd, 20) == 1 &&
+            defaults.size() == 32 && Read(defaults, 12) == 1);
+    auto stsd = Find(Find(Find(mdia, "minf"), "stbl"), "stsd");
+    Require(stsd.size() >= 24 && stsd.substr(20, 4) == (video ? "avc1" : "mp4a"));
+    if (video)
     {
-      if (parts[i].substr(4, 4) == "sidx")
-        continue;
-      Require(parts[i].substr(4, 4) == "moof" && i + 1 < parts.size() &&
-              parts[i + 1].substr(4, 4) == "mdat");
-      AddRun(parts[i], parts[i + 1].substr(8));
-      ++i;
+      for (auto child : Children(View(track).substr(8)))
+        if (child.substr(4, 4) == "edts")
+        {
+          auto edit = Find(child, "elst");
+          Require(Read(edit, 8) == 0 && Read(edit, 12) == 1);
+          delay = Read(edit, 20);
+          Require(delay <= scale);
+        }
     }
-    Require(!samples.empty() && samples.size() * step == Read(mdhd, 24) &&
-            samples.size() * step <= 30 * scale && (!video || !sync.empty()));
+    uint32_t count = Read(index, 28) & 65535;
+    Require(count && count <= 4096 && index.size() == 32 + 12 * count);
+    uint32_t offset = fileType.size() + moov.size() + index.size();
+    for (size_t pos = 32; pos < index.size(); pos += 12)
+    {
+      auto bytes = Read(index, pos), ticks = Read(index, pos + 4);
+      Require(bytes && bytes <= 2 * 1024 * 1024 && ticks && ticks <= 30 * scale &&
+              offset <= total && bytes <= total - offset && ticks <= UINT32_MAX - duration);
+      segments.push_back({offset, bytes, duration, ticks});
+      offset += bytes;
+      duration += ticks;
+    }
+    Require(offset == total && duration == Read(mdhd, 24));
   }
 
-  void AddRun(View fragment, View data)
+  size_t Locate(int64_t milliseconds) const
   {
+    auto tick = uint64_t(std::clamp<int64_t>(milliseconds, 0, UINT32_MAX)) * scale / 1000;
+    auto it = std::upper_bound(segments.begin(), segments.end(), tick,
+                               [](uint64_t t, const Segment& s) { return t < s.start; });
+    return size_t(it - segments.begin()) - 1;
+  }
+};
+
+// FFmpeg reads only the codec descriptions. Feed compressed packets directly
+// in decode order so a long video fragment cannot starve the audio clock.
+inline std::string Init(const Index& v, const Index& a)
+{
+  std::string movie = v.movie, track = a.track, defaults = a.defaults;
+  Write(movie, 104, 3);
+  auto tkhd = Find(track, "tkhd");
+  Write(track, tkhd.data() - track.data() + 20, 2);
+  Write(track, tkhd.data() - track.data() + 28, uint64_t(a.duration) * v.scale / a.scale);
+  Write(defaults, 12, 2);
+  return v.fileType + Box("moov", movie + v.track + track + Box("mvex", v.defaults + defaults));
+}
+
+struct Sample
+{
+  uint32_t offset, size, composition;
+  bool sync;
+};
+
+struct Run
+{
+  uint32_t step{};
+  std::vector<Sample> samples;
+
+  Run(View input, const Segment& seg, bool video)
+  {
+    auto parts = Children(input);
+    Require(input.size() == seg.size && parts.size() == 2 &&
+            parts[0].substr(4, 4) == "moof" && parts[1].substr(4, 4) == "mdat");
+    auto fragment = parts[0];
     auto traf = Find(fragment, "traf");
     auto tfhd = Find(traf, "tfhd");
     auto tfdt = Find(traf, "tfdt");
     auto run = Find(traf, "trun");
-    // Only the tested single-track layouts with explicit sizes, constant
-    // duration and a data offset relative to the start of the fragment.
     Require(Read(tfhd, 8) == (video ? 0x2000au : 0x2002au) && Read(tfhd, 12) == 1 &&
             Read(tfhd, 16) == 1 && Read(run, 8) == (video ? 0xe01u : 0x201u) &&
             Read(run, 16) == fragment.size() + 8);
-    if (!step)
-      step = Read(tfhd, 20);
-    Require(step && step <= 65536 && step == Read(tfhd, 20) &&
-            Read(tfdt, 8) == 0 && Read(tfdt, 12) == samples.size() * step);
+    step = Read(tfhd, 20);
+    Require(step && step <= 65536 && Read(tfdt, 8) == 0 && Read(tfdt, 12) == seg.start);
     uint32_t count = Read(run, 12);
     size_t stride = video ? 12 : 4;
-    Require(count && count <= 4096 - samples.size() && run.size() == 20 + count * stride);
+    Require(count && count <= 4096 && count * step == seg.duration && run.size() == 20 + count * stride);
+    uint32_t offset = fragment.size() + 8;
     for (size_t i = 20; i < run.size(); i += stride)
     {
       auto bytes = Read(run, i);
-      Require(bytes && bytes <= data.size());
-      samples.push_back(data.substr(0, bytes));
-      sizes += U32(bytes);
-      data.remove_prefix(bytes);
-      if (video)
-      {
-        if (!(Read(run, i + 4) & 0x10000))
-          sync += U32(samples.size());
-        composition += U32(1) + U32(Read(run, i + 8));
-      }
+      Require(bytes && bytes <= input.size() - offset);
+      samples.push_back({offset, bytes, video ? Read(run, i + 8) : 0,
+                         !video || !(Read(run, i + 4) & 0x10000)});
+      offset += bytes;
     }
-    Require(data.empty());
-  }
-
-  uint32_t Duration(uint32_t movieScale) const
-  {
-    return uint64_t(samples.size()) * step * movieScale / scale;
-  }
-
-  std::string Build(uint32_t movieScale) const
-  {
-    auto count = U32(samples.size());
-    auto media = Find(description, "mdia");
-    auto info = Find(media, "minf");
-    auto stsd = Find(Find(info, "stbl"), "stsd");
-    Require(stsd.substr(20, 4) == (video ? "avc1" : "mp4a"));
-    std::string table(stsd);
-    table += Box("stts", U32(0) + U32(1) + count + U32(step));
-    if (video)
-    {
-      table += Box("ctts", U32(0) + count + composition);
-      table += Box("stss", U32(0) + U32(sync.size() / 4) + sync);
-    }
-    table += Box("stsc", U32(0) + U32(1) + U32(1) + U32(1) + U32(1));
-    table += Box("stsz", U32(0) + U32(0) + count + sizes);
-    table += Box("stco", U32(0) + count + offsets);
-    std::string minf(Find(info, video ? "vmhd" : "smhd"));
-    minf.append(Find(info, "dinf"));
-    std::string mdia(Find(media, "mdhd"));
-    mdia.append(Find(media, "hdlr"));
-    std::string track(Find(description, "tkhd"));
-    Write(track, 20, video ? 1 : 2);
-    Write(track, 28, Duration(movieScale));
-    if (video)
-      track.append(Find(description, "edts"));
-    return Box("trak", track + Box("mdia", mdia + Box("minf", minf + Box("stbl", table))));
+    Require(offset == input.size() && samples.front().sync);
   }
 };
-
-inline std::string Join(View video, View audio)
-{
-  Require(video.size() <= 3 * 1024 * 1024 && audio.size() <= 1024 * 1024);
-  Track v(video, true), a(audio, false);
-  const auto parts = Children(video);
-  std::string header(Find(parts[1], "mvhd"));
-  Require(header.size() == 108 && Read(header, 8) == 0);
-  Write(header, 104, 3);
-  Write(header, 24, std::max(v.Duration(v.scale), a.Duration(v.scale)));
-  std::string out(parts[0]);
-  out.reserve(video.size() + audio.size() + 65536);
-  auto begin = out.size();
-  out += Box("mdat", "");
-  size_t vi = 0, ai = 0;
-  while (vi < v.samples.size() || ai < a.samples.size())
-  {
-    // Compare decode timestamps in their original time bases without rounding.
-    if (ai == a.samples.size() || (vi < v.samples.size() &&
-        uint64_t(vi) * v.step * a.scale <= uint64_t(ai) * a.step * v.scale))
-    {
-      v.offsets += U32(out.size());
-      out.append(v.samples[vi++]);
-    }
-    else
-    {
-      a.offsets += U32(out.size());
-      out.append(a.samples[ai++]);
-    }
-  }
-  Write(out, begin, out.size() - begin);
-  out += Box("moov", header + v.Build(v.scale) + a.Build(v.scale));
-  return out;
-}
 } // namespace KODI::Xbox::YouTube::Fragments
