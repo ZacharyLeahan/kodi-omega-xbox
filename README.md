@@ -11,13 +11,15 @@ Browse games, movies, music and photos from the couch with one controller. This 
 
 Thanks to [Nikola Antonić](https://github.com/antonic901) and the [Kodi4Xbox contributors](https://github.com/xbmc4xbox/kodi4xbox) for bringing Kodi’s interface to the original Xbox with nxdk. This fork builds on their port. [Full credits](#project-credits)
 
-**[Download Beta 1 for original Xbox (ZIP, 25.7 MB)](https://github.com/ZacharyLeahan/xbmc-nxdk/releases/download/xbox-beta-1/Kodi-Omega-Xbox-Beta-1.zip)** · [Install instructions](#getting-started) · [Release notes and checksum](https://github.com/ZacharyLeahan/xbmc-nxdk/releases/tag/xbox-beta-1)
+**[Download Beta 1 for original Xbox (ZIP, 25.7 MB)](https://github.com/ZacharyLeahan/kodi-omega-xbox/releases/download/xbox-beta-1/Kodi-Omega-Xbox-Beta-1.zip)** · [Install instructions](#getting-started) · [Release notes and checksum](https://github.com/ZacharyLeahan/kodi-omega-xbox/releases/tag/xbox-beta-1)
 
 ![Kodi on original Xbox showing Get Games, the 720p cover wall, save selection, MilkDrop, Muse and Xbins](xbox/docs/omega-dashboard.gif)
 
 *The 720p wall runs on a physical 128 MiB Xbox. The Windows agent segment is a replay.*
 
-[Build from source](xbox/README.md#xodk-application) · [Controller guide](xbox/USER-JOURNEYS.md) · [Compatibility reports](#feature-comparisons) · [SDK trackers](#xbox-sdk-revisions)
+[Build from source](xbox/README.md#xodk-application) · [Controller guide](xbox/USER-JOURNEYS.md) · [Compatibility reports](#feature-comparisons) · [SDK revisions](#xbox-sdk-revisions)
+
+[XODK upstream ledger](xbox/XODK-UPSTREAM-CANDIDATES.md) · [NXDK upstream ledger](xbox/NXDK-UPSTREAM-CANDIDATES.md)
 
 ## One dashboard. Four libraries. Three views.
 
@@ -47,7 +49,7 @@ The XODK build also passed five movie stop/resume cycles on a physical Xbox and 
 
 ## Getting started
 
-1. [Download the Beta 1 ZIP](https://github.com/ZacharyLeahan/xbmc-nxdk/releases/download/xbox-beta-1/Kodi-Omega-Xbox-Beta-1.zip) and extract it on your computer.
+1. [Download the Beta 1 ZIP](https://github.com/ZacharyLeahan/kodi-omega-xbox/releases/download/xbox-beta-1/Kodi-Omega-Xbox-Beta-1.zip) and extract it on your computer.
 2. Copy the entire `KodiOmega` folder to a new, writable Apps folder on the Xbox. If you use FTP, select binary mode and check for failed transfers.
 3. Launch `E:\Apps\KodiOmega\default.xbe` from your current dashboard, adjusting the drive and path to match where you copied it. Keep all supplied folders beside the executable, including `portable_data` so the beta uses its own profile.
 
@@ -98,7 +100,7 @@ MCP hosts can discover four Xbox skills for finding content, checking which libr
 
 Open Chorus2 from a browser on the same LAN to browse movies and control playback on the Xbox. Open **Settings → Connections → Web remote** for the browser QR code. For an MCP client, also enable **Personal agents** and use **Show agent address**. The `games` tool searches the library by attributes such as publisher and reports play count and last-played time. The `dashboard` tool reports the current Kodi state. [LAN setup and example queries](xbox/README.md#lan-mcp-dashboard-status)
 
-To reach Kodi outside your home with an SSH-enabled build, open **Settings → Connections → Public access → Show setup code for ngrok**. The QR code opens a guide to connect your ngrok account. Point a Streamable HTTP client at `https://YOUR_DOMAIN/mcp` and authenticate with the MCP bearer token. The endpoint is available while Kodi is running. [Xbox tunnel setup](xbox/tools/xssh-xodk/README.md) · [Remote control roadmap](https://github.com/ZacharyLeahan/xbmc-nxdk/issues/29)
+To reach Kodi outside your home with an SSH-enabled build, open **Settings → Connections → Public access → Show setup code for ngrok**. The QR code opens a guide to connect your ngrok account. Point a Streamable HTTP client at `https://YOUR_DOMAIN/mcp` and authenticate with the MCP bearer token. The endpoint is available while Kodi is running. [Xbox tunnel setup](xbox/tools/xssh-xodk/README.md) · [Remote control roadmap](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/29)
 
 **Chorus2 over Tailscale (XODK).** Connect the Xbox from **Settings → Connections → Tailscale → Set up Tailscale**. A phone on the same tailnet can then open Chorus2 away from home while Kodi runs. [TV and phone setup](xbox/README.md#tailscale-phone-setup) · [Hardware results](xbox/OMEGA-PARITY.md#chorus2-over-tailscale)
 
@@ -106,7 +108,7 @@ To reach Kodi outside your home with an SSH-enabled build, open **Settings → C
 
 Preserve the Kodi experience and expand what the original Xbox can do. Use modern development tools to deliver native features with minimal runtime overhead.
 
-For Games wall performance, the 6,780-game benchmark compares how quickly Small and Medium respond to the controller, how long covers take to appear, and where paging failed under the 64 MiB title limit. It covers the candidate builds in [PR #64](https://github.com/ZacharyLeahan/xbmc-nxdk/pull/64). [Measurements and hardware test procedure](xbox/tools/games-wall-timing/COVER-SIZES.md)
+For Games wall performance, the 6,780-game benchmark compares how quickly Small and Medium respond to the controller, how long covers take to appear, and where paging failed under the 64 MiB title limit. It covers the candidate builds in [PR #64](https://github.com/ZacharyLeahan/kodi-omega-xbox/pull/64). [Measurements and hardware test procedure](xbox/tools/games-wall-timing/COVER-SIZES.md)
 
 ### Design principles
 
@@ -156,7 +158,7 @@ The pinned nxdk runtime passed all 16 exception, RTTI, library and timestamp che
 
 The nxdk comparison build requires patches for C++ exceptions and RTTI, among other compatibility changes. [nxdk patch provenance](xbox/port/tools/nxdk/README.md)
 
-[![Upstream Omega](https://github.com/ZacharyLeahan/xbmc-nxdk/actions/workflows/upstream-omega.yml/badge.svg?branch=main)](https://github.com/ZacharyLeahan/xbmc-nxdk/actions/workflows/upstream-omega.yml)
+[![Upstream Omega](https://github.com/ZacharyLeahan/kodi-omega-xbox/actions/workflows/upstream-omega.yml/badge.svg?branch=main)](https://github.com/ZacharyLeahan/kodi-omega-xbox/actions/workflows/upstream-omega.yml)
 
 The [daily check](xbox/CONTRIBUTING.md#upstream-omega-check) passes when `main` contains every commit from [Team Kodi’s Omega branch](https://github.com/xbmc/xbmc/tree/Omega). Xbox-specific commits are expected.
 
