@@ -10,4 +10,9 @@ Local diagnostic branch only. The Watch button on this branch runs a single publ
 - From the empty Watch shelf, choose YouTube. The test asks for [Me at the zoo](https://www.youtube.com/watch?v=jNQXAC9IVRw) and requires a direct HTTPS Google video MP4 URL. This short-clip diagnostic buffers up to 4 MiB before using the existing player. It does not implement general streaming.
 - All six launches failed before loading the watch page because the SDK could not initialize TLS randomness. The separate Insignia activity control also failed on the last boot. No TLS checks were disabled.
 - In a separate PC check, the desktop page returned adaptive formats without individual URLs. The mobile page listed a progressive H.264/AAC MP4, 240p at 15 fps. An ordinary request and a byte range request for the unmodified URL each returned HTTP 403 with zero bytes. The cause is unknown.
-- No YouTube playback pass. Verify ordinary HTTPS in xemu with a minimal SDK test, then require a successful authorized media response and visible playback before treating this as viable. Do not substitute local files or a proxy for that test.
+
+## Retest with host entropy in xemu
+
+The [isolated HTTPS test](xodk/tests/https/README.md) verified a YouTube GET with no saved seed. On two fresh starts of Omega with the same adapter, Insignia reported three active titles from the 19 test entries. Watch loaded the mobile page and reached the format 18 media URL. Both media requests returned HTTP 403, also seen on the PC. The cause of the refusal is still unknown.
+
+Playback still requires an authorized media response and visible video in the Xbox player without a proxy or local substitute.
