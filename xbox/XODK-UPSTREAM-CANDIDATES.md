@@ -18,7 +18,7 @@ A source review of XODK `9da9255c` found that the video API still takes a filesy
 
 ## Omega builds and test results
 
-After [Omega #110](https://github.com/ZacharyLeahan/xbmc-nxdk/pull/110), the Windows build moved to [XODK v0.1.16-BETA](https://github.com/kooscode/xodk/releases/tag/v0.1.16-BETA) (`95f3df3f`), the latest published beta checked December 30, 2026. [SDK pins](https://github.com/ZacharyLeahan/xbmc-nxdk#xbox-sdk-revisions)
+After [Omega #110](https://github.com/ZacharyLeahan/kodi-omega-xbox/pull/110), the Windows build moved to [XODK v0.1.16-BETA](https://github.com/kooscode/xodk/releases/tag/v0.1.16-BETA) (`95f3df3f`), the latest published beta checked December 30, 2026. [SDK pins](https://github.com/ZacharyLeahan/kodi-omega-xbox#xbox-sdk-revisions)
 
 The stock SDK now includes the [audio lead adjustment](https://github.com/kooscode/xodk/commit/f606a1e7a). We removed the local patch and the script that modified the SDK archive. The new build reused FFmpeg and SSH libraries and passed kernel import checks. The SDK doctor found LLVM 21, LLD, Python and GDB. It did not detect our custom xemu install or a network console. Earlier physical audio measurements have yet to be repeated on this SDK.
 
@@ -36,7 +36,7 @@ Kodi's WireGuard interface uses lwIP source headers. On physical Ethernet, a sta
 
 ## 1. Fix incomplete memory release across kernel reservations
 
-**Earlier stock releases failed on a physical 128 MiB Xbox and in xemu. The Kodi workaround passed on both.** This belongs to XODK's C runtime. Its heap can combine adjacent mappings. The old `munmap` tries to release the reservation at the starting address and can report success without accounting for the requested length. This can leave another reservation allocated or release too much on a partial request. [XODK runtime at v0.1.13](https://github.com/kooscode/xodk/blob/v0.1.13/src/runtime/c/memory_mapping.cpp) · [Kodi fix and parity results](https://github.com/ZacharyLeahan/xbmc-nxdk/pull/23)
+**Earlier stock releases failed on a physical 128 MiB Xbox and in xemu. The Kodi workaround passed on both.** This belongs to XODK's C runtime. Its heap can combine adjacent mappings. The old `munmap` tries to release the reservation at the starting address and can report success without accounting for the requested length. This can leave another reservation allocated or release too much on a partial request. [XODK runtime at v0.1.13](https://github.com/kooscode/xodk/blob/v0.1.13/src/runtime/c/memory_mapping.cpp) · [Kodi fix and parity results](https://github.com/ZacharyLeahan/kodi-omega-xbox/pull/23)
 
 | Evidence | Result |
 | --- | --- |

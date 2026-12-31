@@ -17,7 +17,7 @@ This ledger tracks NXDK changes that affect our original Xbox port of Kodi Omega
 
 ## Omega comparison build
 
-The comparison build now uses [XboxDev/nxdk `112f0f4a`](https://github.com/XboxDev/nxdk/commit/112f0f4a52076a6db1f8f67c6ca7b118cc9341e9), checked December 30, 2026 after [Omega PR #110](https://github.com/ZacharyLeahan/xbmc-nxdk/pull/110). See [validation](port/tools/nxdk/VALIDATION.md) and the [improvement ledger](port/docs/NXDK-IMPROVEMENT-LEDGER.md).
+The comparison build now uses [XboxDev/nxdk `112f0f4a`](https://github.com/XboxDev/nxdk/commit/112f0f4a52076a6db1f8f67c6ca7b118cc9341e9), checked December 30, 2026 after [Omega PR #110](https://github.com/ZacharyLeahan/kodi-omega-xbox/pull/110). See [validation](port/tools/nxdk/VALIDATION.md) and the [improvement ledger](port/docs/NXDK-IMPROVEMENT-LEDGER.md).
 
 The SDK still pins libc++ at `3111bbf7` and PDCLib at `9d257524`. [libc++ pin](https://github.com/XboxDev/nxdk/tree/112f0f4a52076a6db1f8f67c6ca7b118cc9341e9/lib/libcxx) · [PDCLib pin](https://github.com/XboxDev/nxdk/tree/112f0f4a52076a6db1f8f67c6ca7b118cc9341e9/lib/pdclib)
 
