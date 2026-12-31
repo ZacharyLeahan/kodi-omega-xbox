@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "Invidious.h"
 #include "InvidiousApi.h"
+#include "YouTubeProbe.h"
 #include "AddonUI.h"
 #include "AtomicFile.h"
 #include "LanHttp.h"
@@ -99,48 +100,37 @@ void DirectProbe()
 {
   const std::string title = "YouTube - Me at the zoo";
   const std::string file = "Z:\\omega-yt-probe.mp4";
-  std::string stage = "Watch page";
-  if (!UI::Run(title, "Checking YouTube directly...", [&](const auto& cancelled, auto&) {
+  namespace YT = KODI::Xbox::YouTube;
+  namespace tls = xodk::network::tls;
+  std::string stage = "YouTube player";
+  if (!UI::Run(title, "Loading directly from YouTube...", [&](const auto& cancelled, auto& progress) {
     try
     {
-      std::string url;
-      {
-        const auto html = UI::Get("https://m.youtube.com/watch?v=jNQXAC9IVRw", 3 * 1024 * 1024);
-        stage = "Player response (" + std::to_string(html.size()) + " bytes)";
-        const std::string marker = "var ytInitialPlayerResponse = ";
-        auto pos = html.rfind(marker);
-        if (pos == html.npos)
-          throw std::runtime_error("No player response.");
-        pos += marker.size();
-        const auto end = html.find(";</script>",pos);
-        const auto stop = html.find(";//#",pos);
-        auto limit = std::min(end,stop);
-        if (limit == html.npos)
-          throw std::runtime_error("Unknown page layout.");
-        auto data = nlohmann::json::parse(html.begin()+pos,html.begin()+limit,nullptr,false);
-        if (!data.is_object() || data["videoDetails"].value("videoId",std::string{}) != "jNQXAC9IVRw")
-          throw std::runtime_error("Video unavailable.");
-        for (auto& format : data["streamingData"]["formats"])
-        {
-          if (format["itag"] != 18 || !format.value("mimeType",std::string{}).starts_with("video/mp4"))
-            continue;
-          auto candidate = format.value("url",std::string{});
-          const auto slash = candidate.find('/',8);
-          if (candidate.starts_with("https://") && slash != candidate.npos &&
-              candidate.substr(8,slash-8).ends_with(".googlevideo.com") &&
-              candidate.substr(slash).starts_with("/videoplayback?") &&
-              candidate.find_first_of(" \r\n\t\\@#\0",0,8) == candidate.npos)
-            url = std::move(candidate);
-        }
-      }
-      if (url.empty()) throw std::runtime_error("No direct MP4 URL.");
+      tls::CertificateAuthorities ca;
+      auto rc = tls::LoadCertificateAuthorities(ca, "Q:\\ca_bundle.pem");
+      if (rc == tls::Result::FILE_UNREADABLE)
+        rc = tls::LoadCertificateAuthorities(ca, tls::DISC_CA_BUNDLE_PATH);
+      YT::Check(rc);
+      tls::ClientSettings settings;
+      settings.authorities = &ca;
+      settings.timeout = std::chrono::seconds(10);
+      settings.validityDates = tls::ValidityDates::ALWAYS_CHECK;
+      auto formats = YT::Player(settings);
+      auto video = YT::Select(formats, 133, "video/mp4; codecs=\"avc1.", 3 * 1024 * 1024);
+      auto audio = YT::Select(formats, 140, "audio/mp4; codecs=\"mp4a.", 1024 * 1024);
+      progress = 5;
+      const auto total = video.size + audio.size;
+      stage = "YouTube video";
+      auto picture = YT::Fetch(video, settings, cancelled, progress, 0, total);
       if (cancelled) return;
-      stage = "YouTube media (format 18)";
-      auto video = UI::Get(url, 4 * 1024 * 1024);
-      if (video.size() < 12 || video.compare(4,4,"ftyp") != 0)
-        throw std::runtime_error("Invalid MP4 response.");
-      if (!cancelled && !AtomicFile::WriteAtomic(file,video))
+      stage = "YouTube audio";
+      auto sound = YT::Fetch(audio, settings, cancelled, progress, video.size, total);
+      if (cancelled) return;
+      stage = "Preparing playback";
+      auto movie = YT::Fragments::Join(picture, sound);
+      if (!cancelled && !AtomicFile::WriteAtomic(file, movie))
         throw std::runtime_error("Temporary storage failed.");
+      progress = 100;
     }
     catch (const std::exception& e)
     {
