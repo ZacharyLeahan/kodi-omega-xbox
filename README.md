@@ -17,7 +17,9 @@ Thanks to [Nikola Antonić](https://github.com/antonic901) and the [Kodi4Xbox co
 
 *The 720p wall runs on a physical 128 MiB Xbox. The Windows agent segment is a replay.*
 
-[Build from source](xbox/README.md#xodk-application) · [Controller guide](xbox/USER-JOURNEYS.md) · [Compatibility reports](#feature-comparisons) · [SDK trackers](#xbox-sdk-revisions)
+[Build from source](xbox/README.md#xodk-application) · [Controller guide](xbox/USER-JOURNEYS.md) · [Compatibility reports](#feature-comparisons) · [SDK revisions](#xbox-sdk-revisions)
+
+[XODK upstream ledger](xbox/XODK-UPSTREAM-CANDIDATES.md) · [NXDK upstream ledger](xbox/NXDK-UPSTREAM-CANDIDATES.md)
 
 ## One dashboard. Four libraries. Three views.
 
