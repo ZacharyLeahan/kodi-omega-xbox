@@ -122,7 +122,7 @@ def main():
             cmd = [args.cxx, "-std=c++20", "-O2", "-Wall", "-Wextra", "-UNDEBUG"]
             if src.name == "test_preview_audio.cpp":
                 cmd += ["-I", args.ffmpeg_include]
-            if src.name == "AppsTest.cpp" and args.json_include:
+            if args.json_include:
                 cmd += ["-I", args.json_include]
             subprocess.run([*cmd, src, "-o", binary], check=True)
             params = {"XisoTest.cpp": [image],

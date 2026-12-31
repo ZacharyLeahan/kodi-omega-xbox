@@ -36,6 +36,16 @@ Move with the D-pad or left stick. Press **Y** to cycle **Wall → Filmstrip →
 - **Personal agents** — Ask Muse “Show me Teenage Mutant Ninja Turtle games on my Xbox.” The built-in MCP server lets a connected agent bring up matching games on the TV. [More examples](xbox/USER-JOURNEYS.md)
 - **Connections** — Transfer files over FTP, control playback in a browser, reach the Xbox over Tailscale or connect a personal agent through ngrok. [Remote setup](#remote-control)
 
+### YouTube in Watch
+
+On the experimental XODK build with FFmpeg, open **Watch > YouTube** or select **YouTube** in **All videos**. Browse Trending in Gaming and new uploads from your channels. Press **A** to play, **X** to open the channel, **Y** for related videos or **B** to go back. Move up for **Search** and **Channels**, or **Subscribe** on a channel page.
+
+New profiles start with **Modern Vintage Gamer** and **Macho Nacho Productions**. You can remove either or both. Subscriptions stay on the Xbox. The native C++ player connects directly to YouTube without a Google account, Python add-on or Invidious server.
+
+Thanks to [FourthTube](https://github.com/erievs/FourthTube/tree/347690c7e32d5da364b1b363f22ae36932b7f81b) and its predecessor [ThirdTube](https://github.com/windows-server-2003/ThirdTube). FourthTube's player requests and byte-range handling helped us get direct streaming working. [Credits](xbox/LICENSE-CREDITS.md#youtube-in-watch)
+
+Tested in 128 MiB xemu at 240p with compatible on-demand videos. Physical Xbox playback is still unverified. This feature is in source builds after Beta 1. [How it works and what we tested](xbox/DIRECT-YOUTUBE-EXPERIMENT.md)
+
 ## Project status
 
 **Beta 1** is a test release for original Xbox consoles that can run homebrew. Keep your current boot dashboard and install Kodi as a separate app.
@@ -97,6 +107,8 @@ After indexing your music, open **Listen → Options → Find album artwork** on
 ## Remote control
 
 MCP hosts can discover four Xbox skills for finding content, checking which library setup tasks apply, configuring remote access and diagnosing cooling. Ask which controllers are connected, or ask who controls the fan and how the temperature has changed. [Skills and local client test](xbox/README.md#test-mcp-skills-with-a-local-model)
+
+Ask a connected agent "What's trending in Gaming on YouTube?" or "Show me the latest uploads from my YouTube channels." The [YouTube MCP tool](xbox/MCP-SKILLS-SPEC.md#youtube-in-watch) shares Watch's local subscriptions and can play, seek and stop a chosen video.
 
 Open Chorus2 from a browser on the same LAN to browse movies and control playback on the Xbox. Open **Settings → Connections → Web remote** for the browser QR code. For an MCP client, also enable **Personal agents** and use **Show agent address**. The `games` tool searches the library by attributes such as publisher and reports play count and last-played time. The `dashboard` tool reports the current Kodi state. [LAN setup and example queries](xbox/README.md#lan-mcp-dashboard-status)
 
