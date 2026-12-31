@@ -6,6 +6,8 @@ The Kodi application, including the combined original Xbox player, is distribute
 
 [Nikola Antonić (antonic901), plugin.video.invidious 2.0.1](https://github.com/antonic901/plugin.video.invidious/tree/3940c66c1184f6bd593e76347ff19986fb18c59f) (GPL-2.0-only) provided the navigation and resolution fallback reference. The native client independently implements the [Invidious API](https://docs.invidious.io/api/). The optional host benchmark runs the reference stream selector from a separately provided checkout. The Xbox build includes no Python code from the add-on.
 
+[FourthTube at 347690c](https://github.com/erievs/FourthTube/blob/347690c7e32d5da364b1b363f22ae36932b7f81b/source/youtube_parser/video.cpp) informed the direct playback client profile and range requests. Omega implements the Watch shelves, discovery queries and local channel list in native C++. YouTube supplies the video metadata and thumbnail images at runtime. No channel artwork or videos are bundled.
+
 ## Dashboard and Xbox-specific sources
 
 | Source | Use here | License or usage terms |

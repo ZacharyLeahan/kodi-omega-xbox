@@ -22,8 +22,24 @@ public:
 };
 struct SearchResult
 {
-  std::string id, title, channel, duration;
+  std::string id, title, channel, duration, channelId;
+  std::string Thumbnail() const { return "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg"; }
 };
+struct Channel
+{
+  std::string id, name;
+};
+using Channels = std::vector<Channel>;
+using Videos = std::vector<SearchResult>;
+bool ValidChannel(const std::string& id);
+unsigned SubscriptionRevision();
+Channels Subscriptions();
+void SetSubscription(Channel channel, bool enabled);
+Videos Gaming();
+Videos Related(const std::string& id);
+Videos Uploads(Channel& channel);
+Videos Feed(const Channels& channels, const std::atomic<bool>* cancelled = nullptr);
+bool Play(const SearchResult& video);
 struct Prepared
 {
   std::string id, title;

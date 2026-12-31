@@ -5,7 +5,6 @@
 #include "AddonUI.h"
 #include "FileItem.h"
 #include "application/Application.h"
-#include "guilib/GUIKeyboardFactory.h"
 #include "utils/Variant.h"
 #include <cstring>
 #include <future>
@@ -214,50 +213,8 @@ std::mutex lock;
 std::string pendingPath;
 std::shared_ptr<Stream> pending;
 
-std::string Text(const nlohmann::json& field)
-{
-  auto result = field.value("simpleText", std::string{});
-  if (field.contains("runs"))
-    for (const auto& item : field["runs"])
-      result += item.value("text", std::string{});
-  return result;
-}
-
 } // namespace
 
-std::vector<SearchResult> FindVideos(const std::string& query)
-{
-  Session session;
-  nlohmann::json request;
-  request["query"] = query;
-  request["context"]["client"] = {{"clientName", "MWEB"}, {"clientVersion", "2.20241202.07.00"},
-                                   {"hl", "en"}, {"gl", "US"}};
-  auto data = Post(session.settings,
-                   "search?prettyPrint=false&fields=contents/sectionListRenderer/contents/"
-                   "itemSectionRenderer/contents/videoWithContextRenderer(videoId,headline,"
-                   "shortBylineText,lengthText)", request);
-  std::vector<SearchResult> rows;
-  for (auto& group : data["contents"]["sectionListRenderer"]["contents"])
-    for (auto& row : group["itemSectionRenderer"]["contents"])
-    {
-      auto& item = row["videoWithContextRenderer"];
-      if (!item.is_object() || !item["headline"].is_object() || !item["lengthText"].is_object())
-        continue;
-      Video video{item.value("videoId", std::string{}), Text(item["headline"]), {}};
-      if (item["shortBylineText"].is_object())
-        video.author = Text(item["shortBylineText"]);
-      auto length = Text(item["lengthText"]);
-      if (video.Valid() && length.size() <= 12 && length.find_first_not_of("0123456789:") == length.npos &&
-          std::none_of(rows.begin(), rows.end(), [&](auto& r) { return r.id == video.id; }))
-        rows.push_back({std::move(video.id), std::move(video.title), std::move(video.author), length});
-      if (rows.size() >= 25)
-        return rows;
-    }
-  return rows;
-}
-
-namespace
-{
 bool Play(const SearchResult& video)
 {
   Prepared prepared;
@@ -272,6 +229,8 @@ bool Play(const SearchResult& video)
   return false;
 }
 
+namespace
+{
 constexpr char prefix[] = "http://youtube.invalid/";
 } // namespace
 
@@ -318,42 +277,4 @@ std::shared_ptr<Stream> Acquire(const std::string& path)
   return std::move(pending);
 }
 
-void Browse()
-{
-  std::string query;
-  while (CGUIKeyboardFactory::ShowAndGetInput(query, CVariant{"Search YouTube"}, false) &&
-         !query.empty())
-  {
-    if (query.size() > 200)
-    {
-      UI::Notice("YouTube", "Try a shorter search.");
-      continue;
-    }
-    std::vector<SearchResult> results;
-    if (!UI::Run("YouTube", "Searching YouTube...", [&](const auto&, auto&) {
-          results = FindVideos(query);
-        }))
-      return;
-    if (results.empty())
-    {
-      UI::Notice("YouTube", "No videos found.");
-      continue;
-    }
-    std::vector<std::string> rows;
-    for (const auto& r : results)
-      rows.push_back(r.duration + "   " + r.title + "  -  " + r.channel);
-    rows.emplace_back("New search");
-    int selected = 0;
-    for (;;)
-    {
-      selected = UI::Choose("YouTube  /  " + Invidious::Label(query), rows, selected);
-      if (selected < 0)
-        return;
-      if (size_t(selected) == results.size())
-        break;
-      if (Play(results[selected]))
-        return;
-    }
-  }
-}
 } // namespace KODI::Xbox::YouTube

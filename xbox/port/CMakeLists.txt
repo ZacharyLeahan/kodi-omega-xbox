@@ -913,8 +913,10 @@ set(KODI_XBOX_FFMPEG_PREFIX "" CACHE PATH "Unpacked Xbox FFmpeg library prefix")
 if(KODI_XODK AND KODI_XBOX_FFMPEG_PREFIX)
   target_sources(xbmc PRIVATE xbmc/cores/XboxMP4.cpp)
   target_sources(xbmc PRIVATE xbmc/programs/GamePreview.cpp xbmc/programs/GamePreviewRepair.cpp)
-  target_sources(xbmc PRIVATE "${XBOX_ADDONS_DIR}/Invidious.cpp" "${XBOX_ADDONS_DIR}/YouTubeStream.cpp")
-  set_property(SOURCE "${XBOX_ADDONS_DIR}/YouTubeStream.cpp" APPEND PROPERTY COMPILE_OPTIONS -std=gnu++20)
+  target_sources(xbmc PRIVATE "${XBOX_ADDONS_DIR}/Invidious.cpp" "${XBOX_ADDONS_DIR}/YouTubeStream.cpp"
+    "${XBOX_ADDONS_DIR}/YouTubeFeeds.cpp" "${XBOX_ADDONS_DIR}/YouTubeWindow.cpp")
+  set_property(SOURCE "${XBOX_ADDONS_DIR}/YouTubeStream.cpp"
+    "${XBOX_ADDONS_DIR}/YouTubeFeeds.cpp" "${XBOX_ADDONS_DIR}/YouTubeWindow.cpp" APPEND PROPERTY COMPILE_OPTIONS -std=gnu++20)
   set_property(SOURCE xbmc/cores/XboxMP4.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${XBOX_ADDONS_DIR}")
   if(KODI_XEMU_RDRAND AND KODI_YOUTUBE_TRACE)
     set_property(SOURCE "${XBOX_ADDONS_DIR}/YouTubeStream.cpp" APPEND PROPERTY COMPILE_DEFINITIONS OMEGA_YOUTUBE_TRACE)

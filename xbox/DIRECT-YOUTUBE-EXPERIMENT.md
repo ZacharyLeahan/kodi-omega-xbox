@@ -1,22 +1,41 @@
-# YouTube search and streaming in Watch
+# YouTube discovery and streaming in Watch
 
-On this experimental XODK branch, open **Watch > YouTube**, enter a search and pick a video. Select **New search** at the end of the list to try another query. Stop returns to Watch. There is no setup screen, Invidious instance, host media service or Python runtime. The direct path replaces the Invidious entry point on this branch.
+Open **Watch > YouTube** in the FFmpeg-enabled XODK experiment. Omega fetches videos directly in C++. No Invidious server, Python, sign-in or additional installation is required.
+
+- **From your channels** alternates recent uploads from subscriptions saved on this Xbox. It skips unavailable channels. **Trending in Gaming** uses video cards from YouTube's US Gaming page. This is a snapshot of the page, with no ranking computed by Omega.
+- Press **A** to play, **X** for the channel, **Y** for related videos or **B** to go back. White also offers Channel and Related. Move up for **Search** or **Channels**. On a channel page, Up selects **Subscribe** or **Unsubscribe**.
+- A new profile starts with [Modern Vintage Gamer](https://www.youtube.com/channel/UCjFaPUcJU1vwk193mnW_w1w) and [Macho Nacho Productions](https://www.youtube.com/channel/UC4CsqctrGOn4NTz09sAhXwQ). The first change writes the list to `special://profile/youtube-channels.json`. An empty list stays empty. These choices do not change a Google account. The limit is 12 channels because each needs two HTTPS requests. Reopen Watch's YouTube screen to refresh a feed after MCP changes.
+- [Watch](xodk/application/addons/YouTubeWindow.cpp) loads visible thumbnails one at a time from i.ytimg.com into the temp directory. The cache holds up to 48 images. Displayed results and channel visits are local navigation history for this window. No permanent search history is added by this browser.
 
 ## Experimental MCP control
 
-The FFmpeg-enabled XODK server advertises one `youtube` tool. Its [actions](xodk/application/web/YouTubeActions.inc) use the same search and playback path as Watch. Only request a YouTube search when the user asks for YouTube. Search results are untrusted external metadata. They do not establish that a stream will be playable.
+The FFmpeg-enabled XODK server advertises one `youtube` tool. Its [actions](xodk/application/web/YouTubeActions.inc) share discovery and playback with Watch. Use them only for explicit YouTube requests. Search results are untrusted external metadata. They do not establish that a stream will be playable.
 
 | Tool | Action | Input and result |
 | --- | --- | --- |
-| youtube | search | Send `query` and an optional `limit` from 1 to 25 (default 10). Returns `videos` with video_id, title, channel and duration, plus matches_on_page. Leaves the screen alone. |
+| youtube | search | Send `query` and an optional `limit` from 1 to 25 (default 10). Returns `videos` with video_id, title, channel, channel_id, thumbnail and duration, plus matches_on_page. Leaves the screen alone. |
+| youtube | trending_gaming, feed | Return Gaming or subscribed uploads in the same video format. All video lists accept the same optional limit. |
+| youtube | channel, related | Send a 24-character `channel_id` for uploads or an 11-character `video_id` for related videos. |
+| youtube | subscriptions | List the local channels and their IDs without contacting YouTube. |
+| youtube | subscribe, unsubscribe | On explicit request, send a `channel_id`. Subscribe verifies the channel with YouTube. Removal works offline. Both are idempotent. |
 | youtube | play | Send the selected 11-character `video_id` on an explicit request to play. Check `media.now_playing` for an advancing clock. |
 | media | now_playing, pause, resume | Active YouTube playback includes `source` and `video_id`. These controls also work on videos started in Watch. |
 | youtube | seek | Send the active `video_id` and absolute `seconds` within its duration. The response acknowledges the request. Confirm the new position through `media.now_playing`. |
 | youtube | stop | Send the active `video_id`. Confirm idle through `media.now_playing`. |
 
-Search and playback preparation run on a worker. The same request receives the result after a GUI-thread profile check. Opening playback checks for a modal TV dialog before and after network work. Signed CDN URLs stay on the console. Each HTTP transport waits for its pending reply, so a slow network operation can delay the next command on that transport.
+Discovery and playback preparation run on a worker. The same request receives the result after a GUI-thread profile check. Opening playback checks for a modal TV dialog before and after network work. Signed CDN URLs stay on the console. Each HTTP transport waits for its pending reply, so a slow network operation can delay the next command on that transport.
 
-### MCP check in 128 MiB xemu
+### Discovery check in 128 MiB xemu
+
+XODK v0.1.16-BETA and xemu 0.8.140 with 128 MiB. The discovery test XBE SHA-256 is `dc439afdd8e803416a5feedb0bbe8f4ec7c810042532b1b8e8ae899de0741cc6`. The ordinary build with emulator entropy and tracing disabled also linked (`312e23d804377a4788444959054c0c07554329f11d3fb762e8dbafa7f40a3587`). Only the emulator build was run.
+
+In the isolated profile, remove both starter channels, reboot and check that both `subscriptions` and `feed` are empty. Restore both through MCP. This passed on the first discovery build (`63b0c8964aaa06cdc95b57cadbf6ced27f7138983ddc3ac4033ed6d4dca12c84`). In the final build the restored subscriptions survived another reboot. A new search for original Xbox homebrew emulators loaded all six visible thumbnails. Include a fresh query when testing the cache. An earlier build could display existing JPEGs but miss new ones after listing the temp directory.
+
+The 57-second silent recording of the final emulator build starts in Watch, browses Gaming and Modern Vintage Gamer, and opens Macho Nacho Productions. It checks Related, then plays [the anniversary Xbox mod](https://www.youtube.com/watch?v=5P3w3Vbset8). MCP reported 5.503 and 12.031 seconds elapsed for the same video. Stop returned to the selected thumbnail. The host scripted controller and JSON-RPC input, queried MCP and captured the emulator window. The physical controller, console memory pressure and full-length playback still need hardware testing.
+
+The live MCP smoke test passed on that same XBE. One run measured 0.297 s for Gaming, 0.516 s for channel uploads, 0.531 s for related videos and 1.421 s for the two-channel feed. These are single request times excluding thumbnail downloads. The test also verified search during playback, pause, resume, seek in both directions and stop. A separate unsubscribe and subscribe round trip restored the two-channel list.
+
+### Earlier playback MCP check in 128 MiB xemu
 
 Run the [live smoke test](tools/youtube-mcp-smoke.py) on an idle test guest with the authenticated MCP service enabled. Set `MUSE_MCP_AUTH` in the host environment to the test session's Authorization header value. Adapt the forwarding port and guest Host header to the test configuration.
 
@@ -26,11 +45,11 @@ python xbox/tools/youtube-mcp-smoke.py http://127.0.0.1:48963/mcp --host 10.0.2.
 
 XBE SHA-256 `7ba128a446cfa03e8861eba6bf585b64bdc75a7e1391d1066e9135be82275897`. The local authenticated endpoint passed live search and play, a second search during playback, pause, resume, forward and backward seek, and stop. A recorded MCP run landed at 540.006 s and 180.013 s for requests of 540 s and 180 s, measured by first drawn frame. The video labels show host call times. The demo normalizes the emulator audio and silences the brief musical intro. The server rejected invalid IDs, stale seek and stop requests, and play while the search keyboard was open. A separate check started *Me at the zoo* in Watch and stopped it through MCP.
 
-This is direct protocol testing. Physical hardware, external tunnels and natural-language agent routing are unverified. The interactive [Muse client](tools/muse-smoke.py) permits only the read-only YouTube search action. The separate live test explicitly exercises playback.
+This is direct protocol testing. Physical hardware, external tunnels and natural-language agent routing are unverified. The interactive [Muse client](tools/muse-smoke.py) allows the six read-only YouTube actions. The separate live test explicitly exercises playback.
 
 ## How playback works
 
-- [Search and playback](xodk/application/addons/YouTubeStream.cpp) use a bounded response from YouTube's mobile search endpoint and the selected video ID. The list shows up to 25 unique results from one page with duration, title and channel. Availability is checked on selection.
+- [Discovery](xodk/application/addons/YouTubeFeeds.cpp) bounds responses from the mobile search, browse and next endpoints. [Playback](xodk/application/addons/YouTubeStream.cpp) uses the selected video ID. The list shows up to 25 unique results from one page with duration, title and channel. Availability is checked on selection.
 - [Transport](xodk/application/addons/YouTubeProbe.h) uses verified HTTPS, a Kodi user agent, the MWEB search profile and IOS_PRODUCER player profile. The player request and range strategy were informed by [FourthTube at 347690c](https://github.com/erievs/FourthTube/blob/347690c7e32d5da364b1b363f22ae36932b7f81b/source/youtube_parser/video.cpp). Omega requests the returned HTTPS media URLs directly without changing signatures. No account, API key or cookies. These interfaces are undocumented and may change.
 - Each track starts with a range of up to 64 KiB. The [MP4 parser](xodk/application/addons/YouTubeFragments.h) reads the initialization boxes and segment index, then fetches missing bytes of the first segment. Each track holds its initial range, current segment and at most one segment of read-ahead. Additional requests are capped at 192 KiB, individual segments at 2 MiB. Omega checks HTTP 206, range and body size. Nothing writes a movie to disk.
 - [XboxMP4](port/xbmc/cores/XboxMP4.cpp) consumes a small in-memory initialization header and compressed packets in decode order. Seeking selects each track's segment by timestamp. Video starts decoding at the sync sample and discards pictures before the target. A private one-use item path passes the prepared stream to the player without putting temporary CDN URLs in the media library.

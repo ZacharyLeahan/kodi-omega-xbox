@@ -60,7 +60,7 @@ class Journeys(unittest.TestCase):
         client = ast.parse(read(XBOX / "tools/muse-smoke.py"))
         reads = next(ast.literal_eval(node.value) for node in client.body
                      if isinstance(node, ast.Assign) and node.targets[0].id == "READS")
-        self.assertEqual(reads["youtube"], {"search"})
+        self.assertEqual(reads["youtube"], {"search", "channel", "related", "subscriptions", "feed", "trending_gaming"})
         self.assertIn("save_states", reads["games"])
         self.assertTrue(reads["games"].isdisjoint({"launch", "show_results"}))
         self.assertTrue(reads["media"].isdisjoint({"play_movie", "play_track"}))

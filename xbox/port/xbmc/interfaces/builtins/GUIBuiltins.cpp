@@ -601,7 +601,7 @@ CBuiltins::CommandMap CGUIBuiltins::GetOperations() const
   return {
 #ifdef XODK
 #ifdef KODI_XBOX_FFMPEG
-           {"xbox.youtube", {"Browse YouTube via Invidious", 0, BrowseInvidious}},
+           {"xbox.youtube", {"Browse YouTube", 0, BrowseInvidious}},
 #endif
            {"xbox.runsetupjob", {"Process a queued Xbox MCP workflow", 1, kodi::web::RunSetupJob}},
            {"xbox.findalbumart", {"Find missing album covers on the Xbox", 0, ScanXboxAlbumArt}},

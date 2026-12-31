@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+  <controls>
+    <control type="image">
+      <left>0</left><top>0.0%</top><width>1920</width><height>100.0%</height>
+      <texture colordiffuse="FF0D1823">colors/white.png</texture>
+    </control>
+    <control type="image">
+      <left>85</left><top>3.47%</top><width>13</width><height>5.0%</height>
+      <texture colordiffuse="FFFF394B">colors/white.png</texture>
+    </control>
+    <control type="label">
+      <left>122</left><top>2.99%</top><width>400</width><height>5.56%</height>
+      <label>YouTube</label><font>font52_title</font><textcolor>FFFFFFFF</textcolor>
+      <align>left</align><aligny>center</aligny><scroll>false</scroll>
+    </control>
+    <control type="image">
+      <left>885</left><top>3.06%</top><width>266</width><height>5.76%</height>
+      <texture colordiffuse="FF243748">colors/white.png</texture>
+    </control>
+    <control type="image">
+      <left>885</left><top>3.06%</top><width>266</width><height>5.76%</height>
+      <texture colordiffuse="FF007FA8">colors/white.png</texture>
+      <visible>String.IsEqual(Window.Property(ytfocus),6)</visible>
+    </control>
+    <control type="label">
+      <left>885</left><top>3.06%</top><width>266</width><height>5.76%</height>
+      <label>Search</label><font>font36_title</font><textcolor>FFFFFFFF</textcolor>
+      <align>center</align><aligny>center</aligny><scroll>false</scroll>
+    </control>
+    <control type="image">
+      <left>1172</left><top>3.06%</top><width>295</width><height>5.76%</height>
+      <texture colordiffuse="FF243748">colors/white.png</texture>
+    </control>
+    <control type="image">
+      <left>1172</left><top>3.06%</top><width>295</width><height>5.76%</height>
+      <texture colordiffuse="FF007FA8">colors/white.png</texture>
+      <visible>String.IsEqual(Window.Property(ytfocus),7)</visible>
+    </control>
+    <control type="label">
+      <left>1172</left><top>3.06%</top><width>295</width><height>5.76%</height>
+      <label>Channels</label><font>font36_title</font><textcolor>FFFFFFFF</textcolor>
+      <align>center</align><aligny>center</aligny><scroll>false</scroll>
+    </control>
+    <control type="image">
+      <left>1488</left><top>3.06%</top><width>347</width><height>5.76%</height>
+      <texture colordiffuse="FF243748">colors/white.png</texture>
+      <visible>!String.IsEmpty(Window.Property(ytfollow))</visible>
+    </control>
+    <control type="image">
+      <left>1488</left><top>3.06%</top><width>347</width><height>5.76%</height>
+      <texture colordiffuse="FF007FA8">colors/white.png</texture>
+      <visible>String.IsEqual(Window.Property(ytfocus),8)</visible>
+    </control>
+    <control type="label">
+      <left>1488</left><top>3.06%</top><width>347</width><height>5.76%</height>
+      <label>$INFO[Window.Property(ytfollow)]</label><font>font36_title</font><textcolor>FFFFFFFF</textcolor>
+      <align>center</align><aligny>center</aligny><scroll>false</scroll>
+    </control>
+    <control type="label">
+      <left>85</left><top>10.97%</top><width>1510</width><height>4.31%</height>
+      <label>$INFO[Window.Property(ytshelf0)]</label><font>font45_title</font><textcolor>FFFFFFFF</textcolor>
+      <align>left</align><aligny>center</aligny><scroll>true</scroll>
+    </control>
+    <control type="label">
+      <left>1600</left><top>10.97%</top><width>235</width><height>4.31%</height>
+      <label>$INFO[Window.Property(ytcount0)]</label><font>font32</font><textcolor>FF9EC6DC</textcolor>
+      <align>right</align><aligny>center</aligny><scroll>false</scroll>
+    </control>
+    <include file="XboxYouTubeCards.xml" content="XboxYouTubeCard">
+      <param name="x" value="85"/><param name="y" value="16.81%"/><param name="n" value="0"/>
+    </include>
+    <include file="XboxYouTubeCards.xml" content="XboxYouTubeCard">
+      <param name="x" value="677"/><param name="y" value="16.81%"/><param name="n" value="1"/>
+    </include>
+    <include file="XboxYouTubeCards.xml" content="XboxYouTubeCard">
+      <param name="x" value="1269"/><param name="y" value="16.81%"/><param name="n" value="2"/>
+    </include>
+    <control type="label">
+      <left>85</left><top>49.51%</top><width>1510</width><height>4.31%</height>
+      <label>$INFO[Window.Property(ytshelf1)]</label><font>font45_title</font><textcolor>FFFFFFFF</textcolor>
+      <align>left</align><aligny>center</aligny><scroll>true</scroll>
+    </control>
+    <control type="label">
+      <left>1600</left><top>49.51%</top><width>235</width><height>4.31%</height>
+      <label>$INFO[Window.Property(ytcount1)]</label><font>font32</font><textcolor>FF9EC6DC</textcolor>
+      <align>right</align><aligny>center</aligny><scroll>false</scroll>
+    </control>
+    <include file="XboxYouTubeCards.xml" content="XboxYouTubeCard">
+      <param name="x" value="85"/><param name="y" value="55.35%"/><param name="n" value="3"/>
+    </include>
+    <include file="XboxYouTubeCards.xml" content="XboxYouTubeCard">
+      <param name="x" value="677"/><param name="y" value="55.35%"/><param name="n" value="4"/>
+    </include>
+    <include file="XboxYouTubeCards.xml" content="XboxYouTubeCard">
+      <param name="x" value="1269"/><param name="y" value="55.35%"/><param name="n" value="5"/>
+    </include>
+    <control type="image">
+      <left>85</left><top>89.31%</top><width>1750</width><height>0.14%</height>
+      <texture colordiffuse="FF3C586E">colors/white.png</texture>
+    </control>
+    <control type="label">
+      <left>80</left><top>90.28%</top><width>1760</width><height>6.11%</height>
+      <label>[COLOR FF8DE788]A[/COLOR]  Select          [COLOR FF57CDFF]X[/COLOR]  Channel          [COLOR FFFED471]Y[/COLOR]  Related          [COLOR FFFF8089]B[/COLOR]  Back</label><font>font36_title</font><textcolor>FFFFFFFF</textcolor>
+      <align>center</align><aligny>center</aligny><scroll>false</scroll>
+    </control>
+  </controls>
+</window>
