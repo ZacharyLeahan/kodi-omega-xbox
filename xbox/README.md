@@ -1,5 +1,7 @@
 # Kodi 21.3 Omega on the original Xbox
 
+**Full 720p30 over wired HTTP.** The [clean Release comparison](xodk/tests/playback/integration/results/README.md) recovered 19,037 of 19,037 pictures on the 128 MiB physical console with the Q5 MPEG-4 Part 2 encode of *Big Buck Bunny*. Use the [encoding guide](BLURAY-ENCODING.md) for complete commands and caveats.
+
 See the [playback acceptance requirements](NON-FUNCTIONAL-REQUIREMENTS.md) for sound, synchronization, pacing and reliability checks.
 
 Use the [video optimization ledger](VIDEO-OPTIMIZATION-LEDGER.md) to trace measured gains, rejected approaches and reproduction steps. The [playback journal](PLAYBACK-JOURNAL.md) records the order of experiments.
@@ -116,7 +118,7 @@ Use a new build directory when changing toolchains. In Bash, set the paths for t
 
 Use `bash xbox/xodk/application/build.sh -DKODI_XBOX_HD_MENUS=ON` to match the test display preference. The shipping display default is unchanged. Keep the console on its normal kernel. Do not use xemu entropy on physical hardware. [Check the linked XBE](xodk/tests/playback/integration/README.md) before deployment.
 
-The option `-DKODI_XODK_OPTIMIZED_PLAYBACK=OFF` selects the standard FFmpeg and player path if the verified inputs are unavailable. Explicitly set it back to ON when reusing the same CMake cache. Packaging checks that the HTTP factory and implementation agree in either mode. The optimized layout is 104 bytes and the plain layout is 96 bytes. The bounded YouTube range transfer also applies in both modes. Debug builds start with the optimized path disabled. No test tree, precompiled lab object, source patching of Kodi at build time or profiler is required.
+The option `-DKODI_XODK_OPTIMIZED_PLAYBACK=OFF` selects the standard FFmpeg and player path if the verified inputs are unavailable. Explicitly set it back to ON when reusing the same CMake cache. Packaging checks that the HTTP factory and implementation agree in either mode. Both builds retain the 104-byte class. The unbuffered build has a trivial reader destructor. Only the earlier main control has the 96-byte layout. The bounded YouTube range transfer also applies in both modes. Debug builds start with the optimized path disabled. No test tree, precompiled lab object, source patching of Kodi at build time or profiler is required.
 
 Use the unmodified v0.1.16-BETA archive. Its audio engine includes the
 [upstream S/PDIF timing correction](https://github.com/kooscode/xodk/commit/f606a1e7a).

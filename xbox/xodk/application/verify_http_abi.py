@@ -93,11 +93,19 @@ def inspect(exe, objdump):
     if re.search(r"call 0x[0-9a-f]+ <" + HTTP + r"10DisconnectEv>", dtor):
         expect(disconnect, "missing implementation of Disconnect")
         release = disconnect
+    unbuffered = False
     if re.search(HTTP + r"9ReadAheadD[12]Ev", release):
         required, implementation = 104, "read-ahead"
         expect(re.search(r"mov \w+, dword ptr \[(?:ecx|esi) \+ 0x4\]", release)
                and "[esi + 0xc]" in release,
                "unexpected read-ahead destructor offsets")
+    elif ("[ecx + 0x4], 0x0" in release and "<__ZdlPv>" in release and
+          "mov eax, dword ptr [esi + 0xc]" in release and "<_close>" in release and
+          "[esi + 0xc], 0xffffffff" in release):
+        # In the opt-out build ReadAhead is empty. Clang deletes it directly.
+        # The socket remains at 0xc and the class still owns its pointer at 4.
+        required, implementation = 104, "read-ahead"
+        unbuffered = True
     else:
         required, implementation = 96, "plain"
         expect("[ecx + 0x4]" in dtor and "<_close>" in dtor and
@@ -107,6 +115,8 @@ def inspect(exe, objdump):
     if layout == "read-ahead":
         expect("[esi + 0x4], 0x0" in ctor and "[esi + 0xc], 0xffffffff" in ctor,
                "unexpected read-ahead constructor offsets")
+    if unbuffered:
+        return description + " unbuffered", "unbuffered"
     return description, layout
 
 
@@ -115,7 +125,7 @@ def main():
     parser.add_argument("exe", type=Path, help="unstripped PE used to produce the Xbox build")
     parser.add_argument("--xbe", type=Path, help="also verify this XBE has the same executable code")
     parser.add_argument("--objdump", default=os.getenv("LLVM_OBJDUMP", "llvm-objdump"))
-    parser.add_argument("--expect", choices=("plain", "read-ahead"), help="require a specific layout")
+    parser.add_argument("--expect", choices=("plain", "read-ahead", "unbuffered"), help="require a specific layout")
     args = parser.parse_args()
     try:
         if args.xbe:

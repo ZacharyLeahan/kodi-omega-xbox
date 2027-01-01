@@ -9,7 +9,7 @@ function(kodi_xodk_playback target)
   option(KODI_XODK_OPTIMIZED_PLAYBACK "Use the original Xbox Release video path" ${default})
   # Export CMake's resolved boolean rather than parsing the cache in the shell.
   file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/omega-http-layout"
-       CONTENT "$<IF:$<BOOL:${KODI_XODK_OPTIMIZED_PLAYBACK}>,read-ahead,plain>")
+       CONTENT "$<IF:$<BOOL:${KODI_XODK_OPTIMIZED_PLAYBACK}>,read-ahead,unbuffered>")
   if(NOT KODI_XODK_OPTIMIZED_PLAYBACK)
     return()
   endif()
