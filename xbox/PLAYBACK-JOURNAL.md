@@ -521,3 +521,18 @@ The [morning report](PLAYBACK-MORNING.md) records the best confirmed settings an
 ## 80  Bind the clean excerpt to its own recording and coverage
 
 [Offline LAN cross-check](xodk/tests/playback/lan/combined/audit_lan.py) reproduced 2,247 independently checked interior HDMI intervals for the measured film and 3,043 visible source IDs on the clean tail. Seven deliberate mutations failed as intended. The 18-film and single-film audits, movie and clock tests, trigger matching, profile reader and combined object verification also passed. Preserve the distinction between the recorded observations and a new physical rerun.
+
+## 81  Integrate the ordinary XODK Release on January 1
+
+The new local branch starts from `5da0f88d57`. Its only change since the common base was the direct S3 and Cam Link guidance. The complete 81-commit experiment remains at `ffd0db7ff7`. The [lab archive](xodk/tests/playback/) and [technical ledger](VIDEO-OPTIMIZATION-LEDGER.md) retain successes, negative controls and reproduction paths. In particular the archived patch-based recipes target the earlier sources. Do not run them over the integrated code.
+
+* `ba4ccd0f0d` serializes YouTube ranges without exposing trial formats. `c3d02d8a73` and `e8655057c8` integrate the display schedule, disk queue, MPEG-2 storage and three-set GPU binding. Hold the frame time base constant on the render thread. Keep small budgets on their old picture handoff, preserve the original audio ceiling and allow partial MPEG-2 pools.
+* `9045bfe014` and `92e457de48` bring the LAN path and all 14 decoder, AVIO and GPU objects into ordinary Release. An initial compile failed because the MPEG-2 source needed its own title-budget include. `852b8e1c65` fixed that dependency and pinned the binder headers. The fresh MSYS2 and Ninja build used existing verified SDK and FFmpeg inputs. No manual link step.
+* The [executable audit](xodk/tests/playback/integration/README.md) matched all 356,073 non-relocation bytes, both LAN disassemblies, the active TCP route and the 104-byte class on both sides. The PE and XBE code digests matched. An incremental build at `8016b19be5` retained all 14 object hashes and the same PE code section after path and packaging checks. The complete files differ. Keep the fresh image `d508013e` as the acceptance subject.
+* The read-ahead mock passed cancellation, timeout, exact seek recovery, refusal and wrap tests. The production headers passed host cadence, 64-bit seeking and disk alignment checks. `9eee3e0d35` adds a Q5 full-film threshold and independent screening of unnumbered films. The existing Q3 and Q5 tail sound rows reproduced, including positive mute controls.
+
+## 82  Establish a clean main control before timing the new build
+
+The regular-kernel 128 MiB console played the entire Q5 LAN source under unmodified `5da0f88d57` with real audio. Its HDMI recording shows all endpoints and 18,646 of 19,037 pictures. There were 65 jumps, 391 missing numbers and 67 holds of at least 100 ms. A 634.5 s source span took 662.664 s. Nine of the 8,292 two-refresh holds crossed a missing ID. Only 8,283 of 18,644 interior holds were both consecutive and correctly timed. Keep these counts separate. Four scorer tests cover perfect playback, hidden misses, slow playback and invalid observations.
+
+The opt-out configuration also compiled nine affected translation units including the plain HTTP reader, factory, render, player and YouTube consumers. This is compile evidence only.

@@ -32,11 +32,15 @@ done
 p=xbox/xodk/tests/playback/labels
 python -B "$p/digits.py" "$GLYPHS" "$CAPTURE" --out WORK/labels
 python -B "$p/pairdigits.py" WORK/labels "$CAPTURE" --out WORK/holds.csv
+python -B "$p/../integration/test_bunny.py"
+python -B "$p/../integration/bunny.py" WORK/labels "$CAPTURE" --out WORK/film.csv
 python -B "$p/clockmatch.py" "$SOURCE" WORK/labels "$CAPTURE" --out WORK/clock
 python -B "$p/continuity.py" "$SOURCE" WORK/clock "$CAPTURE" --q5-full --out WORK/sound.csv
 ```
 
 Omit `--q5-full` for Q3. The historical `--q5-tail` exception remains locked to the old 202-match excerpt. For full-film Q5 use all 19,037 distinct source labels, endpoints 0 and 19,036, 19,035 complete interior holds and the full audio gate. Reject capture discontinuities or label ambiguities as proof of ideal cadence. Report unmatched sound, silence and gaps separately. Check for deep mutes using the injected positive control. This screen cannot provide internal mixer counters or remove receiver bias.
+
+The film score treats the first onset and last hold as potentially clipped. It measures source progress from the second distinct visible picture to the last. A two-refresh observation only counts as ideal when the next picture is consecutive. A long hold and a missing source ID are independent faults. The implementation rejects ambiguous, incomplete or reversed sequences. A valid comparison can still show a failed run.
 
 4. [Exercise the controls](../labels/interactive.md) and check the first visible source times against the request timeline. Include a fresh launch after Stop and a second after natural completion. Use [motion matching](films/README.md) on the unnumbered Sintel and Tears of Steel files. Avoid extrapolating through still frames or duplicate pictures.
 5. Return to the original dashboard. Check its running XBE digest, verify ownership of all scratch entries before removal, stop the private server and check the controller and live HDMI signal again. Keep raw logs, media, credentials, captures and local file paths out of commits.
