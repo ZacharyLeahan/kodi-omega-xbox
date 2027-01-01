@@ -1,5 +1,7 @@
 # XODK playback integration review · January 1, 2027
 
+**Update.** The [private Beta 2 qualification report](BETA2-CANDIDATE.md) supersedes the status below for the candidate only. The earlier main image remains the comparison control. Driver protection, faster local seeking and the new A/V reference are covered there. HTTP interruptions and personal testing still affect sign-off.
+
 **Source integration verified. Binary release qualification remains open.** The ordinary Release played every numbered picture in a complete 720p30 movie over wired HTTP. A network outage after bulk FTP, slow local seeks, uncalibrated audio timing and long-session reliability still need work. This result applies to the source build on the 128 MiB console. Beta 1 predates it.
 
 ## One file, two builds

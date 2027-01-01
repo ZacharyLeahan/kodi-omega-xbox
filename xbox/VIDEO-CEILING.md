@@ -4,6 +4,8 @@
 
 Use the [video optimization ledger](VIDEO-OPTIMIZATION-LEDGER.md) to trace measured gains, rejected approaches and reproduction steps. The [playback journal](PLAYBACK-JOURNAL.md) records the order of experiments.
 
+See [the later private Beta 2 checks](BETA2-CANDIDATE.md) for transfer recovery, calibration, revised seek timing and two LAN interruptions on Sintel. “Final” in the integration series refers to that specific build. Keep the two series separate.
+
 ## January 1, 2027 · Full movies and decoder limits
 
 | Physical screen | Result | Decision |

@@ -318,3 +318,16 @@ Journal 79. [Morning report](PLAYBACK-MORNING.md) distinguishes passing media fr
 ## Recheck the observation sets offline
 
 Journal 80. [LAN evidence verifier](xodk/tests/playback/lan/combined/ordinary.md#check-the-observation-tables-offline) links the control, full replay and clean tail by digest. Its seven negative cases include substituting the wrong executable and overstating tail coverage. Use it alongside the 18-film audit.
+
+## Keep the private Beta 2 improvements separable
+
+The short Git IDs in this section refer to the local candidate branch. Only its documentation and selected numerical results are included here.
+
+Follow the [January 1 journal](PLAYBACK-JOURNAL.md#93--reproduce-the-outage-with-the-movie-player-idle) and [frozen image report](BETA2-CANDIDATE.md) for full hashes, workload and field limits. All figures here use the 733 MHz original Xbox with 128 MiB. Profile builds do not set acceptance numbers.
+
+| Technique | Evidence and decision |
+| --- | --- |
+| Guard descriptor publication, `1c988949e3` | XODK 0.1.16-BETA could retire the NIC descriptor between count publication and VALID. Follow its own shared-card interrupt guard for count, VALID and kick. [Standalone traffic](xodk/tests/network/bulk/RESULTS.md#eliminate-omega-and-file-io) reproduced two early completions then zero, without Kodi. [FTP](xodk/tests/network/bulk/RESULTS.md) showed three then zero. Keep the narrow versioned fix and [XODK candidate](XODK-UPSTREAM-CANDIDATES.md#transmit-descriptor-ownership). Neither transfer corruption nor the specific long outage was necessary to expose this race. |
+| Gate post-seek prefill by indexed sample density, `24f10dd849` | Reuse the MP4 sample index for a bounded local decision. Three moderate Q3 landings gained 217–293 ms. The dense landing stayed near 1.1 s. All 610 measured holds passed in the Release. Earlier lower dense thresholds disturbed cadence. Discarded priority and GUI changes. This is Omega policy. |
+| Split APU and capture delay from app timing, `79de30144c` | Two static voice and frame latch probes measured about 53 ms of shared offset. The candidate movie measured 62 ms raw, about 9 ms relative. Keep both values and the underlying assumptions. No global delay adjustment. |
+| Check missed alignment windows, `acb04848ce`, `9afc9cd7cb`, `5b3fd5b231` | Stable audio windows hid real pauses. Follow waveform steps with independent spatial scoring. The second Sintel LAN run held one image 850 ms against 33 ms locally. A concurrent TCP retransmission burst and pause in write completion narrow the next investigation. Keep the frozen HTTP reader until the network and memory trade can be measured separately. |

@@ -4,7 +4,7 @@ For Omega’s comparison build, see the [NXDK upstream ledger](NXDK-UPSTREAM-CAN
 
 This ledger tracks XODK changes needed by our original Xbox port of Kodi Omega. Each proposal ties an SDK change to a Kodi feature, build requirement or test from this fork.
 
-**January 1, 2027** · Eight active proposals cover CMake packaging, MPEG input, virtual network interfaces, profiling, receive buffers, mutex ownership and unwind padding.
+**January 1, 2027** · Nine active proposals cover NIC transmit ownership, CMake packaging, MPEG input, virtual network interfaces, profiling, receive buffers, mutex ownership and unwind padding.
 
 ## Active proposals
 
@@ -18,6 +18,15 @@ This ledger tracks XODK changes needed by our original Xbox port of Kodi Omega. 
 | 6 | **Periodic heap sampling distorts CPU captures.** | A controlled original Xbox run isolated 24.72 ms of main-thread work every 60 recorder frames. Let CPU captures opt out of the periodic heap walk while preserving snapshots. [OXOS comparison, recorder sites and prior PRs](xodk/tests/playback/p3/XODK-PROFILER.md) |
 | 7 | **A waiting C++ mutex caller can race a new owner.** | [Host reproduction](#mutex-ownership-across-preemption) with SDK 0.1.16-BETA. Retry the atomic acquisition while holding the queue lock. Verify on hardware before attributing any playback fault. |
 | 8 | **Compacted unwind data can still cost image RAM.** | [Matched xemu boots and scope](xodk/tests/playback/limited/SDK.md) show 364 extra committed pages from two preload ranges in one large Omega build. Preserve fixed addresses and every live byte while teaching the converter to honor proven trailing holes. Recheck exception propagation, titles with other section layouts, and the physical loader before proposing a general fix. [PR #14](https://github.com/kooscode/xodk/pull/14) concerns reproducibility, a separate cxbe change. |
+| 9 | **Transmit completion can retire a descriptor before publication.** | [Hardware evidence and a small exclusion region](#transmit-descriptor-ownership). Preserve pinned pages and callbacks until the NIC has taken ownership. |
+
+### Transmit descriptor ownership
+
+In [XODK 0.1.16-BETA nic.cpp](https://github.com/kooscode/xodk/blob/95f3df3fa0dda94e9c685883062b5909cacb977c/src/network/nic/nic.cpp), submission increases the pending count before setting the first descriptor valid. An earlier interrupt's completion DPC can now see a pending descriptor with VALID clear. The normal interpretation is that DMA finished. Here it has yet to start. This risks early release of a slot, page lock and completion callback. An atomic increment alone leaves that gap. The existing producer lock does not exclude the DPC.
+
+The host interleaving test and [physical comparison](xodk/tests/network/bulk/RESULTS.md) support fixing this in XODK. Follow the SDK's [shared-card precedent](https://github.com/kooscode/xodk/blob/95f3df3fa0dda94e9c685883062b5909cacb977c/src/network/nic/shared_card.cpp#L111-L124) on a uniprocessor. Raise to DPC level immediately before adding to pending, set VALID, kick the NIC, then restore the caller's IRQL. Keep reservations, potentially blocking operations and DMA preparation outside. Review mixed producers and shared-card configurations upstream. Remove the version-checked override from the private Beta 2 branch (`1c988949e3`) once a pinned SDK includes equivalent protection and passes the paired tests.
+
+On January 1, 2027 the upstream issue and PR review found no equivalent report. [Issue 15](https://github.com/kooscode/xodk/issues/15) concerns an FTP library. The [earlier transmit timeout change](https://github.com/kooscode/xodk/commit/a1d19cde97e3) addresses waiting for capacity. A specific lost connection still requires its own trace. No NXDK code is involved.
 
 A source review of XODK `9da9255c` found that the video API still takes a filesystem path. Omega builds against `95f3df3f`. A caller-supplied reader would let disk, HTTP and memory inputs share the decoder. XODK also manages a network interface internally. Proposal 3 is to expose a supported lifecycle in the packaged SDK and rerun the existing Ethernet probe using only public headers. [Video API](https://github.com/kooscode/xodk/blob/9da9255cbc6b0e5f0b6df9e9815acdffac61d954/src/media/video/video.hpp) · [Internal interface](https://github.com/kooscode/xodk/blob/9da9255cbc6b0e5f0b6df9e9815acdffac61d954/src/network/stack_thread.h) · [Packaged network headers](https://github.com/kooscode/xodk/blob/9da9255cbc6b0e5f0b6df9e9815acdffac61d954/src/network/network.mk)
 
