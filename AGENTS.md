@@ -32,6 +32,10 @@ Inspect the returned PNG before sending input. On a safe menu, try `& $xbox pres
 
 Report discovery, USB activity and Kodi behavior separately. The `check` command moves all four sticks. Use it only on a safe screen. If adapters move, follow the guide's calibration procedure before relying on player numbers.
 
+## Movie benchmarks and demos
+
+Use only verified public-domain or openly licensed films for new movie tests, example commands, captures and announcements. Follow the [open movie policy](xbox/OPEN-MOVIES.md) before selecting inputs or publishing evidence. Check the exact edition and soundtrack. If either is unclear, use an existing approved fixture or an original synthetic test chart. Keep personal rips and their captures out of the benchmark corpus, docs and release assets.
+
 ## Continuing parity work
 
 Start with the matching [reference comparison](README.md#feature-comparisons). Keep the observed user-visible result and the open acceptance test in the report. Link detailed measurements beside their fixtures, and distinguish source inspection, xemu and physical Xbox results. A dashboard return alone cannot establish that a probe passed.

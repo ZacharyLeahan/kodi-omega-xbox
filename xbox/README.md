@@ -12,6 +12,8 @@ Original Xbox builds start in this directory. See the [Games artwork guide](GAME
 
 See the [physical Xbox video benchmarks](VIDEO-CEILING.md) for the 128 MiB playback trials, encoding guidance and limits of the experimental builds.
 
+Use the [open movie policy and film credits](OPEN-MOVIES.md) when running playback benchmarks or sharing a demo.
+
 The current hardware-tested application uses [XODK](#xodk-application). The NXDK build below provides a comparison target. The [SDK revisions table](../README.md#xbox-sdk-revisions) lists the release and commit used for each build. See the [Kodi4Xbox NXDK roadmap comparison](KODI4XBOX-PARITY.md), [Redux feature progress](REDUX-PARITY.md), [XBMC4Gamers feature progress](XBMC4GAMERS-PARITY.md), [Windows Omega feature progress](OMEGA-PARITY.md) and [Blu-ray encoding settings](BLURAY-ENCODING.md) for tested workflows and remaining gaps.
 
 ## Xbox add-ons
