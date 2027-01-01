@@ -1,6 +1,6 @@
 # Omega engineering handoff
 
-**January 1, 2027 · Beta 2 is in private daily use.** The next decision is whether this exact candidate is ready for release. Collect personal-use findings and review the [remaining gates](BETA2-CANDIDATE.md). The most informative short investigation is a matched disk and HTTP reproduction of the Sintel interruption. Keep the player fixed. Long tests belong in the [shared hardware queue](HARDWARE-QUEUE.md). No run is authorized by this file.
+**January 1, 2027 · Beta 2 is in private daily use.** The next decision is whether this exact candidate is ready for release. The [personal video feedback round](BETA2-CANDIDATE.md#personal-video-feedback-closed-january-1-2027) is complete. Review the remaining gates and test F3 separately before deciding what ships. The most informative short investigation is a matched disk and HTTP reproduction of the Sintel interruption. Keep the player fixed. Long tests belong in the [shared hardware queue](HARDWARE-QUEUE.md). No run is authorized by this file.
 
 ## Start here
 

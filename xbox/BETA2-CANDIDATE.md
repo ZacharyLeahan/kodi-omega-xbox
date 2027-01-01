@@ -113,3 +113,21 @@ The private installation is a separate application. From Home, open **Apps → O
 The installer required an unused target, staged the executable last and read back each of 2,101 files. A second verification compared the entire installed tree with the ZIP before first launch. A direct cold launch created portable settings and a log. The controller returned to the original dashboard, verified through its active executable and game shelves. A second launch from the Apps tile and another ordinary Exit succeeded. The private first-launch and Apps recordings have SHA-256 `12c9007cdd1c93044ba0e97d0ad6ac3417499946bda69cf17aff77c3024a22ab` and `ee0f0ac164e1ef28bc5456bf0d2e78cab850913dbb620184e8f5bf5456c2fa57`.
 
 **Decision.** Ready for personal testing on this 128 MiB console. Hold public sign-off. During the next several days, record whether an issue survives a reopen or a return to the original dashboard. Include transport, elapsed movie time, action and whether the interface and other services still respond. Leave credentials and private paths out of reports. Check an actual game handoff, saved-position resume after relaunch and library persistence. The [hardware queue](HARDWARE-QUEUE.md) preserves the remaining work.
+
+### Personal video feedback closed January 1, 2027
+
+[Feedback on #117](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/117#issuecomment-8289849888)
+records good picture quality and seeking on the MPEG-4 Part 2 720p examples
+and poor playback on the H.264 example. The Watch check showed missing
+stream details on a different dashboard executable. Keep these qualitative
+observations separate from physical scores for the frozen XBE.
+
+Next, compare the same Sintel Q4 window near 185.125 seconds on local disk
+and fully wired HTTP with the frozen player. Capture paired HDMI audio and
+video plus sender timing. A clean excerpt cannot clear either full-film failure.
+Run [F3](HARDWARE-QUEUE.md#short-daytime-checks-for-personal-feedback) separately
+and review the fixes before choosing the release contents. F3 lacks the private
+TX protection and local seek refill. Preserve the control. If the image changes,
+create a fresh qualification series before long runs. Verify game launch, library
+persistence and saved-position resume after relaunch on the selected image.
+The Consoles filter report remains a separate follow-up.
