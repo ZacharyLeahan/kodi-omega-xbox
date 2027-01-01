@@ -2,7 +2,11 @@
 
 [Engineering handoff](CODEX-HANDOFF.md) · [Issue 117](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/117) · [Acceptance](NON-FUNCTIONAL-REQUIREMENTS.md) · [Evidence index](xodk/tests/playback/integration/beta2/README.md)
 
-**Idle. No reservation, automation or overnight authorization.** This document is the shared record for a single Xbox, its Windows companion, S3 controllers and Cam Link. One operator owns all four resources for a session. The newest explicitly agreed reservation takes precedence over a stale worktree. Check the canonical copy and coordinate before taking the rig. Personal use takes priority.
+**Idle.** No overnight window or other reservation is active.
+
+January 1, 2027, 15:54-17:04 Eastern. One operator completed the approved daytime [local series](xodk/tests/playback/integration/local-pair/README.md) before the 18:54 cutoff. L1 completed with limits at Q2 and missed pictures on Redux. L2 passed the sampled navigation and Watch checks. See the report for remaining cases. P2 controlled menus, with HDMI used to verify outcomes. Redux was permitted to correct an invalid clock. The time display changed and the resulting date was not verified. The original dashboard returned to Home with HTTP and FTP responding, zero players and zero sessions. Active dashboard, fallback dashboard and frozen XBE hashes matched preflight. Verified ownership and removed all three temporary titles and media folders. No LAN playback, endurance, publication or personal installation change.
+
+This document is the shared record for a single Xbox, its Windows companion, S3 controllers and Cam Link. One operator owns all four resources for a session. The newest explicitly agreed reservation takes precedence over a stale worktree. Check the canonical copy and coordinate before taking the rig. Personal use takes priority.
 
 ## Scheduling and ownership
 
@@ -86,7 +90,7 @@ acceptance remains open. Generate with FFmpeg 9.0.2 and recheck the hash.
 ffmpeg -n -f lavfi -i testsrc2=size=720x306:rate=24000/1001 -f lavfi -i anullsrc=r=44100:cl=stereo -t 3 -c:v mpeg4 -threads 1 -q:v 4 -vtag xvid -c:a libmp3lame -b:a 128k xvid-case.avi
 ~~~
 
-**F3 queued, unassigned, 10-15 minutes.** Use the F1 and F2 prerequisites,
+**F3 superseded by the integrated L2 sample above.** Keep the remaining checks on the selected release image. Original procedure follows. Use the F1 and F2 prerequisites,
 fixtures, checks and restoration steps on the separate XODK HD build
 `7964edd74e`, XBE SHA-256
 `771e2bafd49ed8ea9de2c39ef6879562889d6207d6c0afdb09a0e11da954982e`.
@@ -100,4 +104,4 @@ clean or removal. Header probes supply known lengths. Otherwise the Home
 directory worker checks local file attributes on a miss outside video playback.
 No render-time file access. The host test counted one lookup for 100 repeated
 requests and none for a known length. The packaged XML and Release audit
-passed. Physical layout and browsing performance remain unverified.
+passed. L2 sampled shelf layout. Browsing performance remains unquantified.
