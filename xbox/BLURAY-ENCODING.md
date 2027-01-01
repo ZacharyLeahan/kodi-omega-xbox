@@ -4,6 +4,8 @@ See the [playback acceptance requirements](NON-FUNCTIONAL-REQUIREMENTS.md) for s
 
 ## Start here for the integrated 128 MiB build
 
+Use the [open movie policy](OPEN-MOVIES.md) for tests and demonstrations. The commands below illustrate library settings with approved open films. Use a local copy with picture and sound together and verify source colorimetry before applying these tags. The [fixture preparation and hashes](xodk/tests/playback/movies/README.md#reference-input-preparation) identifies the separately prepared comparison files. Historical private-disc measurements below provide context only.
+
 For a progressive SDR source, try **MP4 with MPEG-4 Part 2 video and stereo AAC-LC**. Select a single audio track, preserve the frame rate and check the crop before scaling. Use the most demanding scene as the first test. A new library encode is a recommendation. The [measured results](xodk/tests/playback/integration/results/README.md) apply to exact prepared files.
 
 | Content | Local disk | Wired HTTP | Why |
@@ -14,19 +16,19 @@ For a progressive SDR source, try **MP4 with MPEG-4 Part 2 video and stereo AAC-
 
 A lower number retains more detail. These are alternatives for an offline library, independent of direct YouTube playback. Use a single standard dynamic range, limited-range BT.709 master with square pixels and a stable crop for these examples. No external service is involved. The following commands refuse to overwrite files.
 
-For a 16:9 30 fps master over LAN, keep the full frame. For the local Q3 variant, change `-q:v 5` to `-q:v 3` and choose a new output filename.
+For a 16:9 30 fps master over LAN, keep the full frame as in the Big Buck Bunny Sunflower example. For the local Q3 variant, change `-q:v 5` to `-q:v 3` and choose a new output filename.
 
 ~~~sh
-ffmpeg -n -i "feature.mkv" -map 0:v:0 -map 0:a:0 -vf "scale=1280:-2:flags=lanczos,setsar=1" -c:v mpeg4 -q:v 5 -bf 0 -g 30 -threads:v 2 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -profile:a aac_low -ac 2 -ar 48000 -b:a 192k -movflags +faststart+write_colr "movie-lan-q5.mp4"
+ffmpeg -n -i "BunnyWithAudio.mp4" -map 0:v:0 -map 0:a:0 -vf "scale=1280:-2:flags=lanczos,setsar=1" -c:v mpeg4 -q:v 5 -bf 0 -g 30 -threads:v 2 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -profile:a aac_low -ac 2 -ar 48000 -b:a 192k -movflags +faststart+write_colr "movie-lan-q5.mp4"
 ~~~
 
-For a 23.976 or 24 fps source with a verified 1920×804 active picture, use the actual crop for your disc. This example yields 1280×536.
+For 23.976 or 24 fps material, measure the active picture first. This 24 fps Sintel Blu-ray example uses a 1920×818 crop and yields 1280×546.
 
 ~~~sh
-ffmpeg -n -i "feature.mkv" -map 0:v:0 -map 0:a:0 -vf "crop=1920:804:0:138,scale=1280:-2:flags=lanczos,setsar=1" -c:v mpeg4 -q:v 4 -bf 0 -g 24 -threads:v 2 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -profile:a aac_low -ac 2 -ar 48000 -b:a 192k -movflags +faststart+write_colr "movie-scope-q4.mp4"
+ffmpeg -n -i "00000.m2ts" -map 0:v:0 -map 0:a:0 -vf "crop=1920:818:0:130,scale=1280:-2:flags=lanczos,setsar=1" -c:v mpeg4 -q:v 4 -bf 0 -g 24 -threads:v 2 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -profile:a aac_low -ac 2 -ar 48000 -b:a 192k -movflags +faststart+write_colr "movie-scope-q4.mp4"
 ~~~
 
-To test 90 seconds, add `-ss HH:MM:SS` before `-i` and `-t 90` after the input. Check start and end alignment with the master. Use direct private numeric IPv4 HTTP with byte ranges and a lowercase `.mp4` filename for the measured LAN path. Other protocols and names can select a different reader. Keep authenticated services on trusted networks. Check FATX size before copying a feature.
+To test 90 seconds, put `-ss HH:MM:SS -t 90` after the input. This decodes the lead-in and avoids starting a transport stream between reference pictures. Check start and end alignment with the master. Use direct private numeric IPv4 HTTP with byte ranges and a lowercase `.mp4` filename for the measured LAN path. Other protocols and names can select a different reader. Keep authenticated services on trusted networks. Check FATX size before copying a feature.
 
 ## Conservative 720-wide fallback
 
@@ -34,19 +36,21 @@ For a progressive 23.976 fps film on a standard 1080p SDR Blu-ray, start at **72
 
 ## Encode a difficult scene first
 
-Use a feature remux that preserves the disc's original compressed picture and audio. Keep that file as the master. Inspect streams with `ffprobe -hide_banner "feature.mkv"`. Choose the intended language and check whether subtitles are necessary. The example assumes a square-pixel BT.709 SDR source with the main audio first. If there are several tracks, change `0:a:0` to the correct audio stream. HDR and interlaced material need their own conversion decisions.
+Use a feature remux that preserves the disc's original compressed picture and audio. Keep that file as the master. Inspect streams with `ffprobe -hide_banner "00000.m2ts"`. Choose the intended language and check whether subtitles are necessary. The example assumes a square-pixel BT.709 SDR source with the main audio first. If there are several tracks, change `0:a:0` to the correct audio stream. HDR and interlaced material need their own conversion decisions.
 
-Check several bright scenes for constant black bars. For example, `ffmpeg -ss 00:20:00 -i "feature.mkv" -t 20 -vf cropdetect -an -f null -` prints candidate crop rectangles. Preview the result, including credits and captions. The crop below belongs specifically to *Parasite*. Replace it for your film or remove the crop filter for a full-frame picture.
+Check several bright scenes for constant black bars. For example, `ffmpeg -i "00000.m2ts" -ss 00:04:00 -t 20 -vf cropdetect -an -f null -` prints candidate crop rectangles. Preview the result, including credits and captions. The example uses the open Sintel edition above. Replace its crop for your source or remove it for a full-frame picture.
 
 Run this as a single command with an FFmpeg build that includes the native MPEG-4 encoder and libmp3lame. Pick a demanding 90 seconds with motion, grain or rapid cuts.
 
 ```sh
-ffmpeg -n -ss 01:46:10 -i "feature.mkv" -t 90 -map 0:v:0 -map 0:a:0 -vf "crop=1920:804:0:138,scale=720:-2:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt601,setsar=1" -c:v mpeg4 -vtag XVID -pix_fmt yuv420p -bf 0 -mbd rd -trellis 2 -cmp satd -subcmp satd -qmin 1 -q:v 2 -c:a libmp3lame -ac 2 -ar 48000 -b:a 192k "movie-test.avi"
+ffmpeg -n -i "00000.m2ts" -ss 00:04:00 -t 90 -map 0:v:0 -map 0:a:0 -vf "crop=1920:818:0:130,scale=720:-2:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt601,setsar=1" -c:v mpeg4 -vtag XVID -pix_fmt yuv420p -bf 0 -mbd rd -trellis 2 -cmp satd -subcmp satd -qmin 1 -q:v 2 -c:a libmp3lame -ac 2 -ar 48000 -b:a 192k "movie-test.avi"
 ```
 
-The command keeps the source cadence, rounds the scaled height to an even number, and selects one video and one audio stream. Use an adjacent `movie-test.en.srt` for English text subtitles, or render required Blu-ray bitmap subtitles into the picture during conversion. Check their placement after cropping. The tested *Parasite* encode included English subtitles over Korean audio.
+The command keeps the source cadence, rounds the scaled height to an even number, and selects one video and one audio stream. Use an adjacent `movie-test.en.srt` for English text subtitles, or render required Blu-ray bitmap subtitles into the picture during conversion. Check their placement after cropping. The historical *Parasite* encode included English subtitles over Korean audio.
 
 ## Choose the full-film settings
+
+The following private-disc results are historical. Keep those personal files and recordings out of the shared test corpus. Use the open movie commands above for new tests.
 
 | Physical Xbox test | What to take from it |
 | --- | --- |
@@ -69,10 +73,10 @@ For the experimental timed-presentation build, try **MPEG-4 Part 2 Simple Profil
 
 Of the three original settings, only Q5 passed locally and over LAN on **both** films. Additional disc encodes produced the results above. The longest *Parasite* LAN presentation interval was 189 ms at Q2 and 79 ms at Q3. *Babygirl* Q2 needed nearly 94 seconds for 90 seconds of movie from local storage. Q3 played locally, but its 18.34 Mb/s peak coincided with an unreliable LAN result. Q4 peaked at 12.02 Mb/s and played in real time over LAN. Peak here means 24 consecutive frames. These numbers do not establish a universal bitrate limit.
 
-Use this test command for a 2:1, limited-range BT.709 SDR film with 1920×960 active pixels starting at row 60. Choose a new output filename and verify your stream mapping. For *Parasite* use the crop from the earlier example, the correct Korean track and English subtitles as needed. The console trials used disc-derived frames and copied matching AAC packets from the benchmark MP4s. This example creates fresh AAC from your selected source.
+This sample encodes 90 seconds of the open Sintel source at Q4. It uses 818 active rows starting at row 130. Choose a new output filename and verify your stream mapping. The older private measurements used their own source-specific crops, audio and subtitles. The example creates fresh AAC from the selected track.
 
 ~~~sh
-ffmpeg -n -ss 00:29:00 -i "feature.mkv" -t 90 -map 0:v:0 -map 0:a:0 -vf "crop=1920:960:0:60,scale=1280:-2:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt709:in_range=tv:out_range=tv,setsar=1" -c:v mpeg4 -q:v 4 -bf 0 -g 24 -pix_fmt yuv420p -colorspace bt709 -color_range tv -color_primaries bt709 -color_trc bt709 -c:a aac -profile:a aac_low -ac 2 -ar 48000 -b:a 192k -movflags +faststart+write_colr "hd-test-q4.mp4"
+ffmpeg -n -i "00000.m2ts" -ss 00:04:00 -t 90 -map 0:v:0 -map 0:a:0 -vf "crop=1920:818:0:130,scale=1280:-2:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt709:in_range=tv:out_range=tv,setsar=1" -c:v mpeg4 -q:v 4 -bf 0 -g 24 -pix_fmt yuv420p -colorspace bt709 -color_range tv -color_primaries bt709 -color_trc bt709 -c:a aac -profile:a aac_low -ac 2 -ar 48000 -b:a 192k -movflags +faststart+write_colr "hd-test-q4.mp4"
 ~~~
 
 Check that the decoded picture reports BT.709 limited range. The original Q5 clips had no matrix tag. An untagged Part 2 stream can select the player's BT.601 fallback. The Q2 to Q4 comparisons wrote MP4 color metadata explicitly. When using the older untagged AVI recipe, keep its BT.601 conversion.

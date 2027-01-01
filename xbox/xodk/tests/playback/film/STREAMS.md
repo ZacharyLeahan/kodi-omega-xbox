@@ -1,5 +1,7 @@
 # 720p decoder experiments on Xbox
 
+> Historical experimental inputs. Use the [open movie policy](../../../../OPEN-MOVIES.md) for new benchmarks and demos.
+
 Use the [ceiling report](../../../../VIDEO-CEILING.md) for interpretation. The sample application requests native H.264 YouTube streams with stereo sound. Y72025 is Computerphile, Inside the CPU (IAkj32VPcUE). Y72024 is Big Buck Bunny (YE7VzlLtp-4). Each starts at the beginning. The fast setting enables FFmpeg FAST and skips in-loop deblocking. It changes quality and does not request skipping any frames. The scope is limited to the tested sources.
 
 ## Evidence

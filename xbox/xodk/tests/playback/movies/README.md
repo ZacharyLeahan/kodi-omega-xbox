@@ -2,6 +2,20 @@
 
 This is the complete-run series in [the engineering journal](../../../../PLAYBACK-JOURNAL.md). Each input is one of the [nine byte-identified films](../vlc/inputs.csv) with original sound in the supplied encode. [Attribution and licence](CREDITS.txt). [Rules fixed before the series](criteria.md). The [technical ledger](../../../../VIDEO-OPTIMIZATION-LEDGER.md) relates this to the earlier decoded-frame and emulator controls.
 
+## Reference input preparation
+
+The [open movie policy](../../../../OPEN-MOVIES.md) and [credits](CREDITS.txt) cover all three films. Compare the [five extracted master SHA-256 values](masters.sha256) before encoding and the [nine final files](verified.csv) before comparing results. A manifest URL can change. The [library examples](../../../../BLURAY-ENCODING.md) assume one source with sound. The benchmarks used separate sources where the numbered demo or live-action input needed the matching soundtrack.
+
+| Picture | First audio track | FPS | Height | Trim samples | End sample |
+|---|---|---:|---:|---:|---:|
+| Bunny.mp4 | BunnyWithAudio.mp4, Sunflower | 30 | 720 | 3,200 | 30,459,200 |
+| 00000.m2ts | Same Sintel Blu-ray stream, English 5.1 | 24 | 546 | 0 | 42,624,000 |
+| Tears.mp4 | Official Blender 4K WebM in the hash list | 24 | 572 | 144 | 35,232,000 |
+
+For Q4 and Q5, the Bunny and Tears pictures were first encoded on a constant clock with `settb=1/FPS,setpts=N,scale=1280:HEIGHT:flags=lanczos,setsar=1,format=yuv420p`. The temporary audio was replaced with the real track while copying the encoded video. Sintel used `crop=1920:818:0:130,scale=1280:546:flags=lanczos,setsar=1,format=yuv420p` and the original video timestamps. Both quantizers shared the filtered picture via `split=2`. Use `-filter_complex_threads 2`, then per output `-c:v mpeg4 -q:v Q -bf 0 -g FPS -threads:v 2 -r FPS`. Add `-colorspace bt709 -color_primaries bt709 -color_trc bt709` for Sintel.
+
+Map the first audio stream from the named source. Substitute the sample counts without commas in `-af "aresample=48000:out_chlayout=stereo,atrim=start_sample=TRIM,asetpts=N/SR/TB,apad,atrim=end_sample=END" -c:a aac -profile:a aac_low -b:a 192k -movflags +faststart`. These offsets align these particular masters. Do not apply them to other files. Q3 was a separate pass from each original picture using the same crop where applicable, then the constant clock filter above, `-filter_threads 2` and the Q4 audio copied unchanged. Verify audio packets with `ffmpeg -i INPUT -map 0:a:0 -c copy -f hash -hash sha256 -`. Re-encodes from different releases can differ. Use exact hashes for a matched comparison.
+
 ## Evidence and method
 
 * [movies.csv](movies.csv) records one natural end, worker teardown and return to idle per row. L is a verified copy on the original Xbox drive. N is byte-identical plain HTTP over wired LAN, single private server, byte ranges supported, no transcoding. B is Big Buck Bunny (1280×720p30), S is Sintel (1280×546p24), T is Tears of Steel (1280×572p24). The digit is the Part 2 Simple Profile quantizer. Sound is stereo AAC at 48 kHz. Playback preserved aspect and original frame rate at 720p60 output.

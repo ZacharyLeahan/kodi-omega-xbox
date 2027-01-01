@@ -1,5 +1,7 @@
 # Real movie scenes on Xbox
 
+> Historical private-disc measurements only. Do not distribute personal media or recordings. Use the [approved open masters](../../../../OPEN-MOVIES.md) for all new comparisons and demos.
+
 December 31, 2026. The target is the original Xbox with 128 MiB and an unmodified CPU clock. These results describe the local Omega experiment, including the timed presentation changes. The [encoding guide](../../../../BLURAY-ENCODING.md) discusses practical limits for full features.
 
 ## Matched movie runs
