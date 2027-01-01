@@ -75,10 +75,12 @@ struct WatchHeader
     return XboxFFmpeg::Seek(&static_cast<WatchHeader*>(opaque)->file, offset, origin);
   }
 
-  bool Open(const std::string& path)
+  bool Open(const std::string& path, int64_t& bytes)
   {
     if (!file.Open(path, XFILE::READ_NO_BUFFER))
       return false;
+    if (bytes <= 0)
+      bytes = file.GetLength();
     auto* buffer = static_cast<uint8_t*>(av_malloc(16384));
     if (!buffer)
       return false;
@@ -109,7 +111,7 @@ constexpr bool IsXvidTag(uint32_t tag)
   return (tag | 0x20202020u) == MKTAG('x', 'v', 'i', 'd');
 }
 
-bool FillWatchDetails(CVideoInfoTag& tag)
+bool FillWatchDetails(CVideoInfoTag& tag, int64_t& bytes)
 {
   auto& details = tag.m_streamDetails;
   const auto& path = tag.m_strFileNameAndPath;
@@ -124,7 +126,7 @@ bool FillWatchDetails(CVideoInfoTag& tag)
     return false;
 
   WatchHeader header;
-  if (!header.Open(path))
+  if (!header.Open(path, bytes))
     return false;
   auto* format = header.format;
   auto findVideo = [format]() -> AVStream* {
@@ -354,7 +356,7 @@ bool CVideoThumbLoader::LoadItemCached(CFileItem* pItem)
     auto& tag = *pItem->GetVideoInfoTag();
     if ((tag.m_type == MediaTypeMovie || tag.m_type == MediaTypeEpisode ||
          tag.m_type == MediaTypeMusicVideo || tag.m_type == MediaTypeVideoVersion) &&
-        FillWatchDetails(tag))
+        FillWatchDetails(tag, pItem->m_dwSize))
     {
       m_videoDatabase->BeginTransaction();
       m_videoDatabase->SetStreamDetailsForFileId(tag.m_streamDetails, tag.m_iFileId);

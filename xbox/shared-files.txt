@@ -1491,7 +1491,6 @@ addons/skin.estuary/xml/FileBrowser.xml
 addons/skin.estuary/xml/FileManager.xml
 addons/skin.estuary/xml/Font.xml
 addons/skin.estuary/xml/GameOSD.xml
-addons/skin.estuary/xml/Includes.xml
 addons/skin.estuary/xml/Includes_Animations.xml
 addons/skin.estuary/xml/Includes_Buttons.xml
 addons/skin.estuary/xml/Includes_DialogSelect.xml

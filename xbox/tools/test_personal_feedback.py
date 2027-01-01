@@ -21,6 +21,13 @@ def main():
     labels = [i.text for i in home.iter("label")]
     assert "$INFO[Window(Home).Property(FtpActivity)]" in labels
     assert "Video details unavailable" in labels
+    skin = XBOX / "port/addons/skin.estuary/xml/Includes.xml"
+    flags = ET.parse(skin).find(".//include[@name='MediaFlags']/definition/control")
+    row = ET.tostring(flags, encoding="unicode")
+    size = "$INFO[$PARAM[infolabel_prefix]ListItem.Property(Xbox.WatchSize)]"
+    assert row.index("ListItem.Duration") < row.index(size) < row.index("ListItem.VideoCodec")
+    assert "addons/skin.estuary/xml/Includes.xml" not in (XBOX / "shared-files.txt").read_text().splitlines()
+    provider = (XBOX / "port/xbmc/guilib/listproviders/DirectoryProvider.cpp").read_text(encoding="utf8")
     pads = (PADS / "Peripherals.cpp").read_text(encoding="utf8")
     axis = (PADS / "SDLJoystick.cpp").read_text(encoding="utf8")
     watch = (XBOX / "port/xbmc/video/VideoThumbLoader.cpp").read_text(encoding="utf8")
@@ -30,6 +37,9 @@ def main():
 #include <cstdint>
 #include <mutex>
 #include <vector>
+#include <unordered_map>
+#include <string>
+""" + section(provider, "class WatchSizes", "WatchSizes watchSizes;") + r"""
 #include "ftp_server.hpp"
 #define MKTAG(a,b,c,d) ((a) | ((b)<<8) | ((c)<<16) | (uint32_t(d)<<24))
 """ + section(watch, "constexpr bool IsXvidTag", "bool FillWatchDetails") + """
@@ -72,6 +82,22 @@ struct Sampler {
   }
 };
 int main() {
+  WatchSizes sizes;
+  int calls = 0;
+  auto lookup = [&]() { ++calls; return 3500000000LL; };
+  assert(sizes.Get("first", 607868280, lookup) == 607868280);
+  assert(sizes.Get("first", 0, lookup) == 607868280 && calls == 0);
+  for (int i = 0; i < 100; ++i)
+    assert(sizes.Get("second", 0, lookup) == 3500000000LL);
+  assert(calls == 1);
+  assert(sizes.Get("second", 123, lookup) == 123);
+  assert(sizes.Get("second", 0, lookup) == 123 && calls == 1);
+  sizes.Clear();
+  assert(sizes.Get("second", 0, lookup) == 3500000000LL && calls == 2);
+  assert(sizes.Get("late", 0, [] { return 0; }) == 0);
+  assert(sizes.Get("late", 0, lookup) == 3500000000LL && calls == 3);
+  sizes.Get("race", 0, [&] { sizes.Clear(); return 9; });
+  assert(sizes.Get("race", 0, lookup) == 3500000000LL && calls == 4);
   using kodi::ftp::HomeLabel;
   assert(HomeLabel({true,0,0,0}).empty());
   assert(HomeLabel({true,2,0,0}) == "FTP 2");
@@ -123,7 +149,7 @@ int main() {
                         "-I", XBOX / "xodk/application/ftp", "-", "-o", exe],
                        input=source.encode(), check=True)
         subprocess.run([exe], check=True)
-    print("PASS AVI tags, Home XML, FTP counts, axis noise, tap handoff and remote input expiry")
+    print("PASS size cache, badge order, AVI tags, Home XML, FTP counts, axis noise, tap handoff and remote input expiry")
 
 
 if __name__ == "__main__":
