@@ -3,6 +3,10 @@
 #include <GL/gl.h>
 #include <cstdint>
 
+#ifdef KODI_XODK_PLAYBACK
+extern "C" bool XboxBindVideoPlanes(const GLuint*,const uint8_t* const*,const int*,int,int);
+extern "C" uint32_t XboxVideoFence();
+#endif
 struct XboxPlanarPicture
 {
   const uint8_t* data[3];
@@ -18,6 +22,41 @@ class CXboxPlanarVideo
 public:
   bool Allocated() const { return m_planes[0] != 0; }
 
+#ifdef KODI_XODK_PLAYBACK
+  // Borrowed objects are always separate from textures owned by the copy path.
+  bool Attach(const XboxPlanarPicture& p)
+  {
+    if (!Allocated())
+    {
+      glActiveTexture(GL_TEXTURE0);
+      GLint prior=0;
+      glGetIntegerv(GL_TEXTURE_BINDING_2D,&prior);
+      glGenTextures(3,m_planes);
+      for (auto plane : m_planes)
+      {
+        if (!plane) continue;
+        glBindTexture(GL_TEXTURE_2D,plane);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+      }
+      glBindTexture(GL_TEXTURE_2D,static_cast<GLuint>(prior));
+      if (glGetError()!=GL_NO_ERROR || !m_planes[0] || !m_planes[1] || !m_planes[2])
+      {
+        glDeleteTextures(3,m_planes);
+        for(auto& plane : m_planes) plane=0;
+        return false;
+      }
+    }
+    if (!XboxBindVideoPlanes(m_planes,p.data,p.linesize,p.width,p.height))
+      return false;
+    m_full=p.fullRange;
+    m_hd=p.bt709;
+    return true;
+  }
+
+#endif
   void Release()
   {
     if (Allocated()) glDeleteTextures(3, m_planes);

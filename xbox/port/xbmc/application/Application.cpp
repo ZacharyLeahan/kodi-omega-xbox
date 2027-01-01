@@ -29,6 +29,9 @@
 #include "server.h"
 #include "FanController.h"
 #include "ControllerMap.h"
+#ifdef KODI_XODK_PLAYBACK
+#include "cores/XboxMP4.h"
+#endif
 #endif
 #include "application/ApplicationPowerHandling.h"
 #include "application/ApplicationSkinHandling.h"
@@ -727,6 +730,18 @@ void CApplication::Render()
     appPower->ResetScreenSaver();
   }
 
+#ifdef KODI_XODK_PLAYBACK
+  if (m_skipGuiRender)
+  {
+    m_skipGuiRender = false;
+    auto& info = CServiceBroker::GetGUI()->GetInfoManager();
+    info.ResetCache();
+    info.GetInfoProviders().GetGUIControlsInfoProvider().ResetContainerMovingCache();
+    CTimeUtils::UpdateFrameTime(false);
+    return;
+  }
+#endif
+
   if (!CServiceBroker::GetRenderSystem()->BeginRender())
     return;
 
@@ -975,6 +990,18 @@ void CApplication::FrameMove(bool processEvents, bool processGUI)
   if (processGUI && renderGUI)
   {
     m_skipGuiRender = false;
+#ifdef KODI_XODK_PLAYBACK
+    // Redux wakes its fullscreen renderer per picture. Here GL stays on the
+    // application thread. Keep processing messages, input and seek above, and
+    // refresh periodically even when a network stall leaves the picture still.
+    auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
+    if (CServiceBroker::GetWinSystem()->GetGfxContext().IsFullScreenVideo() &&
+        windows.GetActiveWindow() == WINDOW_FULLSCREEN_VIDEO &&
+        windows.GetTopmostDialog() == WINDOW_INVALID && appPlayer->IsPlayingVideo() &&
+        !appPlayer->IsPausedPlayback() && !appPlayer->GetSeekHandler().InProgress() &&
+        std::chrono::steady_clock::now() - m_lastRenderTime < std::chrono::milliseconds(80))
+      m_skipGuiRender = CXboxMP4::WaitWhileIdle();
+#endif
 
     /*! @todo look into the possibility to use this for GBM
     int fps = 0;

@@ -58,8 +58,14 @@ bool CWinSystemXboxGL::DestroyWindowSystem()
   return true;
 }
 
+#ifdef KODI_XODK_PLAYBACK
+extern "C" void OmegaBeforeVideoSwap(bool);
+#endif
 void CWinSystemXboxGL::PresentRenderImpl(bool rendered)
 {
+#ifdef KODI_XODK_PLAYBACK
+  OmegaBeforeVideoSwap(rendered);
+#endif
   KODI::XBOX_STARTUP::RecordPresent(rendered);
 #if defined(KODI_XBOX_STARTUP_DIAGNOSTICS) && !defined(XODK)
   static bool reported = false;
