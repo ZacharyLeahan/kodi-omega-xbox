@@ -59,6 +59,8 @@ def main():
     check(len({r["xbe"] for r in images.values()}) == len(images), "duplicate build")
     films = index("films", "label")
     donors = {r["sha256"]: r for r in table(HERE.parent / "vlc/inputs.csv")}
+    peaks = index("peaks", "label")
+    check(peaks.keys() == films.keys(), "peak set differs")
     scores = index("bunny", "capture")
     clocks = index("clocks", "capture")
     sound = index("sound", "label")
@@ -73,13 +75,30 @@ def main():
               donor["filename"].endswith("Q" + code[2] + ".mp4") and donor["frames"] == film["expected"],
               name + " wrong source")
         check(all(re.fullmatch("[a-f0-9]{64}", film[k]) for k in ("xbe", "hdmi_sha256")), name + " identity")
+        peak = peaks[name]
+        check(peak["rate"] == donor["fps"] and
+              0 <= int(peak["normal"]) <= int(peak["matched"]) <= int(peak["rate"]),
+              name + " peak sample counts")
+        if name not in scores:
+            motion = json.loads((RESULTS / (name + ".json")).read_text())
+            check((motion["reference_sha256"], motion["capture_sha256"], motion["film"]) ==
+                  (film["media"], film["hdmi_sha256"], code[1:]), name + " motion identities")
+            video = motion["video"]
+            check(video["two"] + video["three"] + video["other"] == video["interior_holds"]
+                  and video["alternating"] <= video["adjacent_pairs"] <= video["interior_holds"]
+                  and video["distinct_candidates"] <= int(film["expected"]), name + " motion counts")
+            check(motion["sound_screen"]["injected_detected"], name + " insensitive sound screen")
         if name in scores:
             passed = numbered(film, scores[name], clocks[name], sound[name])
             print(name, "all consecutive two-tick holds and sound screen" if passed else "review exceptions")
-            if name in ("controlB5", "shipB5"):
-                check(passed == (name == "shipB5"), "matched control and candidate")
+            if name in ("controlB5", "shipB5", "finalB5"):
+                check(passed == (name != "controlB5"), "matched control and candidate")
     check(films["controlB5"]["media"] == films["shipB5"]["media"] and
           films["controlB5"]["xbe"] != films["shipB5"]["xbe"], "invalid control")
+    if "finalB5" in films:
+        check(films["finalB5"]["media"] == films["controlB5"]["media"], "final Q5 changed")
+    check(all(r["xbe"] == images["final-build"]["xbe"] for k, r in films.items()
+              if k.startswith("final")), "mixed final XBE")
     controls = table(RESULTS / "controls.csv")
     for label in sorted({r["label"] for r in controls}):
         rows = [r for r in controls if r["label"] == label]

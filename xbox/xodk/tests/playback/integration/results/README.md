@@ -44,3 +44,20 @@ Rebuild `9b89aaaaae` with the [documented inputs](../../../../../README.md#xodk-
 The complete Q5 recording `finalB5` shows 19,037 ordered labels, 19,035 consecutive two-refresh intervals, zero holds ≥100 ms, no capture timing gaps and 1.000004× speed. The audio screen found no deep mutes in 112,962 comparable active windows. It excluded 42,571 quiet and 8,391 uncertain or outside windows. Of 1,269 clock windows 1,241 matched. Apparent picture lead was 44.86 ms median, 51.81 ms p95 and 59.17 ms maximum. Median lead across the first and last 20 matches changed from 52.03 to 38.66 ms. This remains an uncalibrated measurement.
 
 Both additional opens reached a first visible picture in 951–982 ms. All four forward and backward seeks progressed within 28 ms of the requested position after 921–1,353 ms. Both pauses held, both resumes progressed within 135 ms and both B presses led to idle. The main control and both successful integration images share the same source hash. The two integration runs are different builds.
+
+## Scope films over wired HTTP
+
+The same final HD candidate played both full movies with their real stereo audio. The HTTP server sent each full file. Both opened after a prior movie, reached natural idle and left the title usable for another open. The Cam Link files had no detected video or audio timestamp gaps. Use the [motion and sound method](../films/README.md) with offset 0. Ambiguous source frames, static sections and intervals without reliable audio timing are excluded. The counts below describe distinguishable picture holds. We cannot infer exact full-film delivery from them.
+
+| Result | [Sintel Q4](finalS4.json) | [Tears of Steel Q3](finalT3.json) |
+|---|---:|---:|
+| Encoded dimensions at 24 fps | 1280×546 | 1280×572 |
+| Distinct source candidates / encoded pictures | 16,344 / 21,312 | 14,144 / 17,616 |
+| Verified two- or three-refresh holds | 15,482 / 15,482 | 12,590 / 12,590 |
+| Alternating adjacent pairs | 15,309 / 15,309 | 12,242 / 12,242 |
+| Matched sound / windows | 1,722 / 1,819 | 1,433 / 1,511 |
+| Deep-mute hits / active windows | 0 / 147,779 | 0 / 176,262 |
+| Median / p95 apparent picture lead, ms | 33.76 / 45.40 | 44.57 / 55.04 |
+| Audio progress change against receiver time, ms | +22.75 | +18.625 |
+
+[Peak checks](peaks.csv) use the one-second video peaks in the prepared bitrate inventory. For each capture take consecutive holds with starting source time in the half-open interval from the listed start to one second later. Count two ticks at 30 fps and two or three at 24 fps. A missing or ambiguous observation contributes neither ticks nor a normal hold. Sintel yielded all 24 holds at the 28.78 Mb/s peak and all 480 in source seconds 855–875. Tears of Steel yielded 17 of 24 at 21.93 Mb/s. All 17 followed the expected timing. On the Bunny Q5 peak at 22.51 Mb/s, main required 68 ticks to show 30 transitions, versus exactly 60 on both integrated builds.

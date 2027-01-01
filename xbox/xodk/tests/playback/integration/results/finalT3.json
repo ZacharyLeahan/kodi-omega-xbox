@@ -1,0 +1,49 @@
+{
+  "film": "T3",
+  "reference_sha256": "144324f0a6995301fd810bcc8674b168870493d414807a3c60afc6966dbe9cd6",
+  "capture_sha256": "21ddaeb2ca6983e41a45eba00605df42ff78839716576d0bdc0977a1f74fdcbe",
+  "reference_frames": 17616,
+  "video": {
+    "receiver_samples": 45361,
+    "accepted_samples": 34371,
+    "distinct_candidates": 14144,
+    "interior_holds": 12590,
+    "two": 6319,
+    "three": 6271,
+    "other": 0,
+    "adjacent_pairs": 12242,
+    "alternating": 12242,
+    "forward_jumps": 0,
+    "reversals": 0,
+    "max_ticks": 3,
+    "lead_ms_p05_p50_p95": [
+      34.57,
+      44.57,
+      55.04
+    ]
+  },
+  "video_timestamp_anomalies": 0,
+  "max_video_gap_ms": 16.667,
+  "audio_timestamp_gaps": 0,
+  "audio_windows": 1511,
+  "matched": 1433,
+  "audio_span_source_s": [
+    0.694,
+    732.7
+  ],
+  "max_audio_match_interval_s": 3.5,
+  "progress_change_ms": 18.625,
+  "offset_span_ms": 19.75,
+  "offset_steps_over_10ms": 0,
+  "receiver_samples_outside_audio_brackets": 2582,
+  "sound_screen": {
+    "active": 176262,
+    "quiet": 1426,
+    "excluded": 11235,
+    "deep_windows": 0,
+    "deep_groups": 0,
+    "gain_db": -6.058,
+    "injected_detected": true,
+    "first_deep_s": null
+  }
+}

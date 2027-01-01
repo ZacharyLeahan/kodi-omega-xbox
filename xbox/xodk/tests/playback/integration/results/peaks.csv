@@ -1,0 +1,7 @@
+label,peak_mbps,begin_s,rate,matched,normal,observed_ticks,max_ticks
+controlB5,22.51,599.6,30,30,16,68,4
+shipB5,22.51,599.6,30,30,30,60,2
+shipB3,35.48,599.7,30,30,30,60,2
+finalB5,22.51,599.6,30,30,30,60,2
+finalS4,28.78,865.17,24,24,24,60,3
+finalT3,21.93,593.71,24,17,17,42,3
