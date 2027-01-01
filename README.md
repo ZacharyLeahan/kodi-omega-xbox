@@ -161,6 +161,8 @@ We obsess over keeping the interface simple. Once you know how to browse games, 
 
 [Controller and personal agent journeys](xbox/USER-JOURNEYS.md) pairs each task with button counts, example phrases, RPC requests and MCP tools.
 
+[Engineering handoff](xbox/CODEX-HANDOFF.md) · [Hardware queue](xbox/HARDWARE-QUEUE.md)
+
 ## Xbox SDK revisions
 
 Each SDK has a report tracking proposed fixes, test evidence and when local workarounds can be retired.

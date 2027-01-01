@@ -1,6 +1,8 @@
 # Kodi 21.3 Omega on the original Xbox
 
-**Full 720p30 over wired HTTP.** The [clean Release comparison](xodk/tests/playback/integration/results/README.md) recovered 19,037 of 19,037 pictures on the 128 MiB physical console with the Q5 MPEG-4 Part 2 encode of *Big Buck Bunny*. Local Q3 delivered the same complete picture count. The [release review](PLAYBACK-RELEASE.md) covers native playback, control latency, network reliability and the limits of the sound measurements. Use the [encoding guide](BLURAY-ENCODING.md) for complete commands and caveats.
+**720p30 over HTTP on a wired Xbox.** The [clean Release comparison](xodk/tests/playback/integration/results/README.md) recovered 19,037 of 19,037 pictures on the 128 MiB physical console with the Q5 MPEG-4 Part 2 encode of *Big Buck Bunny*. Local Q3 delivered the same complete picture count. The [release review](PLAYBACK-RELEASE.md) covers native playback, control latency, network reliability and the limits of the sound measurements. Use the [encoding guide](BLURAY-ENCODING.md) for complete commands and caveats.
+
+Start engineering work with the [Codex handoff](CODEX-HANDOFF.md). The [Beta 2 record](BETA2-CANDIDATE.md) separates personal testing from the published integration.
 
 See the [playback acceptance requirements](NON-FUNCTIONAL-REQUIREMENTS.md) for sound, synchronization, pacing and reliability checks.
 
@@ -105,18 +107,28 @@ The ordinary single-configuration **Release** build enables the original Xbox pl
 
 Use a new build directory when changing toolchains. In Bash, set the paths for the installed SDK and source. For native Windows Python, use paths such as `C:/dev/ffmpeg` in exported variables. Set `PYTHON=python.exe` if that is the Python with Pillow.
 
-    # Extract the v0.1.16-BETA release archive, then fetch its matching source.
-    git clone --branch v0.1.16-BETA --depth 1 https://github.com/kooscode/xodk.git /absolute/path/to/xodk-sources
-    git -C /absolute/path/to/xodk-sources submodule update --init third_party/lwip third_party/cglm
-    git -c core.autocrlf=false clone --branch n4.4 --depth 1 https://github.com/FFmpeg/FFmpeg.git /absolute/path/to/ffmpeg44
-    export CMAKE_GENERATOR=Ninja
-    export FFMPEG_44=/absolute/path/to/ffmpeg44
-    export FFMPEG_REF=/absolute/path/to/FFmpeg
-    export XODK_SDK=/absolute/path/to/installed/xodk
-    export XODK_SOURCE=/absolute/path/to/xodk-sources
-    bash xbox/xodk/player/build-ffmpeg.sh "$FFMPEG_REF"
-    python3 xbox/tools/xssh-xodk/build.py --xssh /absolute/path/to/pinned-xssh --sdk "$XODK_SDK" --source "$XODK_SOURCE" --output xbox/build/xssh
-    bash xbox/xodk/application/build.sh
+Extract the [Windows SDK](https://github.com/kooscode/xodk/releases/tag/v0.1.16-BETA) first. In MSYS2 set `DEPS` to a new absolute directory for source checkouts and `XODK_SDK` to the extracted SDK root containing `lib/libxodk.a`. Use Windows-style paths with forward slashes and no spaces. The next commands prepare a clean source build. Compare [the reference archive and binary digests](xodk/tests/playback/integration/results/builds.json) before reporting an exact match.
+
+```bash
+set -eu
+: "${DEPS:?choose a fresh absolute dependency directory}" "${XODK_SDK:?set the installed SDK root}"
+test -f "$XODK_SDK/lib/libxodk.a"
+mkdir "$DEPS"
+export XODK_SDK PYTHON=python.exe CMAKE_GENERATOR=Ninja
+export XODK_SOURCE="$DEPS/xodk-sources" XSSH="$DEPS/xssh"
+export FFMPEG_REF="$DEPS/FFmpeg" FFMPEG_44="$DEPS/ffmpeg44"
+export FFMPEG_PREFIX="$(cygpath -m "$PWD")/xbox/build/xodk-ffmpeg"
+git -c core.autocrlf=false clone --branch v0.1.16-BETA --depth 1 https://github.com/kooscode/xodk.git "$XODK_SOURCE"
+test "$(git -C "$XODK_SOURCE" rev-parse HEAD)" = 95f3df3fa0dda94e9c685883062b5909cacb977c
+git -C "$XODK_SOURCE" -c core.autocrlf=false submodule update --init third_party/lwip third_party/cglm
+git -c core.autocrlf=false clone --branch n4.4 --depth 1 https://github.com/FFmpeg/FFmpeg.git "$FFMPEG_44"
+git -c core.autocrlf=false clone --branch n9.1 --depth 1 https://github.com/FFmpeg/FFmpeg.git "$FFMPEG_REF"
+test "$(git -C "$FFMPEG_44" rev-parse HEAD)" = dc91b913b6260e85e1304c74ff7bb3c22a8c9fb1
+test "$(git -C "$FFMPEG_REF" rev-parse HEAD)" = 74e4393595cf2b5857f0da925c4e0dd74ea306e5
+bash xbox/xodk/player/build-ffmpeg.sh "$FFMPEG_REF"
+```
+
+Follow the [XSSH dependency and build commands](tools/xssh-xodk/README.md#build) from the Omega root. Set `PYTHON` consistently, for example `export PYTHON=python.exe`. Once `xbox/build/xssh` contains both `libkodi-xssh.a` and `libssh2.h`, run `bash xbox/xodk/application/build.sh` from the same root. For the HD comparison use the following variant instead.
 
 Use `bash xbox/xodk/application/build.sh -DKODI_XBOX_HD_MENUS=ON` to match the test display preference. The shipping display default is unchanged. Keep the console on its normal kernel. Do not use xemu entropy on physical hardware. [Check the linked XBE](xodk/tests/playback/integration/README.md) before deployment.
 
@@ -127,9 +139,9 @@ Use the unmodified v0.1.16-BETA archive. Its audio engine includes the
 The old build step that rewrote `libxodk.a` has been removed.
 See [XODK validation](XODK-UPSTREAM-CANDIDATES.md) for the previous audio comparison.
 
-Use the [pinned XSSH source and build prerequisites](tools/xssh-xodk/README.md#build) for the ngrok library. The XODK dashboard requires both Tailscale and native ngrok support. A deployment to an already paired console can replace the XBE in its existing installation directory and reuse its saved profile and identities.
+Use the [pinned XSSH source and build prerequisites](tools/xssh-xodk/README.md#build) for the ngrok library. The XODK dashboard requires both Tailscale and native ngrok support. For testing use a separate staging copy and a new portable profile as described in the [physical workflow](CODEX-HANDOFF.md#physical-workflow). Keep the installed dashboard and personal release untouched.
 
-The same script builds on Windows with the official Windows SDK, LLVM 21.1.8 for
+The same application script builds on Windows with the official Windows SDK, LLVM 21.1.8 for
 Windows and a Bash shell such as Git Bash. A full build took about four minutes on December 20, 2026.
 
 The build keeps line tables in `xbox/build/omega-xodk/xbmc` so XODK's profiler can

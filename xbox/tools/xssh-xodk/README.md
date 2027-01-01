@@ -6,9 +6,23 @@ The Xbox opens an SSH connection to ngrok and serves MCP at the HTTPS domain ass
 
 Check out the pinned NXDK fork for its libssh2 and Mbed TLS source trees, Xbox configuration and Makefile. Pass that checkout as `--xssh`. [Pinned XSSH source](https://github.com/ZacharyLeahan/xbox-ssh-client-nxdk/tree/e0717c3197c38abae6c6adead82b6d2d3e94569f) · [Original client by jws325](https://github.com/jws325/Xbox-ssh-client) Run the following with the XODK clang and LLVM tools on PATH.
 
-```text
-python build.py --xssh PATH_TO_XSSH --sdk PATH_TO_XODK_SDK --source PATH_TO_XODK_SOURCE --output PATH_TO_LIBRARY
+A fresh checkout at this revision has a libssh2 gitlink without a submodule mapping and needs a separate Mbed TLS tree. An existing empty gitlink directory can stop the pinned [dependency helper](https://github.com/ZacharyLeahan/xbox-ssh-client-nxdk/blob/e0717c3197c38abae6c6adead82b6d2d3e94569f/tools/fetch-deps.sh). Use a **new** path outside Omega, no spaces, and Git with LF checkout. In MSYS2 Bash set `XSSH` to that absolute path, `PYTHON` to Windows Python, and set the SDK variables from the [application guide](../../README.md#xodk-application). Run from the Omega root.
+
+```bash
+set -eu
+: "${XSSH:?choose a new absolute path}" "${PYTHON:?set the Python command}"
+test ! -e "$XSSH"
+git -c core.autocrlf=false clone --no-checkout https://github.com/ZacharyLeahan/xbox-ssh-client-nxdk.git "$XSSH"
+git -C "$XSSH" -c core.autocrlf=false checkout --detach e0717c3197c38abae6c6adead82b6d2d3e94569f
+git -c core.autocrlf=false clone --depth 1 --branch libssh2-1.11.1 https://github.com/libssh2/libssh2.git "$XSSH/third_party/libssh2"
+git -c core.autocrlf=false clone --depth 1 --branch v3.6.5 https://github.com/Mbed-TLS/mbedtls.git "$XSSH/third_party/mbedtls"
+test "$(git -C "$XSSH/third_party/libssh2" rev-parse HEAD)" = a312b43325e3383c865a87bb1d26cb52e3292641
+test "$(git -C "$XSSH/third_party/mbedtls" rev-parse HEAD)" = e185d7fd85499c8ce5ca2a54f5cf8fe7dbe3f8df
+(cd "$XSSH" && "$PYTHON" -B tools/patch-libssh2-nxdk.py)
+"$PYTHON" -B xbox/tools/xssh-xodk/build.py --xssh "$XSSH" --sdk "$XODK_SDK" --source "$XODK_SOURCE" --output xbox/build/xssh
 ```
+
+This builds local link inputs. No account, public tunnel, pairing or deployment is needed to compile. Keep the source and prepared library separate from portable user settings.
 
 Configure the Kodi application with `-DKODI_XBOX_XSSH_PREFIX=PATH_TO_LIBRARY`. Install the matching settings XML, Estuary skin and English language strings with the XBE. The installation directory must be writable so Kodi can save its private key.
 

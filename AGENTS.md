@@ -2,6 +2,20 @@
 
 This fork tracks Team Kodi’s `Omega` maintenance branch. Its default branch is `main`. XODK builds the primary Xbox player. The patched NXDK build gives us a second implementation to compare. Check the [SDK revisions](README.md#xbox-sdk-revisions) for the current pins.
 
+## Before substantial work
+
+Read [the canonical engineering handoff](xbox/CODEX-HANDOFF.md) first. This applies to the integrator and every subagent. Verify the fork, branch, SHA, worktrees and local changes before touching files. Read the relevant source, [contributor guide](xbox/CONTRIBUTING.md), [design principles](README.md#design-principles) and task-specific engineering records before implementation. Check the live [roadmap](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/117) when choosing the next milestone.
+
+* For playback, start with the [release identities](xbox/CODEX-HANDOFF.md#which-version-is-which), [candidate report](xbox/BETA2-CANDIDATE.md), [acceptance rules](xbox/NON-FUNCTIONAL-REQUIREMENTS.md), [ledger](xbox/VIDEO-OPTIMIZATION-LEDGER.md), relevant [journal](xbox/PLAYBACK-JOURNAL.md) entries, [ceiling](xbox/VIDEO-CEILING.md) and linked evidence. Check negative results before repeating work.
+* For SDK changes read the corresponding [XODK](xbox/XODK-UPSTREAM-CANDIDATES.md) or [NXDK](xbox/NXDK-UPSTREAM-CANDIDATES.md) tracker. For UI or service work read the relevant [parity reports](README.md#feature-comparisons) and [journeys](xbox/USER-JOURNEYS.md).
+* Preserve the frozen release, personal title and unrelated work. Record decisions, negative results, attribution, test identities and the next unresolved check in the owning document. Update the handoff when the baseline or plan moves. The [persistent multi-agent proposal](xbox/CODEX-HANDOFF.md#proposed-parallel-workflow) is deferred until after release. This document does not enable or authorize it.
+
+## Hardware scheduling
+
+Use the [shared hardware queue](xbox/HARDWARE-QUEUE.md). During the day prioritize engineering, analysis, targeted reproductions and short hardware validation. Finish a run in progress and preserve its evidence. Reserve endurance and soak tests, repeated full-film playback, large benchmark matrices, leak checks and multi-hour hardware or LAN qualification for an explicitly authorized overnight window while Zach is sleeping. Queueing a test never authorizes execution.
+
+Record priority, purpose, build and input hashes, prerequisites, duration, success criteria and operator. Batch compatible tests sequentially. Exactly one operator controls the Xbox, S3 and Cam Link at a time. Carry unfinished tests forward and leave a morning record of results, failures, evidence and restoration. Read the current IPKVM [AGENTS.md](https://github.com/ZacharyLeahan/espkvm-xbox/blob/main/AGENTS.md) before operating the rig.
+
 ## Find the source the Xbox compiles
 
 - For a Kodi source or skin path, look for the same relative path under `xbox/port/` first. For example, the Xbox database wrapper is `xbox/port/xbmc/dbwrappers/Database.cpp`.
@@ -28,7 +42,7 @@ $xbox = (Resolve-Path '..\espkvm-xbox\xbox.cmd').Path
 & $xbox screenshot
 ```
 
-Inspect the returned PNG before sending input. On a safe menu, try `& $xbox press p1 down 110` or a short analog tilt such as `& $xbox stick p1 right 0 0.5 150`. Capture another screenshot to verify the visible result. For timing evidence, start `& $xbox record 10` in another shell with the same path set. Clips are silent. Keep pairing files and captures local.
+Inspect the returned PNG before sending input. On a safe menu, try `& $xbox press p1 down 110` or a short analog tilt such as `& $xbox stick p1 right 0 0.5 150`. Capture another screenshot to verify the visible result. For timing evidence, start `& $xbox record 10` in another shell with the same path set. Clips are silent. For playback acceptance follow the [paired HDMI procedure](xbox/xodk/tests/playback/integration/README.md#paired-hdmi-capture). Keep pairing files and captures local.
 
 Report discovery, USB activity and Kodi behavior separately. The `check` command moves all four sticks. Use it only on a safe screen. If adapters move, follow the guide's calibration procedure before relying on player numbers.
 

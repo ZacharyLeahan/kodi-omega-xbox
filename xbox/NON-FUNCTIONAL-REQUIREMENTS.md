@@ -4,6 +4,8 @@ These are the working gates for the experimental engine, derived from [issue 114
 
 ## Current integration evidence
 
+The [private Beta 2 evaluation](BETA2-CANDIDATE.md) follows the integration below. Its A/V control is relative, one local seek remained over a second and the endurance test contained a real pause. A single clean run does not close [issue 114](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/114). For headline results aim for three complete runs per identical build, input and topology. Keep all outcomes. Record both network endpoints, frame-rate rational, rolling 100 ms, 1 s and GOP peaks, clock calibration, unscored intervals and counter overhead. Seek independent replication separately. Follow the [overnight policy](HARDWARE-QUEUE.md).
+
 The [complete clean comparison](xodk/tests/playback/integration/results/README.md) passes the numbered picture, full-run speed and cadence tests on the specified wired HTTP Q5 file. Its sound check covers matched active windows and excludes silence and uncertain alignments. The [separate counter run](xodk/tests/playback/lan/combined/full/README.md) includes mixer, APU and CPU data. Absolute calibrated A/V delay, visual quality across features and long-form reliability need additional evidence. Keep these gates open until verified.
 
 The [final candidate](PLAYBACK-RELEASE.md) repeated full Q5 over HTTP and full Q3 on disk. Eight seeks landed within 28 ms of target and continued. Three of four disk seeks exceeded one second. The apparent uncalibrated Q5 picture lead reached 59.17 ms. A separate post-transfer network outage required exiting the title. Retain these exceptions when evaluating the picture pass. The two cropped 24 fps movies support a motion-sample claim only.

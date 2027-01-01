@@ -8,6 +8,8 @@ Use public-domain or openly licensed movies for benchmarks, documentation, relea
 | Sintel | 1280×546 at 24 fps | Film cadence, cropped widescreen playback and audio continuity through the credits |
 | Tears of Steel | 1280×572 at 24 fps | Live action with visual effects and dialogue |
 
+Use the numbered Sunflower edition of Big Buck Bunny for routine decoder work, bitrate variants, endurance, Redux and the [Playback Atlas](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/120). Keep the [exact Q5 file](xodk/tests/playback/movies/verified.csv) fixed. Change one encoding variable at a time from the master. Reserve Sintel and Tears of Steel for release compatibility or a specific regression. Follow the [hardware schedule](HARDWARE-QUEUE.md).
+
 Keep earlier private-disc measurements labeled as historical context. Use open inputs for new comparisons.
 
 ## Credits for the reference encodes
