@@ -146,8 +146,9 @@ def convert_keymap(source, target):
             element.text = button.text
     # On the Xbox, C++ resizes the games wall on a right-stick nudge. On a PC
     # the Play add-on does it.
-    programs = out.find("Programs") or ET.SubElement(out, "Programs")
-    joy = programs.find("joystick") or ET.SubElement(programs, "joystick", profile="game.controller.default")
+    joy = out.find("Programs/joystick")
+    if joy is None:
+        raise ValueError("Missing Programs controller bindings")
     for direction, step in (("left", -1), ("right", 1)):
         stick = ET.SubElement(joy, "rightstick", direction=direction)
         stick.text = f"RunPlugin(plugin://plugin.omega.play/size?step={step})"

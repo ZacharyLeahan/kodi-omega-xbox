@@ -16,7 +16,28 @@ def section(text, start, end):
     return text[first:text.index(end, first)]
 
 
+def check_navigation():
+    skin = XBOX / "port/addons/skin.estuary/xml"
+    keys = ET.parse(XBOX / "port/system/keymaps/xbox-controls.xml")
+    assert keys.findtext("global/gamepad/leftthumbbutton") == "noop"
+    views = ET.parse(skin / "XboxMediaViews.xml")
+    tabs = views.findall("./include[@name='XboxOptionsTab']")
+    assert len(tabs) == 1
+    for window, name in (("Programs", "MyPrograms"), ("Music", "MyMusicNav"), ("Videos", "MyVideoNav")):
+        assert keys.findtext(window + "/gamepad/leftthumbbutton") == "Menu"
+        xml = ET.parse(skin / (name + ".xml"))
+        assert xml.findtext("menucontrol") == "9000"
+        assert len(xml.findall(".//include[.='XboxOptionsTab']")) == 1
+        assert xml.find(".//control[@id='9000']") is not None
+    shared = views.find("./include[@name='XboxMediaViews']/definition")
+    for view, direction in (("wall", "onleft"), ("strip", "onup"), ("list", "onleft")):
+        control = shared.find(".//control[@id='$PARAM[" + view + "_id]']")
+        assert control.findtext(direction) == "9000"
+    print("PASS scoped LS, Options targets and directional routes")
+
+
 def main():
+    check_navigation()
     home = ET.parse(XBOX / "port/addons/skin.estuary/xml/Home.xml")
     labels = [i.text for i in home.iter("label")]
     assert "$INFO[Window(Home).Property(FtpActivity)]" in labels
