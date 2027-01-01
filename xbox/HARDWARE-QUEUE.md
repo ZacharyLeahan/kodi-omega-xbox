@@ -36,7 +36,7 @@ First resolve the LAN interruption with the fixed player. A paired diagnostic fo
 
 ## Short daytime checks for personal feedback
 
-**F1 queued, unassigned, 10-15 minutes.** Separate main-based XODK HD Release at
+**F1 superseded before execution by F2.** Separate main-based XODK HD Release at
 `9ad272d2855d28ca9c40a20704d09f3eb23aae5d`, XBE SHA-256
 `065e2c17ddb4b59070cd2fc59b90919ea7dc34ecb7f43aaa9d8c8d48e19afb70`.
 Use B5 above as a local file and transfer fixture. Require a free rig, a new
@@ -66,3 +66,22 @@ remains open. During personal use the active dashboard executable differed from
 the frozen candidate. A transfer timed out there while input completions advanced
 and HTTP and ping stopped responding. Keep this observation separate from the
 candidate's film interruptions. No common cause has been established.
+
+**F2 queued, unassigned, 10-15 minutes.** Use all F1 prerequisites and checks
+on XODK HD Release `4f20256531`, XBE SHA-256
+`a4b3d926a43c29edc4a1bdbf02be6853a8bc2f1b271e393e93cbaa262abe76f9`.
+Keep the F1 binary identity separate. Add the synthetic three-second AVI
+`xvid-case.avi` (SHA-256 `33ecd7a5e652527477094a10463c4019dbdc29d0bb5742ca254501926db8a6b5`).
+Use a lab library item with resume progress and no saved stream rows.
+Verify Watch > In progress movies displays XviD, 480 SD and MP3 stereo,
+then check again after relaunch. Check B5 still shows MPEG-4.
+
+The older dashboard showed date and duration only, and the movie detail API
+returned empty stream arrays. The newer code was not installed. Host tests
+passed for case variants and non-XviD controls. The Release audit passed.
+Host FFmpeg verified lowercase xvid and 720x306 in this fixture. Physical
+acceptance remains open. Generate with FFmpeg 9.0.2 and recheck the hash.
+
+~~~sh
+ffmpeg -n -f lavfi -i testsrc2=size=720x306:rate=24000/1001 -f lavfi -i anullsrc=r=44100:cl=stereo -t 3 -c:v mpeg4 -threads 1 -q:v 4 -vtag xvid -c:a libmp3lame -b:a 128k xvid-case.avi
+~~~
