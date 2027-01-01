@@ -1,0 +1,294 @@
+{
+  "top_functions": [
+    [
+      "memcpy",
+      583
+    ],
+    [
+      "xbox_prefetch_mb",
+      255
+    ],
+    [
+      "ult_put_h264_chroma_mc8_rnd_mmx.next2drow",
+      199
+    ],
+    [
+      "xb_fill_decode_caches",
+      173
+    ],
+    [
+      "xbox_bi",
+      155
+    ],
+    [
+      "uput_h264_qpel16_mc00_mmxext",
+      146
+    ],
+    [
+      "ult_put_h264_qpel8_h_lowpass_l2_mmxext.loop",
+      139
+    ],
+    [
+      "mc_dir_part",
+      127
+    ],
+    [
+      "ult_put_h264_qpel8or16_hv1_lowpass_op_mmxext",
+      120
+    ],
+    [
+      "ult_put_h264_qpel8or16_v_lowpass_op_mmxext",
+      115
+    ],
+    [
+      "get_cabac_inline_x86",
+      114
+    ],
+    [
+      "ff_h264_decode_mb_cabac",
+      108
+    ],
+    [
+      "ult_put_h264_chroma_mc8_rnd_mmx.next1drow",
+      107
+    ],
+    [
+      "ult_put_h264_qpel8or16_hv2_lowpass_op_mmxext.loop",
+      106
+    ],
+    [
+      "ff_h264_pred_direct_motion",
+      98
+    ],
+    [
+      "..@7161.branch_instr",
+      96
+    ],
+    [
+      "write_back_motion_list",
+      94
+    ],
+    [
+      "..@3341.branch_instr",
+      88
+    ],
+    [
+      "uput_h264_qpel16_mc10_mmxext",
+      80
+    ],
+    [
+      "ult_put_h264_chroma_mc8_rnd_mmx.next4rows",
+      71
+    ],
+    [
+      "decode_slice",
+      67
+    ],
+    [
+      "uput_h264_qpel16_mc20_mmxext",
+      67
+    ],
+    [
+      "uput_h264_qpel16_mc30_mmxext",
+      62
+    ],
+    [
+      "hl_decode_mb_simple_8",
+      52
+    ]
+  ],
+  "category_samples": {
+    "other": 1113,
+    "qpel": 911,
+    "texture_copy": 521,
+    "chroma_mc": 480,
+    "cabac": 313,
+    "prefetch": 293,
+    "other_mc": 216,
+    "fill_caches": 180,
+    "weight": 173,
+    "graphics": 69,
+    "idct": 48,
+    "edge_copy": 47,
+    "mallinfo": 37,
+    "other_copy": 13,
+    "deblock": 11,
+    "stream_copy": 2
+  },
+  "thread_samples": {
+    "0xd037ab98": 3725,
+    "0xd0021e58": 691,
+    "0xd037b018": 3,
+    "0xd037b478": 3,
+    "0xd037acf8": 2,
+    "0xd0275418": 1,
+    "0xd02766b8": 1,
+    "0xd0276018": 1
+  },
+  "copy_samples": 583,
+  "copy_callers": [
+    {
+      "tid": "0xd0021e58",
+      "leaf": "memcpy",
+      "caller": "xodk::graphics::gl::(anonymous namespace)::StoreTexels",
+      "location": "images.cpp:165",
+      "n": 521
+    },
+    {
+      "tid": "0xd037ab98",
+      "leaf": "memcpy",
+      "caller": "emulated_edge_mc_8",
+      "location": "",
+      "n": 47
+    },
+    {
+      "tid": "0xd037ab98",
+      "leaf": "memcpy",
+      "caller": "(no recovered caller)",
+      "location": "",
+      "n": 3
+    },
+    {
+      "tid": "0xd0021e58",
+      "leaf": "memcpy",
+      "caller": "(no recovered caller)",
+      "location": "",
+      "n": 2
+    },
+    {
+      "tid": "0xd037ab98",
+      "leaf": "memcpy",
+      "caller": "WriteToAudioTrack",
+      "location": "SDL_audioqueue.c:315",
+      "n": 2
+    },
+    {
+      "tid": "0xd037ab98",
+      "leaf": "memcpy",
+      "caller": "KODI::Xbox::YouTube::(anonymous namespace)::Lane::Packet",
+      "location": "xodk\\application\\addons\\YouTubeStream.cpp:126",
+      "n": 2
+    },
+    {
+      "tid": "0xd037ab98",
+      "leaf": "memcpy",
+      "caller": "decode_cpe",
+      "location": "",
+      "n": 1
+    },
+    {
+      "tid": "0xd0021e58",
+      "leaf": "memcpy",
+      "caller": "xodk::input::xid::(anonymous namespace)::ReadCompleted",
+      "location": "driver.cpp:184",
+      "n": 1
+    },
+    {
+      "tid": "0xd0021e58",
+      "leaf": "memcpy",
+      "caller": "xodk::graphics::gl::(anonymous namespace)::BuildCombiners",
+      "location": "emitter.cpp:452",
+      "n": 1
+    },
+    {
+      "tid": "0xd037b018",
+      "leaf": "memcpy",
+      "caller": "memmove",
+      "location": "memory_functions.cpp:54",
+      "n": 1
+    },
+    {
+      "tid": "0xd037ab98",
+      "leaf": "memcpy",
+      "caller": "xodk::input::xid::(anonymous namespace)::ReadCompleted",
+      "location": "driver.cpp:184",
+      "n": 1
+    },
+    {
+      "tid": "0xd0021e58",
+      "leaf": "memcpy",
+      "caller": "memmove",
+      "location": "memory_functions.cpp:54",
+      "n": 1
+    }
+  ],
+  "periodic_heap": {
+    "brackets": 5,
+    "scheduled": 3,
+    "mean_ms": 24.7276,
+    "min_ms": 24.693,
+    "max_ms": 24.7598,
+    "mallinfo_hits": 37,
+    "endframenow_hits": 37
+  },
+  "pmc_aggregate": null,
+  "deeper_indicator_samples": 891,
+  "capture": "ox25cache.xprof",
+  "capture_sha256": "30395e35a05e6dee22316380fde83e2cac4dbf21c8eac70ba8091df21bc5b40d",
+  "cpu_samples": 4427,
+  "hz": 500,
+  "stack_cut": 17,
+  "stack_scan": 20,
+  "dropped": 0,
+  "sampler": "title",
+  "kernel": "0.6.11-BETA+kfd",
+  "pmc_supported": "1",
+  "pmc_events": [
+    "DCU_LINES_IN",
+    "L2_LINES_IN"
+  ],
+  "pmc_totals": [
+    86611493,
+    53154943
+  ],
+  "timeline": {
+    "marker_intervals": 269,
+    "interval_mean_ms": 47.7648,
+    "budget_ms": 40.0,
+    "sample_window_start_ms": 3001.8161,
+    "sample_window_end_ms": 12030.7671,
+    "num_sample_full": 178,
+    "num_dense": 175,
+    "num_switch_full": 196,
+    "switch_discontinuities": 0,
+    "main_tid": "0xd0021e58",
+    "worker_tid": "0xd037ab98",
+    "longest_sample_gap_ms": 44.0013,
+    "mean_gpu_wait_interval_ms": 0.3284,
+    "gpu_busy_pct": 29.591
+  },
+  "binary": {
+    "symbol_image": "cDeepColorLayout1344.exe",
+    "symbol_sha256": "abedc70cf62632cc15672b58c5b32cbef3bf18e1eda5b3bd0008ccd40d3f926b",
+    "title_eip_samples": 4405,
+    "unique_title_eips": 1819,
+    "xbe_image": "cDeepColorLayout1344.xbe",
+    "xbe_sha256": "b365602860648333e186aed27d07923460e0ac358d9ef8865442a0c8ad043824",
+    "same_eip_bytes": 1819,
+    "code_sections_equal": true,
+    "llvm_name_resolved_samples": 4405,
+    "llvm_leaf_name_matches": 4398,
+    "static_copy_calls": [
+      {
+        "caller": "__ZN4xodk8graphics2gl12_GLOBAL__N_111StoreTexelsERNS1_13TextureObjectERKNS1_11ImageRegionERKNS2_9TexelViewE",
+        "call_site": "0x00c8b80c",
+        "instruction": "calll\t0xa94460 <_memcpy>"
+      },
+      {
+        "caller": "_emulated_edge_mc_8",
+        "call_site": "0x00e8b749",
+        "instruction": "calll\t0xa94460 <_memcpy>"
+      },
+      {
+        "caller": "_emulated_edge_mc_8",
+        "call_site": "0x00e8b779",
+        "instruction": "calll\t0xa94460 <_memcpy>"
+      },
+      {
+        "caller": "_emulated_edge_mc_8",
+        "call_site": "0x00e8b879",
+        "instruction": "calll\t0xa94460 <_memcpy>"
+      }
+    ]
+  }
+}

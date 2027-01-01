@@ -1,0 +1,4 @@
+arm,source,span,first_s,last_s,pictures,missing,pts_anomalies,presented_fps,speed,busy_pct,normal_hold_pct,median_ms,p95_ms,p99_ms,worst_ms,holds_ge100
+watchLB3,LB3,shown,0.0,634.533333,19037,0,0,30.0,1.0,73.0,100.0,33.33,33.33,33.33,33.33,0
+watchLB3,LB3,542-566,542.0,565.966667,720,0,0,30.0,1.0,100.0,100.0,33.33,33.33,33.33,33.33,0
+watchLB3,LB3,586-605,586.0,604.966667,570,0,0,30.0,1.0,99.36,100.0,33.33,33.33,33.33,33.33,0

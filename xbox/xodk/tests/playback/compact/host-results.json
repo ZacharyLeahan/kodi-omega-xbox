@@ -1,0 +1,8 @@
+{
+  "wide": "pass 480 frames Adler32=bc73246b buffers=2",
+  "midh": "pass 480 frames Adler32=a30cad72 buffers=6",
+  "base": "pass 600 frames Adler32=ad4d8cd9 buffers=2",
+  "high": "pass 480 frames Adler32=0286f653 buffers=6",
+  "s480": "pass 480 frames Adler32=d2b8d4a5 buffers=2",
+  "long": "pass 2304 frames Adler32=d678d0f9 buffers=2"
+}

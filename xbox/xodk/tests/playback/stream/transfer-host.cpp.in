@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Throwaway host fixture. The transport, index, decoder and device are substitutes.
+#include <algorithm>
+#include <atomic>
+#include <cassert>
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <future>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
+namespace xodk::runtime::threads {
+enum class Priority { ABOVE_NORMAL };
+void SetCurrentThreadPriority(Priority) {}
+}
+struct AVPacket {
+  unsigned char* data{};
+  int64_t pts{}, dts{}, duration{};
+  unsigned stream_index{}, flags{};
+};
+constexpr int AV_PKT_FLAG_KEY=1;
+int AVERROR(int x) { return -x; }
+int av_new_packet(AVPacket* p, size_t size) { p->data=new unsigned char[size]; return 0; }
+struct Segment { size_t offset,size,start; };
+struct Sample { size_t offset,size; int composition; bool sync; };
+struct Run {
+  std::vector<Sample> samples;
+  int step=1;
+  Run(const std::string& data, Segment seg, bool) {
+    assert(data.size()==seg.size);
+    for (size_t p=0;p<data.size();p+=1023)
+      samples.push_back({p,std::min<size_t>(1023,data.size()-p),1,!p});
+  }
+};
+struct Index {
+  std::vector<Segment> segments;
+  int delay=1;
+  Index(const std::string&,size_t bytes,bool,size_t maximum) {
+    size_t base=1021;
+    for (size_t n : {65000u, 1573369u, 95000u, 512u*1024, 192u*1024+1}) {
+      assert(n<=maximum && base+n<=bytes);
+      segments.push_back({base,n,segments.size()*3000});
+      base+=n;
+    }
+  }
+};
+struct Session { int settings=0; };
+struct Source { bool picture; size_t size=3000000; };
+std::atomic<int> active{}, calls{}, failed{};
+constexpr int cap=@CAP@;
+unsigned char value(size_t n,bool picture) {return n*71+(n>>5)+(picture?37:76);}
+std::string Range(Source s,int,size_t offset,size_t amount) {
+  assert(++active==1);
+  ++calls;
+  struct Guard { ~Guard(){--active;} } guard;
+  assert(amount>0 && offset+amount<=s.size);
+  assert(amount<=(s.picture && offset>=66021 ? cap : 192)*1024u);
+  if (failed && offset>=66021) throw std::runtime_error("injected range error");
+  std::string out(amount,' ');
+  for(size_t i=0;i<amount;++i)out[i]=value(offset+i,s.picture);
+  return out;
+}
+@LANE@
+void drain(Lane& lane) {
+  for (size_t j=0;j<lane.index.segments.size();++j) {
+    auto seg=lane.index.segments[j];
+    size_t n=0;
+    while(n<seg.size) {
+      assert(lane.Ready() && lane.current==j);
+      auto e=lane.run->samples[lane.sample];
+      AVPacket p;
+      assert(lane.Packet(&p)==0 && p.stream_index==unsigned(!lane.video));
+      assert(p.pts==int64_t(seg.start+lane.sample-1) && p.dts==p.pts-1);
+      assert(e.offset==n && p.flags==unsigned(n==0));
+      for(size_t k=0;k<e.size;++k) assert(p.data[k]==value(seg.offset+n+k,lane.video));
+      n+=e.size;
+      delete[] p.data;
+    }
+  }
+  assert(!lane.Ready());
+}
+int main() {
+  Session s;
+  std::mutex transfer;
+  {
+    Lane v(s,transfer,Source{true},true), a(s,transfer,Source{false},false);
+    v.Load(0);a.Load(0);
+    assert(v.Ready() && a.Ready());
+    drain(v);drain(a);
+    const int expected=cap==512?26:34;
+    std::printf("cap %d calls %d\n",cap,int(calls));
+    assert(calls==expected);
+    // Cross a pending future on seek, abandon a second and re-enter at EOF.
+    v.Load(0);
+    assert(v.Ready());
+    v.Load(4);
+    assert(v.Ready() && v.current==4);
+    v.Load(1);
+    assert(v.Ready() && v.current==1);
+    v.Load(1);
+    assert(v.sample==0);
+  }
+  assert(!active);
+  {
+    Lane v(s,transfer,Source{true},true);
+    v.Load(0);
+    failed=1;
+    assert(v.Ready());
+    bool rejected=false;
+    try {v.Load(1);} catch(const std::runtime_error&) {rejected=true;}
+    assert(rejected);
+  }
+  assert(!active);
+}

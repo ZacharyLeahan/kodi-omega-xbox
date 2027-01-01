@@ -1,0 +1,29 @@
+--- a/xbmc/cores/NXDKPlayer.cpp
++++ b/xbmc/cores/NXDKPlayer.cpp
+@@ -460,7 +460,7 @@
+   for (unsigned i = 0; i < samples->count * 2; ++i)
+     samples->interleaved[i] *= gain;
+   // Never allow a stalled audio device to grow an unbounded queue.
+-  if (XboxQueuedBytes(self.m_audioDevice) > static_cast<unsigned>(self.m_rate * 8) ||
++  if (XboxQueuedBytes(self.m_audioDevice) > static_cast<unsigned>(self.m_rate * 8) * (self.m_mp4 && self.m_height == 480 ? 2u : 1u) ||
+ #ifdef XODK
+       !SDL_PutAudioStreamData(self.m_audioDevice, samples->interleaved, samples->count * 8))
+ #else
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -551,7 +551,14 @@
+              m_stream->decodeMode != KODI::Xbox::YouTube::DecodeMode::Normal)
+     {
+       // Give short bursts of high decode cost more headroom on upgraded guests.
+-      if (memory.availPhys > 40 * 1024 * 1024)
++      if (memory.availPhys > 52 * 1024 * 1024 &&
++          KODI::MEMORY::TitleMemoryBudget(memory) >= 96 * 1024 * 1024)
++      {
++        m_pictureLimit = 64;
++        prebuffer = p.m_rate * 18 / 10;
++        highWater = p.m_rate * 19 / 10;
++      }
++      else if (memory.availPhys > 40 * 1024 * 1024)
+       {
+         m_pictureLimit = 36;
+         prebuffer = p.m_rate * 4 / 5;

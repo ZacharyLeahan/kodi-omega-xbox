@@ -1,0 +1,63 @@
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -1,3 +1,6 @@
++#include <xodk/console/system.hpp>
++#include <xodk/runtime/memory.hpp>
++#include <cstdio>
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ #include "XboxMP4.h"
+ #ifdef KODI_XODK_PLAYER_PROBE
+@@ -812,7 +815,23 @@
+     }
+ #endif
+     if (Clock::now()-report >= std::chrono::seconds(5) || finished) {
+-
++#ifdef OMEGA_YOUTUBE_TRACE
++      if (running || finished)
++      {
++        if (auto* file = std::fopen("Q:\\yt-res.log", "a"))
++        {
++          const auto cpu = xodk::console::system::GetProcessorTimes();
++          std::fprintf(file, "%dx%d wall=%lld media=%lld decoded=%u presented=%u late=%u drops=%u underruns=%u ticks=%u idle=%u free=%u vend=%u aend=%u done=%u\n",
++                       p.m_width, p.m_height,
++                       static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(
++                           Clock::now() - began).count()), static_cast<long long>(now * 1000),
++                       unsigned(p.m_decodedFrames), unsigned(p.m_presentedFrames.load()),
++                       unsigned(m_latePictures), unsigned(m_overflowPictures), underruns,
++                       unsigned(cpu.elapsedMilliseconds), unsigned(cpu.idleMilliseconds), unsigned(xodk::runtime::memory::GetAvailableMemoryBytes()/1024), unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(videoTime).count()),unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(audioTime).count()),unsigned(finished));
++          std::fclose(file);
++        }
++      }
++#endif
+       CLog::Log(LOGINFO, "MP4 wall={}ms media={}ms decoded={} presented={} samples={} underruns={}",
+                 std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-began).count(),
+                 int64_t(now*1000), p.m_decodedFrames, p.m_presentedFrames.load(), p.m_audioSamples, underruns);
+--- a/xbmc/cores/XboxMpeg2.cpp
++++ b/xbmc/cores/XboxMpeg2.cpp
+@@ -1,3 +1,6 @@
++#include <xodk/console/system.hpp>
++#include <xodk/runtime/memory.hpp>
++#include <cstdio>
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ #include "XboxMpeg2.h"
+ #include "NXDKPlayer.h"
+@@ -385,6 +388,19 @@
+         cacheUpdate = Clock::now() + std::chrono::milliseconds(33);
+       }
+     }
++    const bool done = videoEnd && drained && audioEnd && !queued;
++    if (started && (done || Clock::now()-report >= std::chrono::seconds(5)))
++    {
++      if (auto* file = std::fopen("Q:\\yt-res.log", "a"))
++      {
++        const auto cpu = xodk::console::system::GetProcessorTimes();
++        std::fprintf(file,"%ux%u wall=%lld media=%lld decoded=%u presented=%u late=%u drops=0 underruns=%u ticks=%u idle=%u free=%u done=%u\n",
++          unsigned(m->width),unsigned(m->height),static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-began).count()),
++          static_cast<long long>(m->Now()*1000),unsigned(p.m_decodedFrames),unsigned(p.m_presentedFrames.load()),skippedUploads,gaps,
++          unsigned(cpu.elapsedMilliseconds),unsigned(cpu.idleMilliseconds),unsigned(xodk::runtime::memory::GetAvailableMemoryBytes()/1024),unsigned(done));
++        std::fclose(file);
++      }
++    }
+     if (videoEnd && drained && audioEnd && !queued) break;
+     if (Clock::now()-report >= std::chrono::seconds(5)) {
+       CLog::Log(LOGINFO, "MPEG2 decoded={} presented={} samples={} gaps={}",p.m_decodedFrames,p.m_presentedFrames.load(),p.m_audioSamples,gaps);

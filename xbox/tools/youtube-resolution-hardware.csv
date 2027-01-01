@@ -1,0 +1,9 @@
+trial,video_id,pixels,source_fps,decode_mode,mcp_open_seconds,sampled_seconds,steady_media_per_wall,cpu_busy_percent,min_free_MiB,checkpoint_wall_ms,checkpoint_media_ms,decoded,presented,estimated_presented_fps,late_discard,queue_drop,audio_underruns,seek_target_seconds,mcp_seek_advance_observed_after_seconds,output,cpu_window_ms,notes
+normal720,IAkj32VPcUE,1280x720,25,normal,1.229,17.56,0.341,,35.2,12598,4806,121,107,8.5,13,0,99,65,not observed,720x480,,seek stalled then range read failed
+fast720,IAkj32VPcUE,1280x720,25,fast,1.106,18.85,0.421,,50.5,19322,8126,204,197,10.2,3,0,198,,not attempted,720x480,,
+skip720,IAkj32VPcUE,1280x720,25,skip_nonref,0.949,20.11,1.004,,53.5,24777,24573,238,227,9.2,8,0,11,,not attempted,720x480,,poll disconnected after 20 s and range read failed
+hd720,IAkj32VPcUE,1280x720,25,normal,1.093,19.05,0.332,99.9,31.9,17951,6501,163,152,8.5,10,0,144,,not attempted,1280x720,15173,
+hd480,IAkj32VPcUE,854x480,25,normal,1.225,18.63,0.737,100.0,48.4,19735,14048,352,351,17.8,0,0,238,,not attempted,1280x720,15137,
+hd360,IAkj32VPcUE,640x360,25,normal,0.984,18.3,1.001,84.8,49.9,19865,19865,501,486,24.5,7,0,0,,not attempted,1280x720,15143,
+long360,IAkj32VPcUE,640x360,25,normal,0.919,60.08,0.999,83.9,54.4,60026,60023,1506,1499,25.0,1,0,0,95,not observed,1280x720,55321,seek drew 95 s and advanced to 96.662 s before range failure. MCP observation interrupted
+fast480,IAkj32VPcUE,854x480,25,fast,0.911,21.69,0.859,99.9,47.8,19241,16880,423,414,21.5,7,0,125,,not attempted,1280x720,15102,

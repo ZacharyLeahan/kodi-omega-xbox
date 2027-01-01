@@ -1,0 +1,81 @@
+diff --git a/xbmc/cores/XboxMP4.cpp b/xbmc/cores/XboxMP4.cpp
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -1,3 +1,6 @@
++#include <xodk/console/system.hpp>
++#include <xodk/runtime/memory.hpp>
++#include <cstdio>
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ #include "XboxMP4.h"
+ #ifdef KODI_XODK_PLAYER_PROBE
+@@ -473,6 +476,11 @@
+   return true;
+ }
+ 
++namespace {
++struct FilmEvent { int pts; unsigned ms; };
++FilmEvent filmEvents[5000];
++unsigned filmCount;
++}
+ bool CXboxMP4::DrawPlanar(float x, float y, float width, float height, unsigned alpha)
+ {
+   XboxPlanarPicture picture{};
+@@ -498,6 +506,8 @@
+   }
+   if (ok && m_pending)
+   {
++    if (!m_stream && filmCount<5000)
++      filmEvents[filmCount++]={int(m_pending->best_effort_timestamp),TickMs()};
+     PictureReady().Reset();
+     planarIdle.store(m_timed.empty());
+   }
+@@ -525,6 +535,9 @@
+   bool emptyBefore = false;
+   std::chrono::steady_clock::duration videoTime{}, audioTime{}, presentTime{};
+ 
++  filmCount=0;
++  unsigned filmZero=TickMs(), lowMem=~0u;
++  auto cpuZero=xodk::console::system::GetProcessorTimes();
+   unsigned prebuffer = p.m_rate / 8;
+   unsigned highWater = p.m_rate / 4;
+ #if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
+@@ -754,6 +767,8 @@
+       if (m_audio) XboxPauseAudio(p.m_audioDevice, 0);
+       running = true;
+       began = Clock::now();
++      filmZero=TickMs();
++      cpuZero=xodk::console::system::GetProcessorTimes();
+     }
+     const double submittedEnd = m_audio ? start + p.m_audioSamples / static_cast<double>(p.m_rate) : start;
+     const bool allAudioSubmitted = audioEnd >= 0 && submittedEnd + 0.001 >= audioEnd;
+@@ -831,6 +846,30 @@
+ #endif
+     if (Clock::now()-report >= std::chrono::seconds(5) || finished) {
+ 
++      if (running || finished)
++      {
++        auto cpu=xodk::console::system::GetProcessorTimes();
++        const auto elapsed=std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-began).count();
++        const unsigned mem=xodk::runtime::memory::GetAvailableMemoryBytes()/1024;
++        lowMem=std::min(lowMem,mem);
++        if (finished || m_stream)
++        {
++          if (auto* file=std::fopen("Q:\\yt-res.log","a"))
++          {
++            std::fprintf(file,"%dx%d wall=%lld media=%lld decoded=%u presented=%u late=%u drops=%u underruns=%u ticks=%u idle=%u free=%u vend=%u aend=%u done=%u events=%u startms=%u\n",
++             p.m_width,p.m_height,(long long)elapsed,(long long)(now*1000),unsigned(p.m_decodedFrames),unsigned(p.m_presentedFrames.load()),unsigned(m_latePictures),unsigned(m_overflowPictures),underruns,
++             unsigned(cpu.elapsedMilliseconds-cpuZero.elapsedMilliseconds),unsigned(cpu.idleMilliseconds-cpuZero.idleMilliseconds),lowMem,
++             unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(videoTime).count()),unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(audioTime).count()),unsigned(finished),filmCount,filmZero);
++            std::fclose(file);
++          }
++          if (!m_stream && finished)
++            if (auto* file=std::fopen("Q:\\film-events.bin","wb"))
++            {
++              std::fwrite(filmEvents,sizeof(FilmEvent),filmCount,file);
++              std::fclose(file);
++            }
++        }
++      }
+       CLog::Log(LOGINFO, "MP4 wall={}ms media={}ms decoded={} presented={} samples={} underruns={}",
+                 std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-began).count(),
+                 int64_t(now*1000), p.m_decodedFrames, p.m_presentedFrames.load(), p.m_audioSamples, underruns);

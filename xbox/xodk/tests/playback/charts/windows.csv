@@ -1,0 +1,5 @@
+arm,source,span,first_s,last_s,pictures,missing,pts_anomalies,presented_fps,speed,busy_pct,normal_hold_pct,median_ms,p95_ms,p99_ms,worst_ms,holds_ge100
+avcL,Lh2460,shown,0.0,59.958333,1440,0,0,21.9304,0.913767,99.87,92.634,50.0,66.67,83.33,100.0,6
+avcN,Nh2460,shown,0.0,59.958333,1440,0,0,21.7755,0.907314,99.85,91.383,50.0,66.67,83.33,100.0,1
+baseL,Lb2420,shown,0.0,19.958333,480,0,0,23.99,0.999583,68.4,100.0,50.0,50.0,50.0,50.0,0
+baseN,Nb2420,shown,0.0,19.958333,480,0,0,23.99,0.999583,70.43,100.0,50.0,50.0,50.0,50.0,0

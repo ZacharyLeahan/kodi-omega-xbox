@@ -1,0 +1,68 @@
+{
+  "label": "bankRing25",
+  "sha256": "d0bbfa0d669826d9cd7d6a3321ef77974c5732ac0bc00f4ca8fb9a656b4c5980",
+  "source_fps": 25,
+  "samples": 1441,
+  "last_saved_pts_s": 23.999904,
+  "saved_pts_gaps": 0,
+  "max_pts_gap_ms": 16.6666,
+  "visual_runs": 549,
+  "hard_cuts": [
+    131
+  ],
+  "trace_sha256": "c94708253110509ee31d04350441d56782d729c63477ccf1496927be062cf370",
+  "anchor": [
+    0,
+    131
+  ],
+  "adjusted_origin_sample": 130.855,
+  "anchored": 549,
+  "residual_ms_min_median_max": [
+    -10.672,
+    0.0,
+    39.391
+  ],
+  "max_accepted_mse": 3.2358,
+  "min_margin": 0.4071,
+  "checkable_trace_ids": 549,
+  "independent_trace_disagreements": 0,
+  "reference": "bankFusion25",
+  "first_id": 0,
+  "last_id": 548,
+  "first_saved_sample": 131,
+  "last_saved_sample": 1439,
+  "elapsed_s": 21.799913,
+  "accepted_runs": 549,
+  "unassigned_runs": 0,
+  "matched_unique_ids": 549,
+  "nonmonotone": 0,
+  "repeat_ids": 0,
+  "additional_saved_samples_in_identified_runs": 761,
+  "unresolved_in_span": [],
+  "progress_fps": 25.13772,
+  "observed_unique_fps": 25.13772,
+  "windows": [
+    {
+      "start": 0,
+      "stop": 399,
+      "unique_images": 400,
+      "unresolved": 0,
+      "first_cam": 131,
+      "last_cam": 1081,
+      "duration_s": 15.83327,
+      "progress_fps": 25.2001,
+      "visible_fps": 25.2001
+    },
+    {
+      "start": 0,
+      "stop": 548,
+      "unique_images": 549,
+      "unresolved": 0,
+      "first_cam": 131,
+      "last_cam": 1439,
+      "duration_s": 21.799913,
+      "progress_fps": 25.13772,
+      "visible_fps": 25.13772
+    }
+  ]
+}

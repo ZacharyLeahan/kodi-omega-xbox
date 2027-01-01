@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "media/video/program_stream.h"
+#include "media/video/video_decoder.h"
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <iostream>
+#include <vector>
+
+// Exercise the selection branch compiled for the XODK player.
+#define XODK 1
+namespace video = xodk::media::video;
+struct Pool : video::PictureStorageProvider
+{
+  struct Pic
+  {
+    unsigned char* data;
+  };
+  Pic pictures[5];
+  unsigned width{}, height{}, pictureCount = 5;
+  std::deque<int> ready;
+  int shown = -1;
+  // INSERT PROVIDER
+  bool next()
+  {
+    auto m = this;
+    int freeSlot = -1;
+    // INSERT SLOT
+    return freeSlot >= 0;
+  }
+};
+std::vector<unsigned char> copy(const video::Frame& f)
+{
+  std::vector<unsigned char> ret;
+  auto add = [&](auto& p, bool uv)
+  {
+    const int rows = uv ? (f.height + 1) / 2 : f.height, cols = uv ? f.width / 2 : f.width;
+    for (int i = 0; i < rows; ++i)
+      ret.insert(ret.end(), p.data + i * p.pitch, p.data + i * p.pitch + cols);
+  };
+  add(f.luma, false);
+  add(f.blueDifference, true);
+  add(f.redDifference, true);
+  return ret;
+}
+int main(int argc, char** argv)
+{
+  for (int i = 1; i < argc; i++)
+  {
+    Pool pool;
+    pool.streamToQueue = true;
+    video::ProgramStream a, b;
+    assert(a.Open(argv[i]) == video::OpenResult::SUCCESS);
+    assert(b.Open(argv[i]) == video::OpenResult::SUCCESS);
+    auto baseline = video::CreateMPEGVideoDecoder(a);
+    auto candidate = video::CreateMPEGVideoDecoder(b);
+    assert(baseline && candidate);
+    pool.width = baseline->GetWidth();
+    pool.height = baseline->GetHeight();
+    const size_t bytes = pool.width * pool.height + pool.width * ((pool.height + 1) / 2);
+    std::vector<uint8_t> guard(bytes + 128, 0xdc);
+    std::vector<std::vector<uint8_t>> slots(5, guard), expected(5);
+    for (int k = 0; k < 5; k++)
+      pool.pictures[k].data = slots[k].data() + 64;
+    candidate->SetStorageProvider(&pool);
+    int count = 0;
+    auto check = [&](int k)
+    {
+      assert(expected[k].size() == bytes);
+      if (memcmp(expected[k].data(), pool.pictures[k].data, bytes))
+      {
+        std::cerr << "bad frame " << count << " slot " << k << "\n";
+        abort();
+      }
+      assert(!memcmp(guard.data(), slots[k].data(), 64) &&
+             !memcmp(guard.data(), slots[k].data() + bytes + 64, 64));
+    };
+    // First play through, then seek forward from the beginning and back.
+    for (const double seek : {-1., 1., 0.3})
+    {
+      pool.ready.clear();
+      pool.shown = -1;
+      if (seek >= 0.)
+      {
+        double ta = 0, tb = 0;
+        assert(a.SeekToTime(seek, &ta) && b.SeekToTime(seek, &tb) && ta == tb);
+        baseline->Resynchronize(ta);
+        candidate->Resynchronize(tb);
+      }
+      for (;;)
+      {
+        if (!pool.next())
+        {
+          if (pool.shown >= 0)
+          {
+            check(pool.shown);
+            pool.shown = -1;
+          }
+          else
+          {
+            assert(!pool.ready.empty());
+            check(pool.ready.front());
+            pool.ready.pop_front();
+          }
+          assert(pool.next());
+        }
+        video::Frame f{}, g{};
+        int slot = -1;
+        bool rc = baseline->Decode(&f, nullptr);
+        assert(rc == candidate->Decode(&g, &slot));
+        if (!rc)
+          break;
+        assert(slot >= 0 && slot < 5 && slot != pool.shown &&
+               std::find(pool.ready.begin(), pool.ready.end(), slot) == pool.ready.end());
+        assert(f.time == g.time && f.width == g.width && f.height == g.height);
+        expected[slot] = copy(f);
+        check(slot);
+        if (pool.shown >= 0)
+          check(pool.shown);
+        for (int k : pool.ready)
+          check(k);
+        // Simulate a decoded frame discarded before queueing.
+        if (++count % 7 == 0)
+          continue;
+        pool.ready.push_back(slot);
+        if (pool.ready.size() == 4 && pool.shown < 0)
+        {
+          pool.shown = pool.ready.front();
+          pool.ready.pop_front();
+        }
+      }
+    }
+    assert(count > 0);
+    std::cout << argv[i] << " checked " << count << " frames\n";
+  }
+}

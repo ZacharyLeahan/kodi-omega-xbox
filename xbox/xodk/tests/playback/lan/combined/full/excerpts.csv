@@ -1,0 +1,4 @@
+recording,request_s,sha256,capture_frames,max_gap_ms,audio_gaps_ms,sound_windows,min_corr,offset_span_ms,mid80_span_ms,picture_windows,lead_p05_ms,lead_median_ms,lead_p95_ms,review
+allQ5Stack,417.0,69d2417b743d8d710f751c55e599fdefc4919c6062418f4b750d6378d67a8fca,1501,16.67,none,47,0.963,1.1,1.1,48,64,64.0,64,consistent excerpt
+allQ5Stackextra1,540.0,865e10bcf08c633ee22c28dcee14838faae26558d4be42fb7bc8c0cead594578,1501,16.67,none,47,0.94,2.1,1.0,48,64,64.0,64,consistent excerpt
+allQ5Stackextra2,584.0,97a179fcea1f9bcb145f1199f5afb976e719ba554625449bfe910ae708979257,1501,16.67,none,47,0.939,2.1,1.1,48,64,64.0,64,consistent excerpt

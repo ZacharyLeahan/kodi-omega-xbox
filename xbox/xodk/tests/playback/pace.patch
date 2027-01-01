@@ -1,0 +1,63 @@
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -86,6 +86,12 @@
+     PictureReady().Set();
+ }
+ } // namespace
++
++void CXboxMP4::WaitForMpeg(double seconds)
++{
++  const unsigned delay = unsigned(std::clamp((seconds - 0.006) * 1000.0, 0., 42.));
++  nextDue.store(delay ? TickMs() + delay : 0);
++}
+ 
+ bool CXboxMP4::WaitWhileIdle()
+ {
+--- a/xbmc/cores/XboxMP4.h
++++ b/xbmc/cores/XboxMP4.h
+@@ -37,6 +37,7 @@
+   float PixelAspectRatio() const { return m_pixelAspect; }
+ #if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
+   // GUI thread only. False for a new picture or an inactive planar renderer.
++  static void WaitForMpeg(double seconds);
+   static bool WaitWhileIdle();
+   bool HasPlanarTextures() const { return m_planar.Allocated(); }
+   void ReleasePlanarTextures() { m_planar.Release(); }
+--- a/xbmc/cores/XboxMpeg2.cpp
++++ b/xbmc/cores/XboxMpeg2.cpp
+@@ -1,3 +1,4 @@
++#include "XboxMP4.h"
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ #include "XboxMpeg2.h"
+ #include "NXDKPlayer.h"
+@@ -218,14 +219,19 @@
+     return true;
+   }
+   const auto now = m->Now();
+-  if (m->pictures[m->ready.front()].pts > now) return false;
++  if (m->pictures[m->ready.front()].pts > now + 0.005)
++  {
++    CXboxMP4::WaitForMpeg(m->pictures[m->ready.front()].pts - now);
++    return false;
++  }
+ #ifndef XODK
+   if (m->shown >= 0) glFinish();
+ #endif
+   do {
+     m->shown = m->ready.front();
+     m->ready.pop_front();
+-  } while (!m->ready.empty() && m->pictures[m->ready.front()].pts <= now);
++  } while (!m->ready.empty() && m->pictures[m->ready.front()].pts <= now - 0.090);
++  CXboxMP4::WaitForMpeg(m->ready.empty() ? 0. : m->pictures[m->ready.front()].pts - now);
+   return true;
+ }
+ 
+@@ -407,7 +413,7 @@
+     ++p.m_decodedFrames;
+     // Reference pictures still need decoding. When behind, save the upload for
+     // the next picture, while ensuring we continue to show forward progress.
+-    if (started && !skippedPrevious && frame.time + framePeriod < m->Now()) {
++    if (started && !skippedPrevious && frame.time + std::max(0.090, double(framePeriod)) < m->Now()) {
+       skippedPrevious = true;
+       ++skippedUploads;
+       continue;

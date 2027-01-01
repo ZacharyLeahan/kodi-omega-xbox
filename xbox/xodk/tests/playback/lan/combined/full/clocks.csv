@@ -1,0 +1,4 @@
+capture,sha256,windows,matched,capture_gap_windows,first_source_s,last_source_s,max_unmeasured_s,audio_progress_change_ms,lead_p05_ms,lead_median_ms,lead_p95_ms
+allQ5Stack,69d2417b743d8d710f751c55e599fdefc4919c6062418f4b750d6378d67a8fca,49,48,0,417.767,441.267,0.5,1.12,61.37,62.36,62.47
+allQ5Stackextra1,865e10bcf08c633ee22c28dcee14838faae26558d4be42fb7bc8c0cead594578,49,48,0,540.233,564.233,1.0,0.25,61.92,62.92,63.02
+allQ5Stackextra2,97a179fcea1f9bcb145f1199f5afb976e719ba554625449bfe910ae708979257,49,48,0,584.7,608.2,0.5,1.12,62.21,62.25,63.31

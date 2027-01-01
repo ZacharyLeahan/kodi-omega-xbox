@@ -1,0 +1,3 @@
+arm,trace,mode,limit,slots,draw_ms,slow_inferred,first_s,last_s,pictures,missing,pts_anomalies,presented_fps,speed,busy_pct,normal_hold_pct,median_ms,p95_ms,p99_ms,worst_ms,holds_ge100
+leaseAb,0da91e55f4763bfdbbdcd28f91dbf53ea9b201648bfbb131df8952f2ec39200e,control,17,13,992.722,147,0.0,20.0,601,0,0,30.025,1.000834,76.69,99.833,33.33,33.33,33.33,33.33,0
+leaseBb,a6927adad6f5a276179642e6c44c33a2c91d0ba832f8751a51bc0fdf672989d2,retire,17,13,594.436,72,0.0,20.0,601,0,0,30.0,1.0,71.72,100.0,33.33,33.33,33.33,33.33,0

@@ -1,0 +1,61 @@
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -361,15 +361,16 @@
+   return rc == AVERROR(EAGAIN) || rc == AVERROR_EOF ? 0 : rc;
+ }
+ 
+-bool CXboxMP4::Present(CXboxPlaybackHost& p, double seconds)
++bool CXboxMP4::Present(CXboxPlaybackHost& p, double seconds, double coverage)
+ {
+   const double unit = av_q2d(m_format->streams[m_videoIndex]->time_base);
+   if (!p.m_paused)
+   {
+     std::lock_guard<std::mutex> lock(p.m_frameLock);
+     m_media = seconds;
++    m_coverage = coverage;
+     m_sync = std::chrono::steady_clock::now();
+-    while (!m_pictures.empty() && m_timed.size() < 5)
++    while (!m_pictures.empty() && m_timed.size() < (coverage > 0.05 ? 9u : 5u))
+     {
+       m_timed.push_back(m_pictures.front());
+       m_pictures.pop_front();
+@@ -458,7 +459,7 @@
+   if (paused || m_pending || m_timed.empty()) return false;
+   const double unit = av_q2d(m_format->streams[m_videoIndex]->time_base);
+   const auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - m_sync).count();
+-  const double now = m_media + std::min(elapsed, 0.05);
++  const double now = m_media + std::min(elapsed, m_coverage);
+   const auto wait = m_timed.front()->best_effort_timestamp * unit - now - 0.008;
+   if (wait > 0)
+   {
+@@ -796,7 +797,11 @@
+       lastMedia = now;
+       const auto beforePresent = Clock::now();
+       const auto queuedPictures = m_pictures.size();
+-      if (!Present(p, now)) return false;
++      // Cover a blocked movie read only while previously submitted audio can
++      // keep running. Never extrapolate past the last queued sample.
++      const double coverage = !m_stream && m_audio && m_pictureLimit >= 12 && p.m_rate > 0
++          ? std::min(0.25, queued / double(p.m_rate)) : 0.05;
++      if (!Present(p, now, coverage)) return false;
+       if (m_pictures.size() < queuedPictures)
+         seekPictureNeeded = false;
+       presentTime += Clock::now() - beforePresent;
+--- a/xbmc/cores/XboxMP4.h
++++ b/xbmc/cores/XboxMP4.h
+@@ -52,13 +52,13 @@
+ #if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
+   CXboxPlanarVideo m_planar;
+   std::deque<AVFrame*> m_timed;
+-  double m_media{};
++  double m_media{}, m_coverage{0.05};
+   std::chrono::steady_clock::time_point m_sync{};
+   std::shared_ptr<KODI::Xbox::YouTube::Stream> m_stream;
+   int64_t m_firstFrameAfterSeek{-1};
+ #endif
+   int Decode(CXboxPlaybackHost& player, bool video, const AVPacket* packet, double minimumPts);
+-  bool Present(CXboxPlaybackHost& player, double seconds);
++  bool Present(CXboxPlaybackHost& player, double seconds, double coverage = 0.05);
+   void ClearPictures();
+   AVFormatContext* m_format{};
+   AVIOContext* m_io{};

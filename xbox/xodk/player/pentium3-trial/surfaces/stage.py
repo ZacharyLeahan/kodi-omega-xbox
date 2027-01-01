@@ -1,0 +1,184 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Apply to a fresh staged Omega source after optional measurement instrumentation, never a checkout."""
+from pathlib import Path
+import argparse
+work=Path(__file__).resolve().parent
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('stage',type=Path)
+parser.add_argument('--copy-control',action='store_true',
+                    help='Keep decoder geometry and allocations but use the regular upload renderer')
+args=parser.parse_args()
+d=args.stage.resolve()/'xbmc/cores'
+if any((p/'.git').exists() for p in (d,d.parent,d.parent.parent)):
+    raise SystemExit('A disposable staging directory is required.')
+# The tracked xbox/port overlay is a nested directory, not a Git root.
+import subprocess
+protected = ['XboxMP4.cpp', 'XboxMP4.h', 'XboxPlanarVideo.h']
+if d.parent.parent.name.lower() == 'port' and d.parent.parent.parent.name.lower() == 'xbox':
+    raise SystemExit('Refusing the Omega source overlay.')
+if d.resolve() != d or any((d / file).is_symlink() for file in protected):
+    raise SystemExit('Use regular files in a disposable stage.')
+if any((a / '.git').exists() for a in d.parents):
+    tracked = subprocess.run(['git', '-C', d, 'ls-files', '--', *protected],
+                             stdout=subprocess.PIPE, check=True).stdout
+    if tracked:
+        raise SystemExit('Refusing to edit tracked source files.')
+files={}
+def patch(name, old, new):
+    p=d/name
+    s=files.get(p) or p.read_text()
+    if s.count(old)!=1: raise RuntimeError((name,old,s.count(old)))
+    files[p]=s.replace(old,new)
+def cpp(a,b): patch('XboxMP4.cpp',a,b)
+def hdr(a,b): patch('XboxMP4.h',a,b)
+def gl(a,b): patch('XboxPlanarVideo.h',a,b)
+hdr('struct AVFrame;', '''struct AVFrame;
+struct XboxSurfaceBank;
+struct AVBufferRef;
+#include <atomic>''')
+hdr('  CXboxPlanarVideo m_planar;', '''  CXboxPlanarVideo m_planar, m_gpuPlanar;
+  XboxSurfaceBank* m_bank{};
+  AVBufferRef* m_gpuHeld{};
+  uint32_t m_gpuFence{};
+  bool m_displayDirect{};
+  std::atomic<unsigned> m_bound{0}, m_copied{0}, m_gpuBusy{0};''')
+hdr('return m_planar.Allocated();', 'return m_planar.Allocated() || m_gpuPlanar.Allocated() || m_gpuHeld;')
+hdr('void ReleasePlanarTextures() { m_planar.Release(); }','void ReleasePlanarTextures();')
+gl('struct XboxPlanarPicture', '''extern "C" bool XboxBindVideoPlanes(const GLuint*,const uint8_t* const*,const int*,int,int);
+extern "C" uint32_t XboxVideoFence();
+struct XboxPlanarPicture''')
+gl('  void Release()', '''  // Borrowed objects are always separate from textures owned by the copy path.
+  bool Attach(const XboxPlanarPicture& p)
+  {
+    if (!Allocated())
+    {
+      glActiveTexture(GL_TEXTURE0);
+      GLint prior=0;
+      glGetIntegerv(GL_TEXTURE_BINDING_2D,&prior);
+      glGenTextures(3,m_planes);
+      for (auto plane : m_planes)
+      {
+        if (!plane) continue;
+        glBindTexture(GL_TEXTURE_2D,plane);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+      }
+      glBindTexture(GL_TEXTURE_2D,static_cast<GLuint>(prior));
+      if (glGetError()!=GL_NO_ERROR || !m_planes[0] || !m_planes[1] || !m_planes[2])
+      {
+        glDeleteTextures(3,m_planes);
+        for(auto& plane : m_planes) plane=0;
+        return false;
+      }
+    }
+    if (!XboxBindVideoPlanes(m_planes,p.data,p.linesize,p.width,p.height))
+      return false;
+    m_full=p.fullRange;
+    m_hd=p.bt709;
+    return true;
+  }
+
+  void Release()''')
+cpp('void CXboxMP4::ClearPictures()', '''#if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
+''' + (work/'surface.inc').read_text() + '''
+void CXboxMP4::ReleasePlanarTextures()
+{
+  // Flush XODK's pending-use list before deleting borrowed textures, including
+  // when a previous draw was interrupted. No AVFrame waits on the GUI thread.
+  if (m_gpuHeld)
+  {
+    const auto fence=XboxVideoFence();
+    if (fence) m_gpuFence=fence;
+  }
+  m_gpuPlanar.Release();
+  m_planar.Release();
+  m_displayDirect=false;
+  if (m_gpuHeld && m_gpuFence && xodk::graphics::gpu::WaitForFence(m_gpuFence,2000))
+  {
+    av_buffer_unref(&m_gpuHeld);
+    m_gpuFence=0;
+  }
+}
+#endif
+
+void CXboxMP4::ClearPictures()''')
+cpp('  avcodec_free_context(&m_video);','''  avcodec_free_context(&m_video);
+#if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
+  if (m_gpuHeld)
+  {
+    if (!m_gpuPlanar.Allocated() && m_gpuFence && xodk::graphics::gpu::HasPassed(m_gpuFence))
+      av_buffer_unref(&m_gpuHeld);
+    else
+      CLog::Log(LOGERROR,"MP4 GPU fence unconfirmed, quarantining one decoder surface");
+  }
+  delete m_bank;
+#endif''')
+cpp('  p.m_width = m_video->width;', '''#if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
+  if ((videoCodec==AV_CODEC_ID_H264 || videoCodec==AV_CODEC_ID_MPEG4) &&
+      m_video->width>0 && m_video->width<=1280 && m_video->height>0 && m_video->height<=720 &&
+      (m_video->codec->capabilities & AV_CODEC_CAP_DR1) && !m_video->active_thread_type &&
+      !m_video->opaque && m_video->get_buffer2==avcodec_default_get_buffer2)
+  {
+    m_bank=new (std::nothrow) XboxSurfaceBank;
+    if (m_bank)
+    {
+      m_video->opaque=m_bank;
+      m_video->get_buffer2=XboxGetSurface;
+    }
+  }
+#endif
+  p.m_width = m_video->width;''')
+cpp('  const bool ok = m_planar.Draw(m_pending ? &picture : nullptr, x, y, width, height, alpha);', '''  bool direct=!m_pending && m_displayDirect && m_gpuHeld;
+  bool ok=false;
+  if (m_pending && m_bank)
+  {
+    if (m_bank->Match(m_pending))
+    {
+      if (m_gpuHeld && (!m_gpuFence || !xodk::graphics::gpu::HasPassed(m_gpuFence)))
+        m_gpuBusy.fetch_add(1,std::memory_order_relaxed);
+      else
+      {
+        // Protect the allocation AND make FFmpeg's av_buffer_is_writable see
+        // an outstanding reader if the decoder keeps the frame for prediction.
+        auto* hold=av_buffer_ref(m_pending->buf[0]);
+        if (hold && m_gpuPlanar.Attach(picture))
+        {
+          av_buffer_unref(&m_gpuHeld);
+          m_gpuHeld=hold;
+          direct=true;
+        }
+        else av_buffer_unref(&hold);
+      }
+    }
+  }
+  if (direct)
+  {
+    ok=m_gpuPlanar.Draw(nullptr,x,y,width,height,alpha);
+    // Redraws (pause, overlays) extend the lifetime just like first presentation.
+    m_gpuFence=XboxVideoFence();
+    ok=ok && m_gpuFence!=0;
+  }
+  if (!direct || (!ok && m_pending))
+  {
+    direct=false;
+    ok=m_planar.Draw(m_pending ? &picture : nullptr,x,y,width,height,alpha);
+  }
+  if (m_pending && ok)
+  {
+    m_displayDirect=direct;
+    (direct ? m_bound : m_copied).fetch_add(1,std::memory_order_relaxed);
+  }''')
+if 'events=%u startms=%u' in files[d/'XboxMP4.cpp']:
+    cpp('events=%u startms=%u','events=%u startms=%u direct=%u copied=%u busy=%u slots=%u')
+    cpp('filmCount,filmZero);','filmCount,filmZero,m_bound.load(),m_copied.load(),m_gpuBusy.load(),m_bank ? m_bank->count.load() : 0u);')
+else:
+    # A plain release stage has no measurement sink. Keep only lifetime atomics.
+    hdr('  std::atomic<unsigned> m_bound{0}, m_copied{0}, m_gpuBusy{0};','')
+    cpp('      if (m_gpuHeld && (!m_gpuFence || !xodk::graphics::gpu::HasPassed(m_gpuFence)))\n        m_gpuBusy.fetch_add(1,std::memory_order_relaxed);\n      else',
+        '      if (!m_gpuHeld || (m_gpuFence && xodk::graphics::gpu::HasPassed(m_gpuFence)))')
+    cpp('    (direct ? m_bound : m_copied).fetch_add(1,std::memory_order_relaxed);','')
+if args.copy_control:
+    cpp('  if (m_pending && m_bank)', '  if (false && m_pending && m_bank) // A/B control')
+for p,s in files.items(): p.write_text(s)

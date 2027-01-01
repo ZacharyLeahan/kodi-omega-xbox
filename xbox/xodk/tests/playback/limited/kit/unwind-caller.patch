@@ -1,0 +1,22 @@
+--- a/xbmc/windowing/xbox/WinSystemXboxGL.cpp
++++ b/xbmc/windowing/xbox/WinSystemXboxGL.cpp
+@@ -105,6 +105,19 @@
+   life("ram.cache.pool.pages",this,mm.CachePagesCommitted,mm.PoolPagesCommitted);
+   life("ram.vm.committed.reserved",this,mm.VirtualMemoryBytesCommitted,mm.VirtualMemoryBytesReserved);
+   life("ram.stack.pages",this,mm.StackPagesCommitted);
++  extern void OmegaUnwindProbe(int&, int);
++  int progressed = 0;
++  int caught = -1;
++  try
++  {
++    OmegaUnwindProbe(progressed, m_nHeight);
++  }
++  catch (int received)
++  {
++    caught = received;
++  }
++  catch (...) {}
++  life("ram.unwind.value",this,progressed,caught);
+ 
+   // Kodi requests the same mode again after pbkit has taken ownership of scanout.
+   // Reinitializing HAL video here replaces its framebuffer and display state.

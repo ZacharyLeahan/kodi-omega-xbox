@@ -1,0 +1,23 @@
+--- a/xbmc/windowing/xbox/WinSystemXboxGL.cpp
++++ b/xbmc/windowing/xbox/WinSystemXboxGL.cpp
+@@ -1,3 +1,4 @@
++#include "Life.h"
+ /*
+  *  Copyright (C) 2005-2018 Team Kodi
+  *  This file is part of Kodi - https://kodi.tv
+@@ -95,6 +96,15 @@
+   // Xbox is always fullscreen
+   m_nWidth      = res.iWidth;
+   m_nHeight     = res.iHeight;
++  MM_STATISTICS mm{};
++  mm.Length = sizeof(mm);
++  const auto result = MmQueryStatistics(&mm);
++  life("display",this,m_nWidth,m_nHeight);
++  life("ram.query",this,result,mm.TotalPhysicalPages);
++  life("ram.image.free.pages",this,mm.ImagePagesCommitted,mm.AvailablePages);
++  life("ram.cache.pool.pages",this,mm.CachePagesCommitted,mm.PoolPagesCommitted);
++  life("ram.vm.committed.reserved",this,mm.VirtualMemoryBytesCommitted,mm.VirtualMemoryBytesReserved);
++  life("ram.stack.pages",this,mm.StackPagesCommitted);
+ 
+   // Kodi requests the same mode again after pbkit has taken ownership of scanout.
+   // Reinitializing HAL video here replaces its framebuffer and display state.

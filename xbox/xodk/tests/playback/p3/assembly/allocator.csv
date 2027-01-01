@@ -1,0 +1,5 @@
+version,stores,reloads,total
+original-cabac,311,646,957
+test-cabac,311,650,961
+p3ref,122,554,676
+p3pref,127,553,680

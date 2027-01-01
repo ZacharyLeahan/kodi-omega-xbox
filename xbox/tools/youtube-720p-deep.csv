@@ -1,0 +1,13 @@
+run,video,height,mode,ack_s,min_free_MiB,wall_ms,media_ms,decoded,presented,late,overflow,underruns,presented_fps,speed,cpu_busy_pct
+orig,IAkj32VPcUE,720,fast,,,19436,11331,284,281,2,0,259,14.46,0.583,99.9
+texB,IAkj32VPcUE,720,fast,,,19506,11331,284,282,1,0,252,14.46,0.5809,99.9
+adaptOx,IAkj32VPcUE,720,adaptive,1.071,38.117,39215,38809,586,555,27,0,7,14.15,0.9896,100.0
+codec,IAkj32VPcUE,720,fast,,,19495,11842,297,294,2,0,257,15.08,0.6074,99.9
+codecOx,IAkj32VPcUE,720,adaptive,0.897,35.402,59505,58949,896,846,46,0,13,14.22,0.9907,99.9
+slide,IAkj32VPcUE,720,fast,,,19479,10936,274,271,2,0,250,13.91,0.5614,100.0
+retailAdaptive,IAkj32VPcUE,720,adaptive,0.971,29.379,44754,34922,585,550,31,0,0,12.29,0.7803,77.8
+retailB,IAkj32VPcUE,720,adaptive,1.005,34.707,47410,34922,572,526,42,0,4,11.09,0.7366,72.7
+retailC,IAkj32VPcUE,720,adaptive,0.986,53.961,3901,3900,79,65,6,0,0,16.66,0.9997,
+rangeHD,IAkj32VPcUE,720,adaptive,1.051,33.875,27919,19859,343,315,20,0,2,11.28,0.7113,68.5
+quietSeek,IAkj32VPcUE,720,adaptive,1.025,,3788,3794,79,65,5,0,0,17.16,1.0016,
+quiet30,oE93J33SfHY,480,fast,1.604,,4348,4348,136,126,2,0,0,28.98,1.0,

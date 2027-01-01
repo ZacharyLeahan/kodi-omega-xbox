@@ -1,0 +1,11 @@
+run,kind,start_s,n,seconds,fps,busy,worst_ms,paced_pct
+allQ5Stack,peak_1s,599.6,31,1.0,30.0,100.0,33.33,100.0
+allQ5Stack,around_peak,594.6,301,10.0,30.0,98.89,33.33,100.0
+allQ5Stack,credit_1,543.033,571,19.0,30.0,100.0,33.33,100.0
+allQ5Stack,credit_2,586.0,571,19.0,30.0,99.08,33.33,100.0
+allQ5Stack,residual,466.067,31,1.0,30.0,100.0,33.33,100.0
+allQ5Stack,action,424.0,421,14.0,30.0,88.96,33.33,100.0
+allQ5Stack,slowest_1s,0.0,31,1.0,30.0,73.93,33.33,100.0
+allQ5Stack,slowest_5s,0.0,151,5.0,30.0,71.26,33.33,100.0
+allQ5Stack,slowest_20s,0.0,601,20.0,30.0,76.55,33.33,100.0
+allQ5Stack,least_idle_5s,542.6,151,5.0,30.0,100.0,33.33,100.0

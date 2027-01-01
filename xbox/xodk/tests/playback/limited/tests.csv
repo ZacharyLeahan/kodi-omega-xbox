@@ -1,0 +1,97 @@
+case,trial,clip,check,rpc,assessment,before_KiB,min_poll_KiB,last_poll_KiB,max_position_s,last_state,last_window,seek_draw_ms,video_start_KiB,video_low_KiB,peak_pending,decode_limit,high_water_samples,upload_ok,decode_error,worker_ok,stop_requested,eof,frames_left,timed_left,decoded,drawn,late,overflow,control_failure,last_sample
+after64,1,high,stop,fail,fail,12064,10008,10008,0,idle,home,,10284,152,1,3,3000,1,-1094995529,0,0,0,0,0,,,,,no playback progress,startup
+after64,2,part2,stop,pass,pass,10008,1716,9876,11.218,idle,home,9000,6640,696,2,3,3000,1,,1,1,0,0,1,143,141,0,0,,settled
+after64,3,base,stop,pass,pass,9876,2344,9744,11.133,idle,home,9000,8644,296,3,3,2400,1,,1,1,0,2,1,185,181,0,0,,settled
+art64,1,part2,stop,pass,pass,14032,4524,13512,11.218,idle,home,9000,10672,2476,2,3,3000,1,,1,1,0,0,1,136,134,0,0,,settled
+art64,2,base,stop,pass,pass,13512,3692,12484,11.133,idle,home,9000,10308,2668,3,3,2400,1,,1,1,0,2,1,184,180,0,0,,settled
+art64,3,base,eof,fail,fail,12484,1516,13236,19.882,idle,home,,9828,488,3,3,2400,1,,1,0,1,0,0,600,600,0,0,timeout,progress
+artLow64,1,part2,stop,pass,pass,13520,3244,13000,12.328,idle,home,9000,10156,2220,2,3,3000,1,,1,1,0,1,1,163,160,0,0,,settled
+artLow64,2,base,stop,pass,pass,13000,2960,11460,11.133,idle,home,9000,10344,1936,3,3,2400,1,,1,1,0,2,1,184,180,0,0,,settled
+artLow64,3,base,eof,pass,pass,11460,1668,12728,18.197,idle,home,,8800,644,3,3,2400,1,,1,0,1,0,0,600,600,0,0,,settled
+before64,1,high,stop,fail,fail,12516,12252,12252,0,idle,home,,10376,180,1,3,3000,1,-1094995529,0,0,0,0,0,,,,,no playback progress,startup
+before64,2,part2,stop,pass,pass,12252,2228,9936,11.218,idle,home,9000,8884,280,4,3,3000,1,,1,1,0,3,1,146,141,0,0,,settled
+before64,3,base,stop,pass,fail,9936,2712,7816,11.133,idle,home,9000,7280,92,4,3,2400,1,-1094995529,0,0,0,3,1,,,,,,settled
+coldTight64,1,part2,eof,pass,pass,12064,1840,11416,19.669,idle,home,,8700,816,2,3,3000,1,,1,0,1,0,0,480,480,0,0,,settled
+coldTight64,2,base,eof,fail,fail,11416,2812,11796,2.24,idle,home,,8760,192,3,3,2400,1,-1094995529,0,0,0,2,0,,,,,premature idle,progress
+coldTight64,3,mpeg2,stop,fail,fail,11796,1412,1412,0.082,playing,fullscreenvideo,,,,,,,,,,,,,,,,,,resume failed,resume
+control128,1,high,stop,pass,rpc-only,70000,33352,65948,10.514,idle,home,,,,,,,,,,,,,,,,,,,settled
+control128,2,high,eof,pass,rpc-only,65948,33284,65692,19.584,idle,home,,,,,,,,,,,,,,,,,,,settled
+control128,3,high,short,pass,rpc-only,65692,32512,64404,1.728,idle,home,,,,,,,,,,,,,,,,,,,settled
+control128,4,part2,stop,pass,rpc-only,64400,37456,58364,10.77,idle,home,,,,,,,,,,,,,,,,,,,settled
+control128,5,mpeg2,stop,pass,rpc-only,58364,36836,60412,10.635,idle,home,,,,,,,,,,,,,,,,,,,settled
+control128,6,base,stop,pass,rpc-only,60412,37844,60152,11.112,idle,home,,,,,,,,,,,,,,,,,,,settled
+control64,1,high,stop,fail,fail,8312,7280,7280,0,idle,home,,,,,,,,,,,,,,,,,,no playback progress,startup
+control64,2,part2,stop,fail,fail,7280,7280,7724,0,idle,home,,,,,,,,,,,,,,,,,,no playback progress,startup
+control64,3,mpeg2,stop,fail,fail,7724,1400,1400,0.103,playing,fullscreenvideo,,,,,,,,,,,,,,,,,,resume failed,resume
+exact128,1,high,stop,pass,pass,67692,34380,65692,9.576,idle,home,9000,,,,,,1,,1,1,0,1,5,,,,,,settled
+exact128,2,high,eof,pass,pass,65692,35128,67740,19.712,idle,home,,,,,,,1,,1,0,1,0,0,,,,,,settled
+exact128,3,high,short,pass,pass,67740,35404,67476,1.002,idle,home,,,,,,,1,,1,1,0,1,7,,,,,,settled
+exact128,4,high,pause,pass,pass,67476,34376,65424,1.152,idle,home,,,,,,,1,,1,1,0,2,8,,,,,,settled
+exact128,5,part2,stop,pass,pass,65424,37920,64648,10.6,idle,home,9000,,,,,,1,,1,1,0,8,9,,,,,,settled
+exact128,6,mpeg2,stop,pass,pass,64648,41060,64640,10.62,idle,home,,,,,,,,,,,0,,,,,,,,settled
+exact128,7,base,stop,pass,pass,64640,35724,64636,10.621,idle,home,9000,,,,,,1,,1,1,0,1,5,,,,,,settled
+exact128,8,silence,stop,pass,pass,63916,61348,63912,4.929,idle,home,,,,,,,,,,,0,,,,,,,,after-audio-stop
+exact64,1,high,stop,fail,fail,12900,11676,11676,0,idle,home,,,,,,,,,0,0,0,0,3,,,,,no playback progress,startup
+exact64,2,part2,stop,fail,fail,11676,11608,11608,0,idle,home,,,,,,,1,,0,0,0,0,3,,,,,no playback progress,startup
+exact64,3,base,stop,fail,fail,11608,9908,9908,0,idle,home,,,,,,,1,,0,0,0,0,2,,,,,no playback progress,startup
+exact64,4,part2,stop,pass,pass,9908,1024,10924,11.048,idle,home,9000,,,,,,1,,1,1,0,1,2,,,,,,settled
+exact64,5,silence,stop,pass,pass,9180,8660,9172,6.359,idle,home,,,,,,,,,,,0,,,,,,,,after-audio-stop
+exact64,6,s480,stop,pass,pass,9172,3768,7888,11.346,idle,home,9000,,,,,,1,,1,1,0,1,3,,,,,,settled
+exact64,7,s480,eof,pass,pass,7888,3796,7884,19.861,idle,home,,,,,,,1,,1,0,1,0,0,,,,,,settled
+lean64,1,high,stop,fail,fail,12064,10260,10264,0,idle,home,,9928,244,2,12,12000,,-1094995529,0,0,0,2,0,,,,,no playback progress,startup
+lean64,2,part2,stop,pass,fail,10260,1816,8016,11.197,idle,home,9000,6896,312,4,3,4000,1,-12,0,0,0,0,4,,,,,,settled
+lean64,3,base,stop,pass,fail,8016,1204,6988,11.112,idle,home,9000,5360,24,3,3,3200,1,-1094995529,0,0,0,0,3,,,,,,settled
+lean64,4,s480,eof,pass,pass,6988,4852,8516,19.968,idle,home,,5880,4852,3,4,6000,1,,1,0,1,0,0,480,480,0,0,,settled
+life128,1,high,stop,pass,pass,67564,31328,59840,10.6,idle,home,9000,,,,,,1,,1,1,0,21,9,,,,,,settled
+life128,2,high,eof,pass,pass,59840,33896,62404,19.882,idle,home,,,,,,,1,,1,0,1,0,0,,,,,,settled
+life128,3,high,short,pass,pass,62404,32612,61628,1.642,idle,home,,,,,,,1,,1,1,0,7,9,,,,,,settled
+life128,4,part2,stop,pass,pass,61628,38684,50476,10.813,idle,home,9000,,,,,,1,,1,1,0,19,9,,,,,,settled
+life128,5,mpeg2,stop,pass,pass,50476,32532,59188,10.776,idle,home,,,,,,,,,,,0,,,,,,,,settled
+life128,6,base,stop,pass,pass,59188,36008,54568,11.154,idle,home,9000,,,,,,1,,1,1,0,7,9,,,,,,settled
+life128,7,high,pause,pass,pass,54568,36500,53412,1.941,idle,home,,,,,,,1,,1,1,0,2,8,,,,,,settled
+life64,1,high,stop,fail,fail,7856,7148,7148,0,idle,home,,,,,,,,,0,0,0,0,0,,,,,no playback progress,startup
+life64,2,part2,stop,fail,fail,7148,7148,7592,0,idle,home,,,,,,,0,,0,0,0,0,1,,,,,no playback progress,startup
+life64,3,base,stop,fail,fail,7592,6564,6564,0,idle,home,,,,,,,1,,0,0,0,0,2,,,,,no playback progress,startup
+life64,4,s240,stop,pass,pass,6564,4444,4444,11.453,idle,home,9000,,,,,,1,,1,1,0,3,9,,,,,,settled
+life64,5,s360,stop,pass,pass,4444,3092,3092,11.474,idle,home,9000,,,,,,1,,1,1,0,3,5,,,,,,settled
+life64,6,s480,stop,pass,fail,3092,1856,2000,11.41,idle,home,9000,,,,,,1,,0,0,0,2,5,,,,,,settled
+life64cold,1,s480,eof,pass,pass,7728,3548,7340,19.882,idle,home,,,,,,,1,,1,0,1,0,0,,,,,,settled
+mode128,1,part2,stop,pass,pass,67564,35180,65504,10.728,idle,home,9000,,,,,,1,,1,1,0,7,9,,,,,,settled
+mode128,2,s480,eof,pass,pass,65504,59328,66652,19.69,idle,home,,,,,,,1,,1,0,1,0,0,,,,,,settled
+mode128,3,high,stop,pass,pass,66652,33728,63560,10.386,idle,home,9000,,,,,,1,,1,1,0,1,6,,,,,,settled
+mode128,4,base,stop,pass,pass,63560,36224,64840,11.112,idle,home,9000,,,,,,1,,1,1,0,9,9,,,,,,settled
+mode128,5,mpeg2,stop,pass,pass,64840,42284,66892,10.872,idle,home,,,,,,,,,,,0,,,,,,,,settled
+proof128,1,part2,stop,pass,pass,67692,36140,65700,12.008,idle,home,9000,,,,,,1,,1,1,0,1,9,,,,,,settled
+proof128,2,s480,eof,pass,pass,65700,59268,66592,19.946,idle,home,,,,,,,1,,1,0,1,0,0,,,,,,settled
+proof128,3,high,stop,pass,pass,66592,34944,65304,9.192,idle,home,9000,,,,,,1,,1,1,0,1,8,,,,,,settled
+proof128,4,base,stop,pass,pass,65304,35392,65296,12.178,idle,home,9000,,,,,,1,,1,1,0,1,3,,,,,,settled
+proof128,5,mpeg2,stop,pass,pass,65296,43752,65292,10.671,idle,home,,,,,,,,,,,0,,,,,,,,settled
+proof64,1,part2,stop,fail,fail,12000,11736,11736,0,idle,home,,,,,,,1,,0,0,0,0,3,,,,,no playback progress,startup
+proof64,2,s480,eof,pass,pass,11736,4404,11732,19.904,idle,home,,,,,,,1,,1,0,1,0,0,,,,,,settled
+recover64,1,part2,stop,pass,pass,14224,3140,12676,11.218,idle,home,9000,10312,2120,2,3,3000,1,,1,1,0,0,1,136,134,0,0,,settled
+recover64,2,base,stop,pass,pass,12676,3112,13184,11.133,idle,home,9000,9472,2088,3,3,2400,1,,1,1,0,2,1,225,221,0,0,,settled
+recover64,3,part2,eof,pass,pass,13184,2728,12664,19.754,idle,home,,9272,1704,2,3,3000,1,,1,0,1,0,0,480,480,0,0,,settled
+recover64,4,s480,eof,pass,pass,12660,8632,13172,19.925,idle,home,,10884,8632,3,3,3000,1,,1,0,1,0,0,480,480,0,0,,settled
+repeat64,1,high,stop,fail,fail,11936,10908,10908,0,idle,home,,9800,52,1,3,3000,1,-1094995529,0,0,0,0,0,,,,,no playback progress,startup
+repeat64,2,part2,stop,pass,pass,10908,552,10132,10.877,idle,home,9000,7540,552,3,3,3000,1,,1,1,0,1,1,130,128,0,0,,settled
+repeat64,3,base,stop,fail,fail,10132,1368,9868,4.565,idle,home,9000,8500,188,3,3,2400,1,-1094995529,0,0,0,2,0,,,,,seek failed,seek45
+repeat64,4,part2,stop,pass,pass,9864,1424,10116,11.005,idle,home,9000,6504,400,2,3,3000,1,,1,1,0,1,1,164,161,0,0,,settled
+repeat64,5,s480,eof,pass,pass,10116,6656,9728,19.882,idle,home,,8884,6656,3,3,3000,1,,1,0,1,0,0,480,480,0,0,,settled
+stats64,1,high,stop,fail,fail,7792,7020,7020,0,idle,home,,5656,64,0,3,4000,,-1094995529,0,0,0,0,0,,,,,no playback progress,startup
+stats64,2,part2,stop,fail,fail,7016,7016,7400,0,idle,home,,3652,112,2,3,4000,0,-12,0,0,0,0,0,,,,,no playback progress,startup
+stats64,3,base,stop,fail,fail,7396,6372,6372,0,idle,home,,4740,908,2,3,3200,0,,0,0,0,0,1,2,0,0,0,no playback progress,startup
+tight64,1,high,stop,fail,fail,11936,10904,10904,0,idle,home,,10156,104,1,3,3000,1,-1094995529,0,0,0,0,0,,,,,no playback progress,startup
+tight64,2,part2,stop,pass,fail,10904,1704,8972,11.218,idle,home,9000,7540,140,3,3,3000,1,-12,0,0,0,2,1,,,,,,settled
+tight64,3,base,stop,pass,fail,8972,1396,6984,11.133,idle,home,9000,6316,84,3,3,2400,1,-1094995529,0,0,0,2,1,,,,,,settled
+tight64,4,s480,eof,pass,pass,6984,5236,8004,19.925,idle,home,,6264,5236,2,3,3000,1,,1,0,1,0,0,480,480,0,0,,settled
+trim128,1,part2,stop,pass,pass,69084,36672,67608,10.728,idle,home,9000,,,,,,1,,1,1,0,5,9,,,,,,settled
+trim128,2,s480,eof,pass,pass,67604,61808,68432,19.968,idle,home,,,,,,,1,,1,0,1,0,0,,,,,,settled
+trim128,3,high,stop,pass,pass,68432,32248,65728,10.706,idle,home,9000,,,,,,1,,1,1,0,3,9,,,,,,settled
+trim128,4,base,stop,pass,pass,65728,37612,65720,11.09,idle,home,9000,,,,,,1,,1,1,0,4,9,,,,,,settled
+trim128,5,mpeg2,stop,pass,pass,65720,42136,65716,10.818,idle,home,,,,,,,,,,,0,,,,,,,,settled
+trim64,1,part2,stop,fail,fail,13456,12680,12680,0,idle,home,,,,,,,1,,0,0,0,0,4,,,,,no playback progress,startup
+trim64,2,s480,eof,pass,pass,12680,5476,12932,19.946,idle,home,,,,,,,1,,1,0,1,0,0,,,,,,settled
+unwind64,1,part2,stop,pass,pass,11936,1660,10904,11.218,idle,home,9000,8572,640,2,3,3000,1,,1,1,0,0,1,182,180,0,0,,settled
+unwind64,2,base,stop,pass,pass,10904,1696,9680,11.133,idle,home,9000,8248,672,2,3,2400,1,,1,1,0,1,1,184,181,0,0,,settled
+unwind64,3,part2,eof,pass,pass,9680,1488,9868,19.754,idle,home,,6316,464,2,3,3000,1,,1,0,1,0,0,480,480,0,0,,settled
+unwind64,4,s480,eof,pass,pass,9868,7608,9864,19.882,idle,home,,8636,7608,2,3,3000,1,,1,0,1,0,0,480,480,0,0,,settled

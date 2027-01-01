@@ -1,0 +1,2 @@
+capture,sha256,windows,matched,capture_gap_windows,first_source_s,last_source_s,max_unmeasured_s,audio_progress_change_ms,lead_p05_ms,lead_median_ms,lead_p95_ms
+cleanLB3,b57f670480ff571b04a870a82e8f51b074ae49943323e485f2630478970aacf2,1269,1242,0,0.4,633.867,2.5,17.0,43.59,49.69,56.8

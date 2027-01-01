@@ -1,0 +1,5 @@
+name,sha256,mode,width,height,fps,eof,draws,direct,copied,shown,unique_pts_shown,swap_fail,waiting,low_kib,lead_limit,mixer_missing_ms,no_bank_match,all_sets_busy,other_copy,retired,slots
+leaseAc,a0b3fa81300bd32f66f2bde3acb51b9736c07fe7caf8819611e125a80c55c09e,control,1280,720,24.0,True,480,468,12,480,480,0,0,27672,19,1450.67,12,0,0,0,13
+leaseBc,71ab62cbb5b21d23f1670ef4a3965b40a292b0773fb93f341b69952a35cf7276,retire,1280,720,24.0,True,480,472,8,480,480,0,0,29136,19,1322.67,8,0,0,470,13
+leaseAb,0da91e55f4763bfdbbdcd28f91dbf53ea9b201648bfbb131df8952f2ec39200e,control,1280,720,30.0,False,762,573,189,762,762,0,0,24696,17,0.0,189,0,0,0,13
+leaseBb,a6927adad6f5a276179642e6c44c33a2c91d0ba832f8751a51bc0fdf672989d2,retire,1280,720,30.0,False,757,665,92,757,757,0,0,27620,17,0.0,92,0,0,664,13

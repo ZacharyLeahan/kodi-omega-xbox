@@ -1,0 +1,44 @@
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -111,6 +111,8 @@
+   return !PictureReady().Wait(std::chrono::milliseconds(12)) && planarIdle.load();
+ }
+ #endif
++
++#include "ReferenceDigest.inc"
+ 
+ void CXboxMP4::ClearPictures()
+ {
+@@ -230,7 +232,7 @@
+   }
+   const auto videoCodec = video->codecpar->codec_id;
+   if ((videoCodec != AV_CODEC_ID_H264 && videoCodec != AV_CODEC_ID_MPEG4) ||
+-      !OpenDecoder(video, videoCodec, m_video)) {
++      !OpenReference(video, videoCodec, m_video)) {
+     CLog::Log(LOGERROR, "FFmpeg video decoder unavailable for {}", avcodec_get_name(videoCodec));
+     return false;
+   }
+@@ -345,6 +347,7 @@
+       if (video) {
+         if (m_frame->width != p.m_width || m_frame->height != p.m_height ||
+             m_frame->format != AV_PIX_FMT_YUV420P) return AVERROR(EINVAL);
++        ReferencePicture(m_frame);
+         auto* copy = av_frame_clone(m_frame);
+         if (!copy) return AVERROR(ENOMEM);
+         m_pictures.push_back(copy);
+@@ -556,6 +559,7 @@
+     }
+     ~BudgetStats() { life("ram.lowKiB.peakPictures",me,low,peak); }
+   } stats{this};
++  life("idct.policy",this,m_video->idct_algo,m_video->get_buffer2==avcodec_default_get_buffer2);
+   life("ram.startKiB",this,xodk::runtime::memory::GetAvailableMemoryBytes()/1024);
+   unsigned prebuffer = p.m_rate / 8;
+   unsigned highWater = p.m_rate / 4;
+@@ -904,6 +908,7 @@
+                          !m_pictures.empty() && running)) { SDL_Delay(1); continue; }
+     if (!readPacket()) return false;
+   }
++  life("pool.adler32",this,referencePictures,referenceHash);
+   life("ram.decoded.shown",this,p.m_decodedFrames,p.m_presentedFrames.load());
+   life("ram.audio.gaps",this,underruns);
+   life("ram.late.overflow",this,m_latePictures,m_overflowPictures);

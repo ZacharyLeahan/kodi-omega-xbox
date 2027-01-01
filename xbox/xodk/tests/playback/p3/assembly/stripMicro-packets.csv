@@ -1,0 +1,14 @@
+tag,index,pts,size,type,m0
+stripMicro,0,0,27220,0,42.0309
+stripMicro,1,1536,21372,0,45.0568
+stripMicro,2,512,13717,1,58.0499
+stripMicro,3,1024,11482,3,50.3802
+stripMicro,4,3584,20174,3,42.2091
+stripMicro,5,2560,15371,2,46.6577
+stripMicro,6,2048,11345,3,45.689
+stripMicro,7,3072,10931,3,43.3361
+stripMicro,8,4096,15434,3,33.7381
+stripMicro,9,4608,15919,2,33.8847
+stripMicro,10,5120,15735,2,33.315
+stripMicro,11,5632,17389,2,34.1899
+stripMicro,12,-1,0,2,0.0303

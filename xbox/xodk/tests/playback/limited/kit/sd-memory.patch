@@ -1,0 +1,22 @@
+--- a/xbmc/windowing/xbox/WinSystemXboxGL.cpp
++++ b/xbmc/windowing/xbox/WinSystemXboxGL.cpp
+@@ -105,12 +105,15 @@
+       return false;
+     // XODK otherwise allocates three color buffers. At 720p the third buffer
+     // costs 3.5 MiB of the memory shared by the GPU, library and movie decoder.
+-    if (m_nHeight == 720)
++    KODI::MEMORY::MemoryStatus memory{};
++    KODI::MEMORY::GetMemoryStatus(&memory);
++    const auto budget = KODI::MEMORY::TitleMemoryBudget(memory);
++    const bool limited = budget <= 64ULL * 1024 * 1024;
++    // A 64 MiB title still needs space for video references at SD output.
++    if (m_nHeight == 720 || (budget > 0 && limited && (m_nHeight == 480 || m_nHeight == 576)))
+     {
+       SDL_SetHint(SDL_HINT_VIDEO_DOUBLE_BUFFER, "1");
+-      KODI::MEMORY::MemoryStatus memory{};
+-      KODI::MEMORY::GetMemoryStatus(&memory);
+-      if (KODI::MEMORY::TitleMemoryBudget(memory) <= 64ULL * 1024 * 1024)
++      if (limited)
+       {
+         // The dashboard draws layers in order with depth testing disabled.
+         SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);

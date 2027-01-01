@@ -1,0 +1,172 @@
+--- a/xbmc/application/Application.cpp
++++ b/xbmc/application/Application.cpp
+@@ -29,6 +29,9 @@
+ #include "server.h"
+ #include "FanController.h"
+ #include "ControllerMap.h"
++#ifdef KODI_XBOX_FFMPEG
++#include "cores/XboxMP4.h"
++#endif
+ #endif
+ #include "application/ApplicationPowerHandling.h"
+ #include "application/ApplicationSkinHandling.h"
+@@ -727,6 +730,18 @@
+     appPower->ResetScreenSaver();
+   }
+ 
++#if defined(KODI_XODK_APPLICATION) && defined(KODI_XBOX_FFMPEG)
++  if (m_skipGuiRender)
++  {
++    m_skipGuiRender = false;
++    auto& info = CServiceBroker::GetGUI()->GetInfoManager();
++    info.ResetCache();
++    info.GetInfoProviders().GetGUIControlsInfoProvider().ResetContainerMovingCache();
++    CTimeUtils::UpdateFrameTime(false);
++    return;
++  }
++#endif
++
+   if (!CServiceBroker::GetRenderSystem()->BeginRender())
+     return;
+ 
+@@ -975,6 +990,18 @@
+   if (processGUI && renderGUI)
+   {
+     m_skipGuiRender = false;
++#if defined(KODI_XODK_APPLICATION) && defined(KODI_XBOX_FFMPEG)
++    // Redux wakes its fullscreen renderer per picture. Here GL stays on the
++    // application thread. Keep processing messages, input and seek above, and
++    // refresh periodically even when a network stall leaves the picture still.
++    auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
++    if (CServiceBroker::GetWinSystem()->GetGfxContext().IsFullScreenVideo() &&
++        windows.GetActiveWindow() == WINDOW_FULLSCREEN_VIDEO &&
++        windows.GetTopmostDialog() == WINDOW_INVALID && appPlayer->IsPlayingVideo() &&
++        !appPlayer->IsPausedPlayback() && !appPlayer->GetSeekHandler().InProgress() &&
++        std::chrono::steady_clock::now() - m_lastRenderTime < std::chrono::milliseconds(80))
++      m_skipGuiRender = CXboxMP4::WaitWhileIdle();
++#endif
+ 
+     /*! @todo look into the possibility to use this for GBM
+     int fps = 0;
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -19,6 +19,8 @@
+ #include "XboxAudio.h"
+ #ifdef XODK
+ #include "platform/xbox/XboxMemoryBudget.h"
++#include "threads/Event.h"
++#include <atomic>
+ #ifdef OMEGA_YOUTUBE_TRACE
+ #include <xodk/console/system.hpp>
+ #endif
+@@ -59,6 +61,34 @@
+ } // namespace
+ #endif
+ 
++#if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
++namespace
++{
++// A scheduling hint for the single fullscreen video layer. The decoder and
++// renderer still transfer picture ownership exclusively under m_frameLock.
++std::atomic<bool> planarIdle{false};
++CEvent& PictureReady()
++{
++  static CEvent ready;
++  return ready;
++}
++
++void WakePresentation()
++{
++  if (planarIdle.exchange(false))
++    PictureReady().Set();
++}
++} // namespace
++
++bool CXboxMP4::WaitWhileIdle()
++{
++  if (!planarIdle.load())
++    return false;
++  // No frame lock here. Bound the wait so the next input pass stays responsive.
++  return !PictureReady().Wait(std::chrono::milliseconds(12)) && planarIdle.load();
++}
++#endif
++
+ void CXboxMP4::ClearPictures()
+ {
+   for (auto* frame : m_pictures) av_frame_free(&frame);
+@@ -66,6 +96,9 @@
+ }
+ CXboxMP4::~CXboxMP4()
+ {
++#if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
++  WakePresentation();
++#endif
+ #ifndef XODK
+   if (m_previousSwapInterval >= 0) pbgl_set_swap_interval(m_previousSwapInterval);
+ #endif
+@@ -345,6 +378,9 @@
+     m_pending = m_pictures.front();
+     m_pictures.pop_front();
+     p.m_frameReady = p.m_frameDirty = true;
++#ifdef XODK
++    WakePresentation();
++#endif
+     return true;
+   }
+ #ifndef XODK
+@@ -404,6 +440,11 @@
+                                   m_format->streams[m_videoIndex]->time_base, AVRational{1, 1000});
+     CLog::Log(LOGDEBUG, "Xbox movie seek requested {}ms, first drawn picture {}ms", m_firstFrameAfterSeek, pts);
+     m_firstFrameAfterSeek = -1;
++  }
++  if (ok && m_pending)
++  {
++    PictureReady().Reset();
++    planarIdle.store(true);
+   }
+   av_frame_free(&m_pending);
+   return ok;
+@@ -580,6 +621,7 @@
+         av_frame_free(&m_pending);
+         p.m_frameDirty = false;
+ #if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
++        WakePresentation();
+         m_firstFrameAfterSeek = requested;
+ #endif
+       }
+@@ -720,23 +762,7 @@
+     }
+ #endif
+     if (Clock::now()-report >= std::chrono::seconds(5) || finished) {
+-#ifdef OMEGA_YOUTUBE_TRACE
+-      if (m_stream)
+-      {
+-        if (auto* file = std::fopen("Q:\\yt-res.log", "a"))
+-        {
+-          const auto cpu = xodk::console::system::GetProcessorTimes();
+-          std::fprintf(file, "%dx%d wall=%lld media=%lld decoded=%u presented=%u late=%u drops=%u underruns=%u ticks=%u idle=%u\n",
+-                       p.m_width, p.m_height,
+-                       static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(
+-                           Clock::now() - began).count()), static_cast<long long>(now * 1000),
+-                       unsigned(p.m_decodedFrames), unsigned(p.m_presentedFrames.load()),
+-                       unsigned(m_latePictures), unsigned(m_overflowPictures), underruns,
+-                       unsigned(cpu.elapsedMilliseconds), unsigned(cpu.idleMilliseconds));
+-          std::fclose(file);
+-        }
+-      }
+-#endif
++
+       CLog::Log(LOGINFO, "MP4 wall={}ms media={}ms decoded={} presented={} samples={} underruns={}",
+                 std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-began).count(),
+                 int64_t(now*1000), p.m_decodedFrames, p.m_presentedFrames.load(), p.m_audioSamples, underruns);
+--- a/xbmc/cores/XboxMP4.h
++++ b/xbmc/cores/XboxMP4.h
+@@ -35,6 +35,8 @@
+   bool Open(const std::string& path, CXboxPlaybackHost& player, double& fps, bool videoOnly);
+   float PixelAspectRatio() const { return m_pixelAspect; }
+ #if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
++  // GUI thread only. False for a new picture or an inactive planar renderer.
++  static bool WaitWhileIdle();
+   bool HasPlanarTextures() const { return m_planar.Allocated(); }
+   void ReleasePlanarTextures() { m_planar.Release(); }
+   bool DrawPlanar(float x, float y, float width, float height, unsigned alpha);

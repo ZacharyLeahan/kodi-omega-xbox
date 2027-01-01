@@ -1,0 +1,37 @@
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -112,6 +112,8 @@
+ }
+ #endif
+ 
++#include "PageFrames.inc"
++
+ void CXboxMP4::ClearPictures()
+ {
+   for (auto* frame : m_pictures) av_frame_free(&frame);
+@@ -139,7 +141,7 @@
+   av_frame_free(&m_frame);
+   
+     life("video.free+",this);
+-    avcodec_free_context(&m_video);
++    PageFrames::Close(m_video);
+     life("video.free-",this);
+   
+     life("audio.free+",this);
+@@ -246,6 +248,8 @@
+   p.m_duration = m_format->duration > 0 ? static_cast<double>(m_format->duration) / AV_TIME_BASE :
+                   video->duration * av_q2d(video->time_base);
+   CLog::Log(LOGINFO, "MP4 header {}x{} fps={} duration={}", p.m_width, p.m_height, fps, p.m_duration);
++  if (!m_stream && path.size() > 2 && path[1] == ':')
++    PageFrames::Install(m_video, memory);
+   int maxWidth = 1280, maxHeight = 720;
+ #ifdef OMEGA_YOUTUBE_TRACE
+   if (m_stream)
+@@ -905,7 +909,6 @@
+     if (!readPacket()) return false;
+   }
+   life("ram.decoded.shown",this,p.m_decodedFrames,p.m_presentedFrames.load());
+-  life("ram.audio.gaps",this,underruns);
+   life("ram.late.overflow",this,m_latePictures,m_overflowPictures);
+   return !p.m_failed;
+ }

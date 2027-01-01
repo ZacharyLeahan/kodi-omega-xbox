@@ -1,0 +1,10 @@
+fixture,quant,frames,sha256,variants
+q01,1,60,e272ca6100d03cc2105adf088a35842b6e2c66c7ea9c5a70f90bda0215067d36,vlc+long+hot+wide+twin+hotall+clean10+clean11+packed13+dual+tight10+fixed10+double10+fixeddouble10
+q31,31,60,49e7241a1826c5248a296ebcb7521c92cb9550be37806acf8752cd7d99bbf009,vlc+long+hot+wide+twin+hotall+clean10+clean11+packed13+dual+tight10+fixed10+double10+fixeddouble10
+all-I,3,60,b33311915a5ed440d097e2cdc739c5ac193c931b1a00f82bf8cee92da68fa4bc,vlc+long+hot+wide+twin+hotall+clean10+clean11+packed13+dual+tight10+fixed10+double10+fixeddouble10
+bframes,7,60,49ae037658178233751d8dc57082c5757f40c0f6124abbe86f40402101aa5b65,vlc+long+hot+wide+twin+hotall+clean10+clean11+packed13+dual+tight10+fixed10+double10+fixeddouble10
+partitioned,9,60,61e8abbef74798391e50ac49d6f64384e3cde009c6ccd51884c37b94fe6ba16a,vlc+long+hot+wide+twin+hotall+clean10+clean11+packed13+dual+tight10+fixed10+double10+fixeddouble10
+mpeg_quant,5,60,126c9464b302155939362b083eabb542c7c8a256f6f08f61dbbe8b5e0e73a04e,vlc+long+hot+wide+twin+hotall+clean10+clean11+packed13+dual+tight10+fixed10+double10+fixeddouble10
+qpel_bframes,4,60,5462651103e1c2222109d7c1fa88ea9711cf83168c8ceb753c46fdc263ee3d85,vlc+long+hot+wide+twin+hotall+clean10+clean11+packed13+dual+tight10+fixed10+double10+fixeddouble10
+interlaced,8,60,bb37843944fbc50f48fa3d33fd88ad983a9db7234b3cfcde3bee4d039e81f583,vlc+long+hot+wide+twin+hotall+clean10+clean11+packed13+dual+tight10+fixed10+double10+fixeddouble10
+ac_prediction,3,60,88d7962b6eae77d7f2b7cff37cae7c181124c024eb127ecae9058d2d3d892aef,vlc+long+hot+wide+twin+hotall+clean10+clean11+packed13+dual+tight10+fixed10+double10+fixeddouble10

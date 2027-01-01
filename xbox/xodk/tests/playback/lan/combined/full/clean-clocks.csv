@@ -1,0 +1,2 @@
+capture,sha256,windows,matched,capture_gap_windows,first_source_s,last_source_s,max_unmeasured_s,audio_progress_change_ms,lead_p05_ms,lead_median_ms,lead_p95_ms
+cleanQ5tail,da39be070754617d896d2be810afd64c60a4242b882a943407561b958145312a,202,202,0,533.6,634.1,0.533,2.75,25.34,27.42,28.63

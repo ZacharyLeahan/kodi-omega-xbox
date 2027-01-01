@@ -1,0 +1,8 @@
+test,XBE,packets,masks,visible_signature,hits
+sigLocal,probeHot,42,01248f,0x4b023d3,
+sig25,probeTile,57,01248f,0xb46f8d29,
+sigPick25,probePick,72,0gbr,0x891f3477,
+sigStride,probeStride,48,0g,0x4b122980,
+checkTile25,probeTriplet,240,0g,0x1911b34,40819
+match25,probeCombo,115,01248cgko,0xee5397bc,2
+match24,probeCombo,115,01248cgko,0x6ed57527,0

@@ -1,0 +1,137 @@
+{
+  "label": "clean25",
+  "sha256": "80304b4a1e9085e2d7e94e1dbd4d7a6f891b618271842f353f660d621ed2a47f",
+  "source_fps": 25,
+  "samples": 3841,
+  "last_saved_pts_s": 63.999744,
+  "saved_pts_gaps": 0,
+  "max_pts_gap_ms": 16.6666,
+  "visual_runs": 1415,
+  "hard_cuts": [
+    131,
+    3257,
+    3663
+  ],
+  "max_accepted_mse": 3.4263,
+  "min_margin": 0.1591,
+  "reference": "bankFusion25",
+  "first_id": 0,
+  "last_id": 1432,
+  "first_saved_sample": 131,
+  "last_saved_sample": 3784,
+  "elapsed_s": 60.88309,
+  "accepted_runs": 1391,
+  "unassigned_runs": 24,
+  "matched_unique_ids": 1389,
+  "nonmonotone": 2,
+  "repeat_ids": 2,
+  "additional_saved_samples_in_identified_runs": 2261,
+  "unresolved_in_span": [
+    [
+      583,
+      583
+    ],
+    [
+      585,
+      588
+    ],
+    [
+      591,
+      594
+    ],
+    [
+      597,
+      600
+    ],
+    [
+      602,
+      602
+    ],
+    [
+      604,
+      608
+    ],
+    [
+      610,
+      610
+    ],
+    [
+      613,
+      613
+    ],
+    [
+      615,
+      615
+    ],
+    [
+      617,
+      617
+    ],
+    [
+      622,
+      622
+    ],
+    [
+      628,
+      628
+    ],
+    [
+      630,
+      646
+    ],
+    [
+      1291,
+      1291
+    ],
+    [
+      1405,
+      1405
+    ]
+  ],
+  "windows": [
+    {
+      "start": 0,
+      "stop": 399,
+      "unique_images": 400,
+      "unresolved": 0,
+      "first_cam": 131,
+      "last_cam": 1075,
+      "duration_s": 15.73327,
+      "progress_fps": 25.36027,
+      "visible_fps": 25.36027
+    },
+    {
+      "start": 0,
+      "stop": 548,
+      "unique_images": 549,
+      "unresolved": 0,
+      "first_cam": 131,
+      "last_cam": 1432,
+      "duration_s": 21.683247,
+      "progress_fps": 25.27297,
+      "visible_fps": 25.27297
+    },
+    {
+      "start": 0,
+      "stop": 584,
+      "unique_images": 584,
+      "unresolved": 1,
+      "first_cam": 131,
+      "last_cam": 1519,
+      "duration_s": 23.133241,
+      "progress_fps": 25.24506,
+      "visible_fps": 25.20183
+    },
+    {
+      "start": 648,
+      "stop": 1216,
+      "unique_images": 569,
+      "unresolved": 0,
+      "first_cam": 1671,
+      "last_cam": 3257,
+      "duration_s": 26.433228,
+      "progress_fps": 21.48811,
+      "visible_fps": 21.48811
+    }
+  ]
+}
