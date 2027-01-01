@@ -64,6 +64,6 @@ python -B "$p/integration/chart.py" WORK/charts/b2420.mp4 WORK/baseline.mp4 --ou
 python -B "$p/integration/verify_results.py"
 ~~~
 
-The chart scorer requires 480 donor frames at 24 fps. Review the raw ID count and timestamp checks before drawing conclusions. It scores only interior holds and reports the better of the two possible 3:2 phases. Power more than 24 dB below the median in an interior decoded AAC block is a warning. A repeating tone cannot determine absolute audio alignment. A host 24-to-60 fps control produced 480 distinct pictures and 478 correctly phased intervals.
+The chart scorer requires 480 donor frames at 24 fps for the short inputs or 1,440 for the one-minute High profile `h2460` stress test. Review the raw ID count and timestamp checks before drawing conclusions. It scores only interior holds and reports the better of the two possible 3:2 phases. Power more than 24 dB below the median in an interior decoded AAC block is a warning. A repeating tone cannot determine absolute audio alignment. A host 24-to-60 fps control produced 480 distinct pictures and 478 correctly phased intervals.
 
 The final command checks relationships among saved aggregate tables and the exact movie inputs. It does not read private recordings. Always replay camera scoring from the originals for an independent physical result.

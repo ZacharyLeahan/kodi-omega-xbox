@@ -1,5 +1,7 @@
 # Ordinary build of the combined candidate
 
+> Historical lab recipe for the separate research checkout. The [integrated application](../../../../../README.md#xodk-application) now builds the objects and packages the XBE directly. Use the [new physical checks](../../integration/README.md) for the complete clean run. Do not apply the response-file recipe to the integrated player.
+
 This is a separately linked **uninstrumented** Release, not the measured XBE used for [the three tail comparisons](README.md). It starts from the paired [clean build](../../release/README.md) at `9dd70f663995b46ed72f9564b0c9e2c86150a2eb` with ring, lean, align, part2, pace and priority enabled. No selector, receipt file, lifecycle logging, test-only FTP operation, trace, timer override or OXOS sampling. Verification covers the exact objects used in this trial. No SDK installation or production defaults change.
 
 ## Reproduce

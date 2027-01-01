@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Screen uninstrumented HDMI recordings of the 20 s Xbox chart controls."""
+"""Screen uninstrumented HDMI recordings of the 20 s and 60 s Xbox chart controls."""
 import argparse
 import csv
 import hashlib
@@ -24,13 +24,14 @@ def digest(path):
 
 def screen(spec, source, clip):
     require(source.stem == spec, "wrong reference")
+    count = 24 * int(spec[3:])
     with av.open(source) as donor:
         v = donor.streams.video[0]
         require(v.average_rate == 24 and (v.cctx.width, v.cctx.height) == (1280, 720), "wrong chart")
-        require(sum(1 for _ in donor.decode(video=0)) == 480, "unexpected source length")
+        require(sum(1 for _ in donor.decode(video=0)) == count, "unexpected source length")
     ts, lo, hi, gaps = packet_times(clip)
     require(.015 < lo and hi < .018 and not gaps, "capture timestamps")
-    ids = analyze(clip, 480, 60)
+    ids = analyze(clip, count, 60)
     require(0 <= ids[0][0] < ids[-1][0] < len(ts), "bad transition indices")
     require(all(a[1] < b[1] for a, b in zip(ids, ids[1:])), "unknown picture order")
     # Exclude the first onset. Last picture's final hold is not observed.
@@ -66,7 +67,7 @@ if __name__ == "__main__":
     parser.add_argument("capture", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    require(args.source.stem in ("m2420", "b2420", "h2420"), "unknown spec")
+    require(args.source.stem in ("m2420", "b2420", "h2420", "h2460"), "unknown spec")
     result = screen(args.source.stem, args.source, args.capture)
     with args.out.open("x", newline="") as f:
         out = csv.DictWriter(f, fieldnames=list(result), lineterminator="\n")
