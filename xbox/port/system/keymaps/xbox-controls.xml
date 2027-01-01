@@ -31,6 +31,9 @@
     </gamepad>
   </Visualisation>
   <!-- Black shows details everywhere, as in Play. It never deletes. -->
+  <window1111>
+    <gamepad><leftthumbbutton>Menu</leftthumbbutton></gamepad>
+  </window1111>
   <Programs>
     <gamepad><leftthumbbutton>Menu</leftthumbbutton></gamepad>
   </Programs>

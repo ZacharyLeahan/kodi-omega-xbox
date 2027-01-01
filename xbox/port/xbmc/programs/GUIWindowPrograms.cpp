@@ -2256,7 +2256,10 @@ bool CGUIWindowPrograms::OnMessage(CGUIMessage& message)
         OnFilterItems(GetProperty("filter").asString());
         return true;
       }
-      if (message.GetSenderId() == 19 && (m_vecItems->IsPath("xboxgames://installed/") || URIUtils::IsProtocol(m_vecItems->GetPath(), "consoles")))
+      // The platform picker contains folders, not game metadata. Let the
+      // media window filter those labels using its standard keyboard.
+      if (message.GetSenderId() == 19 && !m_vecItems->IsPath(GameSystemsPath) &&
+          (m_vecItems->IsPath("xboxgames://installed/") || URIUtils::IsProtocol(m_vecItems->GetPath(), "consoles")))
       {
         EditGameFilters();
         return true;

@@ -23,7 +23,8 @@ def check_navigation():
     views = ET.parse(skin / "XboxMediaViews.xml")
     tabs = views.findall("./include[@name='XboxOptionsTab']")
     assert len(tabs) == 1
-    for window, name in (("Programs", "MyPrograms"), ("Music", "MyMusicNav"), ("Videos", "MyVideoNav")):
+    for window, name in (("Programs", "MyPrograms"), ("Music", "MyMusicNav"), ("Videos", "MyVideoNav"),
+                         ("window1111", "Custom_1111_AllVideos")):
         assert keys.findtext(window + "/gamepad/leftthumbbutton") == "Menu"
         xml = ET.parse(skin / (name + ".xml"))
         assert xml.findtext("menucontrol") == "9000"
@@ -33,6 +34,10 @@ def check_navigation():
     for view, direction in (("wall", "onleft"), ("strip", "onup"), ("list", "onleft")):
         control = shared.find(".//control[@id='$PARAM[" + view + "_id]']")
         assert control.findtext(direction) == "9000"
+    mixed = ET.parse(skin / "Custom_1111_AllVideos.xml")
+    panel = mixed.find(".//control[@id='510']")
+    assert panel.findtext("onleft") == panel.findtext("onup") == "9000"
+    assert mixed.find(".//control[@id='9000']/onright").text == "510"
     print("PASS scoped LS, Options targets and directional routes")
 
 

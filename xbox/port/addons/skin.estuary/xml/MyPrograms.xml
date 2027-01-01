@@ -83,6 +83,7 @@
                 <visible>Control.IsVisible(50)</visible>
                 <include content="ListContainer">
                     <param name="list_id" value="50" />
+                    <param name="left" value="60" />
                     <param name="right" value="1216" />
                     <param name="viewtype_label" value="List" />
                 </include>
