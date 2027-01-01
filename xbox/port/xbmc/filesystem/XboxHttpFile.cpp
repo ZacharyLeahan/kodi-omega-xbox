@@ -15,8 +15,199 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#if defined(KODI_XODK_LAN_BATCH)
+#include <cerrno>
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
+
+#include <arpa/inet.h>
+#include <poll.h>
+#include <xodk/runtime/memory.h>
+#include <xodk/runtime/threads.h>
+#endif
+
 namespace XFILE
 {
+#if defined(KODI_XODK_LAN_BATCH)
+namespace
+{
+bool UseReadAhead(const CURL& url)
+{
+  // Only the direct, private IPv4 movie route on upgraded hardware. Keep
+  // internet sources, resolver URLs, metadata and music on the existing path.
+  const auto& file = url.GetFileName();
+  if (file.size() < 4 || (file.compare(file.size() - 4, 4, ".mp4") != 0 &&
+                          file.compare(file.size() - 4, 4, ".mpg") != 0))
+    return false;
+  unsigned char ip[4]{};
+  return inet_pton(AF_INET, url.GetHostName().c_str(), ip) == 1 &&
+         (ip[0] == 10 || (ip[0] == 172 && ip[1] >= 16 && ip[1] < 32) ||
+          (ip[0] == 192 && ip[1] == 168)) &&
+         xodk_runtime_get_total_memory_bytes() >= 96u * 1024 * 1024;
+}
+} // namespace
+
+// One socket and one worker per active movie. The worker owns recv until
+// joined. Only Read/Seek advance the public position. Never close a descriptor
+// while the worker may still be using it, even on a seek during a stalled GET.
+struct CXboxHttpFile::ReadAhead
+{
+  static constexpr size_t Capacity = 2048 * 1024;
+  static constexpr size_t Chunk = 32 * 1024;
+  std::unique_ptr<unsigned char[]> data{new unsigned char[Capacity]};
+  std::mutex mutex;
+  std::condition_variable readable, writable;
+  size_t head{}, used{};
+  bool stop{}, done{}, waiting{};
+  std::thread worker;
+
+  ReadAhead(int fd, int64_t remaining)
+    : worker([this, fd, remaining] {
+        xodk_runtime_name_current_thread("Omega LAN movie");
+        xodk_runtime_set_current_thread_priority(XODK_RUNTIME_THREAD_PRIORITY_NORMAL);
+        Receive(fd, remaining);
+      })
+  {
+  }
+
+  ~ReadAhead()
+  {
+    {
+      std::lock_guard<std::mutex> guard(mutex);
+      stop = true;
+    }
+    writable.notify_one();
+    worker.join();
+  }
+
+  // The TCP worker owns this descriptor until Disconnect joins and closes it.
+  // XODK accepts an integer SO_RCVTIMEO in milliseconds. A blocking recv waits
+  // for one segment and drains immediately available ones in the same call.
+  // A short timeout is only a cancellation point, not a stream failure.
+  ssize_t Fetch(int fd, unsigned char* dst, size_t length, int mode)
+  {
+    using Clock = std::chrono::steady_clock;
+    ssize_t n = recv(fd, dst, length, mode);
+    if (n >= 0 || (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR))
+      return n;
+
+    // Fall back to the original nonblocking path after a quiet period or
+    // if the socket cannot be given a short timeout. Bound the total silence
+    // and never busy-loop on a hangup reported by poll.
+    const auto deadline = Clock::now() + std::chrono::seconds(8);
+    for (;;)
+    {
+      {
+        std::lock_guard<std::mutex> check(mutex);
+        if (stop)
+          return -1;
+      }
+      pollfd input{fd, POLLIN, 0};
+      if (poll(&input, 1, 32) < 0 && errno != EINTR)
+        return -1;
+      n = recv(fd, dst, length, MSG_DONTWAIT);
+      if (n >= 0 || (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR))
+        return n;
+      if ((input.revents & (POLLERR | POLLHUP | POLLNVAL)) || Clock::now() >= deadline)
+        return -1;
+    }
+  }
+
+  static constexpr size_t Resume = 128 * 1024;
+  static constexpr size_t Reserve = 128 * 1024;
+
+  void Receive(int fd, int64_t remaining)
+  {
+    const int timeout = 32;
+    const int mode = setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == 0
+                         ? 0 : MSG_DONTWAIT;
+    bool small = false;
+    std::unique_lock<std::mutex> guard(mutex);
+    while (remaining > 0 && !stop)
+    {
+      if (Capacity - used < Chunk)
+      {
+        // Wake once for a burst, rather than for every small consumer read.
+        waiting = true;
+        writable.wait(guard, [this] { return stop || Capacity - used >= Resume; });
+        waiting = false;
+        if (stop)
+          break;
+        small = false;
+      }
+      const size_t tail = (head + used) % Capacity;
+      const size_t length = std::min<int64_t>(std::min(Chunk, Capacity - tail), remaining);
+      const bool batch = small && used >= Reserve;
+      // The only producer owns the unpublished tail. Consumers may advance
+      // head, but used shrinks by the same amount. Neither action moves tail.
+      guard.unlock();
+      // At 100 Mbit/s two milliseconds are at most 25 kB, below one
+      // 32 KiB read. Do not delay startup, the first read after backpressure,
+      // or the consumer's access to any already received bytes.
+      if (batch)
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+      const ssize_t n = Fetch(fd, data.get() + tail, length, mode);
+      guard.lock();
+      if (n <= 0 || stop)
+        break;
+      small = static_cast<size_t>(n) < length;
+      const bool empty = !used;
+      used += static_cast<size_t>(n);
+      remaining -= n;
+      if (empty)
+        readable.notify_one();
+    }
+    done = true;
+    if (!used)
+      readable.notify_one();
+  }
+
+  void Consume(size_t bytes)
+  {
+    head = (head + bytes) % Capacity;
+    used -= bytes;
+    if (waiting && Capacity - used >= Resume)
+    {
+      waiting = false;
+      writable.notify_one();
+    }
+  }
+
+  bool Skip(int64_t count)
+  {
+    std::lock_guard<std::mutex> guard(mutex);
+    if (count < 0 || count > static_cast<int64_t>(used))
+      return false;
+    Consume(static_cast<size_t>(count));
+    return true;
+  }
+
+  ssize_t Read(void* dst, size_t bytes)
+  {
+    std::unique_lock<std::mutex> guard(mutex);
+    readable.wait(guard, [this] { return used || done; });
+    if (!used)
+      return -1; // Premature EOF or a socket error. Reopen at the consumer position.
+    const size_t count = std::min(bytes, used);
+    const size_t first = std::min(count, Capacity - head);
+    std::memcpy(dst, data.get() + head, first);
+    if (count > first)
+      std::memcpy(static_cast<unsigned char*>(dst) + first, data.get(), count - first);
+    Consume(count);
+    return static_cast<ssize_t>(count);
+  }
+};
+#else
+// Keep one object layout across XODK builds, even when only recv is used.
+struct CXboxHttpFile::ReadAhead
+{
+};
+#endif
+
+CXboxHttpFile::CXboxHttpFile() = default;
+
 CXboxHttpFile::~CXboxHttpFile()
 {
   Close();
@@ -41,6 +232,9 @@ bool CXboxHttpFile::Open(const CURL& url)
   if (m_host.empty() || m_host.find_first_of(" \r\n") != std::string::npos ||
       m_target.find_first_of(" \r\n") != std::string::npos)
     return false;
+#if defined(KODI_XODK_LAN_BATCH)
+  m_buffered = UseReadAhead(url);
+#endif
   return Request(0);
 }
 
@@ -100,7 +294,12 @@ int64_t CXboxHttpFile::Seek(int64_t offset, int origin)
   if (base < 0 || offset < -base || offset > m_length - base)
     return -1;
   if (m_position != base + offset)
-    Disconnect();
+  {
+#if defined(KODI_XODK_LAN_BATCH)
+    if (!m_ahead || !m_ahead->Skip(base + offset - m_position))
+#endif
+      Disconnect();
+  }
   return m_position = base + offset;
 }
 
@@ -121,7 +320,27 @@ ssize_t CXboxHttpFile::Read(void* dst, size_t size)
     m_pending.erase(0, count);
   }
   else
+#if defined(KODI_XODK_LAN_BATCH)
+  {
+    // Start lazily. Content-type probes and small tail/index reads should
+    // not create a thread or reserve a movie-sized buffer.
+    if (m_buffered && !m_ahead && m_length - m_position >= 128 * 1024 &&
+        xodk_runtime_get_available_memory_bytes() > 8 * 1024 * 1024)
+    {
+      try
+      {
+        m_ahead = std::make_unique<ReadAhead>(m_fd, m_length - m_position);
+      }
+      catch (const std::exception&)
+      {
+        m_buffered = false; // Allocation or thread creation failed.
+      }
+    }
+    count = m_ahead ? m_ahead->Read(dst, size) : recv(m_fd, dst, size, 0);
+  }
+#else
     count = recv(m_fd, dst, size, 0);
+#endif
   if (count <= 0)
   {
     Disconnect();
@@ -133,6 +352,7 @@ ssize_t CXboxHttpFile::Read(void* dst, size_t size)
 
 void CXboxHttpFile::Disconnect()
 {
+  m_ahead.reset();
   if (m_fd >= 0)
     close(m_fd);
   m_fd = -1;

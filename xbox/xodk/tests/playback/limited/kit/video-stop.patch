@@ -1,0 +1,17 @@
+--- a/xbmc/PlayListPlayer.cpp
++++ b/xbmc/PlayListPlayer.cpp
+@@ -1019,7 +1019,13 @@
+     }
+ 
+     if ((stopSlideshow && CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_SLIDESHOW) ||
+-      (stopVideo && CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_FULLSCREEN_VIDEO) ||
++      (stopVideo && CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_FULLSCREEN_VIDEO
++#if defined(XODK) && defined(KODI_XODK_APPLICATION)
++       // StopPlaying closes the active video and then restores the previous window.
++       // Loading its textures first competes with the live decoder for memory.
++       && !appPlayer->IsPlayingVideo()
++#endif
++       ) ||
+       (stopVideo && CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_FULLSCREEN_GAME) ||
+       (stopMusic && CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_VISUALISATION))
+       CServiceBroker::GetGUI()->GetWindowManager().PreviousWindow();

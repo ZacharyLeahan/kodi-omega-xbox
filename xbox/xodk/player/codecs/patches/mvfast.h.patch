@@ -1,0 +1,80 @@
+--- a/libavcodec/h264_mvpred.h
++++ b/mvfast.h
+@@ -576 +576 @@
+-static void fill_decode_caches(const H264Context *h, H264SliceContext *sl, int mb_type)
++static av_always_inline void xb_fill_decode_caches(const H264Context *h, H264SliceContext *sl, int mb_type, const int simple)
+@@ -580 +580,3 @@
+-    const uint8_t *left_block = sl->left_block;
++    // Non-MBAFF frames use FFmpeg's left_block_options[0] throughout.
++    static const uint8_t ordinary_left[16] = {0,1,2,3,7,10,8,11,3,7,11,15,17,33,21,37};
++    const uint8_t *left_block = simple ? ordinary_left : sl->left_block;
+@@ -589 +591 @@
+-    left_xy[LBOT]   = sl->left_mb_xy[LBOT];
++    left_xy[LBOT]   = simple ? left_xy[LTOP] : sl->left_mb_xy[LBOT];
+@@ -594 +596 @@
+-    left_type[LBOT] = sl->left_type[LBOT];
++    left_type[LBOT] = simple ? left_type[LTOP] : sl->left_type[LBOT];
+@@ -597 +599 @@
+-        if (IS_INTRA(mb_type)) {
++        if ((!simple && IS_INTRA(mb_type))) {
+@@ -680 +682 @@
+-            IS_INTRA(mb_type)) {
++            (!simple && IS_INTRA(mb_type))) {
+@@ -690 +692 @@
+-            if (!h->chroma_y_shift) {
++            if (!simple && !h->chroma_y_shift) {
+@@ -698 +700 @@
+-            uint32_t top_empty = CABAC(h) && !IS_INTRA(mb_type) ? 0 :
++            uint32_t top_empty = CABAC(h) && !(!simple && IS_INTRA(mb_type)) ? 0 :
+@@ -710 +712 @@
+-                if (CHROMA444(h)) {
++                if ((!simple && CHROMA444(h))) {
+@@ -715 +717 @@
+-                } else if (CHROMA422(h)) {
++                } else if ((!simple && CHROMA422(h))) {
+@@ -725 +727 @@
+-                int empty = CABAC(h) && !IS_INTRA(mb_type) ? 0 :
++                int empty = CABAC(h) && !(!simple && IS_INTRA(mb_type)) ? 0 :
+@@ -741 +743 @@
+-                sl->top_cbp = IS_INTRA(mb_type) ? 0x7CF : 0x00F;
++                sl->top_cbp = (!simple && IS_INTRA(mb_type)) ? 0x7CF : 0x00F;
+@@ -748 +750 @@
+-                sl->left_cbp = IS_INTRA(mb_type) ? 0x7CF : 0x00F;
++                sl->left_cbp = (!simple && IS_INTRA(mb_type)) ? 0x7CF : 0x00F;
+@@ -823,2 +825,2 @@
+-                                      (sl->topleft_partition & 2 * b_stride);
+-                    const int b8_xy = 4 * topleft_xy + 1 + (sl->topleft_partition & 2);
++                                      ((simple ? -1 : sl->topleft_partition) & 2 * b_stride);
++                    const int b8_xy = 4 * topleft_xy + 1 + ((simple ? -1 : sl->topleft_partition) & 2);
+@@ -834 +836 @@
+-            if ((mb_type & (MB_TYPE_SKIP | MB_TYPE_DIRECT2)) && !FRAME_MBAFF(h))
++            if ((mb_type & (MB_TYPE_SKIP | MB_TYPE_DIRECT2)) && !(!simple && FRAME_MBAFF(h)))
+@@ -870 +872,3 @@
+-                    if (sl->slice_type_nos == AV_PICTURE_TYPE_B) {
++                    // The direct cache is shared by both reference lists.
++                    if (sl->slice_type_nos == AV_PICTURE_TYPE_B &&
++                        (!simple || list == 0 || !USES_LIST(mb_type, 0))) {
+@@ -916 +920 @@
+-            if (FRAME_MBAFF(h)) {
++            if ((!simple && FRAME_MBAFF(h))) {
+@@ -946,0 +951,20 @@
++
++static av_noinline void xb_generic(const H264Context *h, H264SliceContext *sl, int type)
++{
++    xb_fill_decode_caches(h, sl, type, 0);
++}
++
++static av_noinline void xb_inter420(const H264Context *h, H264SliceContext *sl, int type)
++{
++    xb_fill_decode_caches(h, sl, type, 1);
++}
++
++static av_always_inline void fill_decode_caches(const H264Context *h, H264SliceContext *sl,
++                                                int type)
++{
++    if (!IS_INTRA(type) && !FRAME_MBAFF(h) && CHROMA(h) == 1 && h->chroma_y_shift)
++        xb_inter420(h, sl, type);
++    else
++        xb_generic(h, sl, type);
++}
++

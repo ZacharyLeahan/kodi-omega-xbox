@@ -1,0 +1,9 @@
+## Optional H.264 fractional-pixel fusion
+
+Prepare the [chroma trial](chroma.md) first. In the same scratch directory run `python -B "$work/fusion.py"` and check the exit code. Select `fusion.cmake` for a matched comparison against `chroma.cmake`. The include replaces only `eighth.o` with `fusion.o`. It keeps the previous `cache.o` schedule and makes no surface or pitch assumptions.
+
+The 8-bit 8x8 and 16x16 kernels combine the final horizontal or vertical filter with the reference average where possible. Quarter-vertical positions 0,1 and 0,3 keep a six-row register window. Packing the correct integer row into the high half of the clipped result removes a temporary image pass. At 1,2 and 3,2 the second diagonal pass also produces the required clipped vertical value, then averages both before any destination blend. At odd vertical phases with fractional horizontal positions the final horizontal filter uses the sliding window from the motion trial. The pure diagonal 2,2 phase, high-bit-depth and 4x4 kernels retain their prior paths. Full-pixel 8x8 copies and integer averaging are inlined.
+
+The host test runs the previous 196,608 checks and 4,096 additional 1280/1344-stride luma blocks at all 16 phases in both directions of stride, including guard and x87 checks. The 28,811-byte `.text` SHA-256 was `682e9b6d8f3a18f16c3ab65ac2bf28d9712204afc0105520c01f6bd2c80dfee0`. The new dispatch object adds 3,042 bytes of code. Hardware timing matters because code footprint, cache misses and execution ports differ from a modern host.
+
+The formulas and second-pass schedule adapt the [FFmpeg n4.4 MMXEXT interpolation assembly](https://github.com/FFmpeg/FFmpeg/blob/dc91b913b6260e85e1304c74ff7bb3c22a8c9fb1/libavcodec/x86/h264_qpel_8bit.asm), copyright 2004-2005 Michael Niedermayer and Loren Merritt and 2012 Daniel Kang, LGPL-2.1-or-later. Retain the original notices and corresponding source with any distribution.

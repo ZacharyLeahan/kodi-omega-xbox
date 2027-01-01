@@ -1,0 +1,74 @@
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -1,3 +1,4 @@
++#include <xodk/runtime/memory.hpp>
+ #include "Life.h"
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ #include "XboxMP4.h"
+@@ -387,7 +388,7 @@
+     m_media = seconds;
+     m_coverage = coverage;
+     m_sync = std::chrono::steady_clock::now();
+-    while (!m_pictures.empty() && m_timed.size() < (coverage > 0.05 ? 9u : 5u))
++    while (!m_pictures.empty() && m_timed.size() < (m_pictureLimit == 3 ? 1u : (coverage > 0.05 ? 9u : 5u)))
+     {
+       m_timed.push_back(m_pictures.front());
+       m_pictures.pop_front();
+@@ -546,6 +547,16 @@
+   bool emptyBefore = false;
+   std::chrono::steady_clock::duration videoTime{}, audioTime{}, presentTime{};
+ 
++  struct BudgetStats {
++    const void* me;
++    unsigned low=0x7fffffff, peak=0;
++    void sample(unsigned pictures) {
++      low=std::min<unsigned>(low,xodk::runtime::memory::GetAvailableMemoryBytes()/1024);
++      peak=std::max(peak,pictures);
++    }
++    ~BudgetStats() { life("ram.lowKiB.peakPictures",me,low,peak); }
++  } stats{this};
++  life("ram.startKiB",this,xodk::runtime::memory::GetAvailableMemoryBytes()/1024);
+   unsigned prebuffer = p.m_rate / 8;
+   unsigned highWater = p.m_rate / 4;
+ #if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
+@@ -624,6 +635,19 @@
+               m_pictureLimit, prebuffer, highWater);
+   }
+ #endif
++  if (!m_stream && m_audio && p.m_width >= 640)
++  {
++    KODI::MEMORY::MemoryStatus status{};
++    KODI::MEMORY::GetMemoryStatus(&status);
++    if (KODI::MEMORY::TitleMemoryBudget(status) <= 64ULL*1024*1024)
++    {
++      // Limit total queued pictures, including the time-ordered GUI handoff.
++      m_pictureLimit = 3;
++      highWater = unsigned(1.5*p.m_rate/m_frameRate);
++      prebuffer = unsigned(p.m_rate/m_frameRate);
++    }
++  }
++  life("ram.buffer",this,m_pictureLimit,highWater);
+   auto lastProgress = began;
+   auto lastAudioSubmit = began;
+   unsigned previousQueue = 0;
+@@ -669,6 +693,11 @@
+         }
+ #endif
+         rc = Decode(p, true, m_packet, start);
++        {
++          std::lock_guard<std::mutex> lock(p.m_frameLock);
++          stats.sample(unsigned(m_pictures.size()+m_timed.size()+bool(m_pending)));
++        }
++        if (rc<0) life("ram.videoFAIL",this,rc,xodk::runtime::memory::GetAvailableMemoryBytes()/1024);
+         videoTime += Clock::now() - beforeDecode;
+       } else if (m_packet->stream_index == m_audioIndex) {
+         const auto beforeSamples = p.m_audioSamples;
+@@ -875,5 +904,8 @@
+                          !m_pictures.empty() && running)) { SDL_Delay(1); continue; }
+     if (!readPacket()) return false;
+   }
++  life("ram.decoded.shown",this,p.m_decodedFrames,p.m_presentedFrames.load());
++  life("ram.audio.gaps",this,underruns);
++  life("ram.late.overflow",this,m_latePictures,m_overflowPictures);
+   return !p.m_failed;
+ }

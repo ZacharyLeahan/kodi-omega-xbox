@@ -1,0 +1,86 @@
+diff --git a/xbmc/cores/XboxMP4.cpp b/xbmc/cores/XboxMP4.cpp
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -110,6 +110,36 @@
+ }
+ #endif
+ 
++namespace {
++constexpr unsigned RefPitch = 1344;
++constexpr unsigned YSpan = ((RefPitch*752 + 4351) & ~4095u) + 1024;
++constexpr unsigned CSpan = ((RefPitch/2*376 + 4351) & ~4095u) + 1024;
++constexpr unsigned RefSpan = YSpan + 2*CSpan + 8192;
++unsigned refsServed, refsFallback;
++int GetRefSurface(AVCodecContext* c,AVFrame* f,int flags)
++{
++  int w=f->width,h=f->height,align[AV_NUM_DATA_POINTERS]{};
++  avcodec_align_dimensions2(c,&w,&h,align);
++  if (f->format!=AV_PIX_FMT_YUV420P || f->width!=1280 || f->height!=720 ||
++      w>1280 || h>752 || align[0]>64 || align[1]>32 || align[2]>32)
++  {
++    ++refsFallback;
++    return avcodec_default_get_buffer2(c,f,flags);
++  }
++  AVBufferRef* b=av_buffer_pool_get(static_cast<AVBufferPool*>(c->opaque));
++  if (!b) return AVERROR(ENOMEM);
++  const unsigned shift=(-reinterpret_cast<uintptr_t>(b->data))&4095u;
++  const unsigned skew=(((refsServed++ * 11u)&127u)*32u);
++  f->buf[0]=b;
++  f->data[0]=b->data+shift+skew;
++  f->data[1]=f->data[0]+YSpan;
++  f->data[2]=f->data[1]+CSpan;
++  f->linesize[0]=RefPitch;
++  f->linesize[1]=f->linesize[2]=RefPitch/2;
++  f->extended_data=f->data;
++  return 0;
++}
++}
+ void CXboxMP4::ClearPictures()
+ {
+   for (auto* frame : m_pictures) av_frame_free(&frame);
+@@ -133,6 +163,7 @@
+   av_packet_free(&m_packet);
+   av_frame_free(&m_frame);
+   avcodec_free_context(&m_video);
++  av_buffer_pool_uninit(&m_refPool);
+   avcodec_free_context(&m_audio);
+   avformat_close_input(&m_format);
+   if (m_io) av_freep(&m_io->buffer);
+@@ -232,6 +263,18 @@
+ #ifdef OMEGA_YOUTUBE_TRACE
+   if (m_stream)
+   {
++    refsServed=refsFallback=0;
++    if (videoCodec==AV_CODEC_ID_H264 && m_video->width==1280 && m_video->height==720 &&
++        (m_video->codec->capabilities & AV_CODEC_CAP_DR1) && !m_video->opaque &&
++        !m_video->active_thread_type)
++    {
++      m_refPool=av_buffer_pool_init(RefSpan,nullptr);
++      if (m_refPool)
++      {
++        m_video->opaque=m_refPool;
++        m_video->get_buffer2=GetRefSurface;
++      }
++    }
+     maxWidth = 1920;
+     maxHeight = 1080;
+     if (m_stream->decodeMode != KODI::Xbox::YouTube::DecodeMode::Normal)
+diff --git a/xbmc/cores/XboxMP4.h b/xbmc/cores/XboxMP4.h
+--- a/xbmc/cores/XboxMP4.h
++++ b/xbmc/cores/XboxMP4.h
+@@ -13,6 +13,7 @@
+ struct AVIOContext;
+ struct AVPacket;
+ struct AVFrame;
++struct AVBufferPool;
+ struct SwsContext;
+ #if defined(XODK) && !defined(KODI_XODK_APPLICATION)
+ #define KODI_XODK_PLAYER_PROBE
+@@ -71,6 +72,7 @@
+   int m_previousSwapInterval{-1};
+   unsigned m_pitch{}, m_width{}, m_height{};
+   AVFrame* m_pending{};
++  AVBufferPool* m_refPool{};
+   unsigned m_busyHandoffs{}, m_latePictures{}, m_overflowPictures{};
+   unsigned m_pictureLimit{12};
+   double m_frameRate{};

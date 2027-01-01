@@ -1,0 +1,10 @@
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -351,6 +351,7 @@
+       if (video) {
+         if (m_frame->width != p.m_width || m_frame->height != p.m_height ||
+             m_frame->format != AV_PIX_FMT_YUV420P) return AVERROR(EINVAL);
++        PageFrames::Digest(m_video, m_frame);
+         auto* copy = av_frame_clone(m_frame);
+         if (!copy) return AVERROR(ENOMEM);
+         m_pictures.push_back(copy);

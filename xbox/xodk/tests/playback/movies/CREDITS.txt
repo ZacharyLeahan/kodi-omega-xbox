@@ -1,0 +1,27 @@
+Open movie playback tests for Omega on original Xbox
+
+Tears of Steel (c) 2012 Blender Foundation / www.tearsofsteel.org
+https://mango.blender.org/about/
+
+Big Buck Bunny (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org
+Sunflower version changes (c) 2013 Janus B. Kristensen
+https://peach.blender.org/about/
+https://bbb3d.renderfarming.net/
+
+Sintel (c) 2010 Blender Foundation / www.sintel.org
+Durian Open Movie Project
+https://durian.blender.org/about/
+
+Creative Commons Attribution 3.0
+https://creativecommons.org/licenses/by/3.0/
+
+Changes for this demo include resizing and encoding video as MPEG-4
+Part 2 and converting sound to 48 kHz AAC-LC stereo at 192 kb/s.
+Sintel uses the Blu-ray picture with letterboxing removed and its
+English 5.1 mix downmixed to stereo. Big Buck Bunny and Tears of Steel
+use the original demo picture encodes with sound from the supplied
+Sunflower MP4 and 4K WebM. No endorsement by the filmmakers is implied.
+
+For a short announcement credit the films shown, keep the license link,
+identify changes and mention that excerpts were used. Keep the full credit
+roll for full-film presentations. See verified.csv for the input URLs.

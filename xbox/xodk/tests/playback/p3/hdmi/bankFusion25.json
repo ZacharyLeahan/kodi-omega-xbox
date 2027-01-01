@@ -1,0 +1,168 @@
+{
+  "label": "bankFusion25",
+  "sha256": "1e33927a6f065e815dee4df7e96db459df6090551fe65541a3d28e6da54576e4",
+  "source_fps": 25,
+  "samples": 3781,
+  "last_saved_pts_s": 62.999748,
+  "saved_pts_gaps": 0,
+  "max_pts_gap_ms": 16.6666,
+  "visual_runs": 1392,
+  "hard_cuts": [
+    97,
+    120,
+    3252,
+    3656
+  ],
+  "trace_sha256": "23f26875329a90939f64b756c28c616dda5672197f96e408228c0bbc567df345",
+  "anchor": [
+    0,
+    120
+  ],
+  "adjusted_origin_sample": 118.991,
+  "anchored": 1392,
+  "residual_ms_min_median_max": [
+    -10.624,
+    0.0,
+    33.474
+  ],
+  "reference": "bankFusion25",
+  "first_id": 0,
+  "last_id": 1432,
+  "first_saved_sample": 120,
+  "last_saved_sample": 3777,
+  "elapsed_s": 60.949756,
+  "accepted_runs": 1392,
+  "unassigned_runs": 0,
+  "matched_unique_ids": 1392,
+  "nonmonotone": 0,
+  "repeat_ids": 0,
+  "additional_saved_samples_in_identified_runs": 2269,
+  "unresolved_in_span": [
+    [
+      585,
+      588
+    ],
+    [
+      591,
+      594
+    ],
+    [
+      597,
+      600
+    ],
+    [
+      602,
+      602
+    ],
+    [
+      604,
+      606
+    ],
+    [
+      610,
+      610
+    ],
+    [
+      613,
+      613
+    ],
+    [
+      615,
+      615
+    ],
+    [
+      617,
+      617
+    ],
+    [
+      622,
+      622
+    ],
+    [
+      628,
+      628
+    ],
+    [
+      630,
+      646
+    ],
+    [
+      1291,
+      1291
+    ],
+    [
+      1405,
+      1405
+    ]
+  ],
+  "progress_fps": 23.49476,
+  "observed_unique_fps": 22.82208,
+  "windows": [
+    {
+      "start": 0,
+      "stop": 399,
+      "unique_images": 400,
+      "unresolved": 0,
+      "first_cam": 120,
+      "last_cam": 1078,
+      "duration_s": 15.966603,
+      "progress_fps": 24.98966,
+      "visible_fps": 24.98966
+    },
+    {
+      "start": 0,
+      "stop": 548,
+      "unique_images": 549,
+      "unresolved": 0,
+      "first_cam": 120,
+      "last_cam": 1436,
+      "duration_s": 21.933246,
+      "progress_fps": 24.9849,
+      "visible_fps": 24.9849
+    },
+    {
+      "start": 0,
+      "stop": 584,
+      "unique_images": 585,
+      "unresolved": 0,
+      "first_cam": 120,
+      "last_cam": 1523,
+      "duration_s": 23.38324,
+      "progress_fps": 24.97515,
+      "visible_fps": 24.97515
+    },
+    {
+      "start": 648,
+      "stop": 1216,
+      "unique_images": 569,
+      "unresolved": 0,
+      "first_cam": 1676,
+      "last_cam": 3252,
+      "duration_s": 26.266562,
+      "progress_fps": 21.62445,
+      "visible_fps": 21.62445
+    },
+    {
+      "start": 0,
+      "stop": 1216,
+      "unique_images": 1178,
+      "unresolved": 39,
+      "first_cam": 120,
+      "last_cam": 3252,
+      "duration_s": 52.199791,
+      "progress_fps": 23.29511,
+      "visible_fps": 22.54798
+    },
+    {
+      "start": 0,
+      "stop": 1381,
+      "unique_images": 1342,
+      "unresolved": 40,
+      "first_cam": 120,
+      "last_cam": 3656,
+      "duration_s": 58.933098,
+      "progress_fps": 23.43335,
+      "visible_fps": 22.75462
+    }
+  ]
+}

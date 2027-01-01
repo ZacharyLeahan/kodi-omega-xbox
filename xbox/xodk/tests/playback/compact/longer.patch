@@ -1,0 +1,27 @@
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -114,7 +114,7 @@
+ 
+ #include "PageFrames.inc"
+ 
+-#include "PacketLead.inc"
++#include "PacketLead2.inc"
+ 
+ void CXboxMP4::ClearPictures()
+ {
+@@ -652,10 +652,11 @@
+       m_pictureLimit = 3;
+       highWater = unsigned(1.5*p.m_rate/m_frameRate);
+       prebuffer = unsigned(p.m_rate/m_frameRate);
+-      if (m_frameRate <= 31 && m_video->has_b_frames <= 2 && lead.Start())
+-      {
+-        prebuffer = p.m_rate / 10;
+-        highWater = p.m_rate / 6;
++      if (m_video->get_buffer2 == PageFrames::Get && m_frameRate <= 31 &&
++          m_video->has_b_frames <= 2 && lead.Start())
++      {
++        prebuffer = p.m_rate / 4;
++        highWater = p.m_rate / 3;
+       }
+     }
+   }

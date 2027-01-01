@@ -654,6 +654,9 @@ void CNXDKPlayer::Render(bool clear, uint32_t alpha, bool gui)
     DrawSubtitle();
   std::lock_guard<std::mutex> lock(m_frameLock);
   if (m_mpeg2 && m_mpeg2->SelectPicture()) m_frameReady = m_frameDirty = true;
+#ifdef KODI_XODK_PLAYBACK
+  if (m_mp4 && m_mp4->SelectDue(m_paused)) m_frameReady = m_frameDirty = true;
+#endif
   if (!m_frameReady) return;
   auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
   if (clear) gfx.Clear();

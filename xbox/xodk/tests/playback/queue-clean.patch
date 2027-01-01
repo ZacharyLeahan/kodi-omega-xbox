@@ -1,0 +1,543 @@
+--- a/xbmc/cores/NXDKPlayer.cpp
++++ b/xbmc/cores/NXDKPlayer.cpp
+@@ -654,6 +654,7 @@
+     DrawSubtitle();
+   std::lock_guard<std::mutex> lock(m_frameLock);
+   if (m_mpeg2 && m_mpeg2->SelectPicture()) m_frameReady = m_frameDirty = true;
++  if (m_mp4 && m_mp4->SelectDue(m_paused)) m_frameReady = m_frameDirty = true;
+   if (!m_frameReady) return;
+   auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+   if (clear) gfx.Clear();
+--- a/xbmc/filesystem/XboxHttpFile.cpp
++++ b/xbmc/filesystem/XboxHttpFile.cpp
+@@ -8,15 +8,143 @@
+ #include "URL.h"
+ 
+ #include <algorithm>
++#include <cerrno>
+ #include <charconv>
++#include <chrono>
++#include <condition_variable>
+ #include <cstring>
+-
++#include <mutex>
++#include <thread>
++
++#include <arpa/inet.h>
+ #include <netdb.h>
++#include <poll.h>
+ #include <sys/socket.h>
+ #include <unistd.h>
++#include <xodk/runtime/memory.h>
++#include <xodk/runtime/threads.h>
+ 
+ namespace XFILE
+ {
++namespace
++{
++bool UseReadAhead(const CURL& url)
++{
++  // Only the direct, private IPv4 movie route on upgraded hardware. Keep
++  // internet sources, resolver URLs, metadata and music on the existing path.
++  const auto& file = url.GetFileName();
++  if (file.size() < 4 || (file.compare(file.size() - 4, 4, ".mp4") != 0 &&
++                          file.compare(file.size() - 4, 4, ".mpg") != 0))
++    return false;
++  unsigned char ip[4]{};
++  return inet_pton(AF_INET, url.GetHostName().c_str(), ip) == 1 &&
++         (ip[0] == 10 || (ip[0] == 172 && ip[1] >= 16 && ip[1] < 32) ||
++          (ip[0] == 192 && ip[1] == 168)) &&
++         xodk_runtime_get_total_memory_bytes() >= 96u * 1024 * 1024;
++}
++} // namespace
++
++// One socket and one worker per active movie. The worker owns recv until
++// joined. Only Read/Seek advance the public position. Never close a descriptor
++// while the worker may still be using it, even on a seek during a stalled GET.
++struct CXboxHttpFile::ReadAhead
++{
++  static constexpr size_t Capacity = 2048 * 1024;
++  static constexpr size_t Chunk = 32 * 1024;
++  std::unique_ptr<unsigned char[]> data{new unsigned char[Capacity]};
++  std::mutex mutex;
++  std::condition_variable readable, writable;
++  size_t head{}, used{};
++  bool stop{}, done{};
++  std::thread worker;
++
++  ReadAhead(int fd, int64_t remaining)
++    : worker([this, fd, remaining] {
++        xodk_runtime_name_current_thread("Omega LAN movie");
++        xodk_runtime_set_current_thread_priority(XODK_RUNTIME_THREAD_PRIORITY_ABOVE_NORMAL);
++        Receive(fd, remaining);
++      })
++  {
++  }
++
++  ~ReadAhead()
++  {
++    {
++      std::lock_guard<std::mutex> guard(mutex);
++      stop = true;
++    }
++    writable.notify_one();
++    worker.join();
++  }
++
++  void Receive(int fd, int64_t remaining)
++  {
++    using Clock = std::chrono::steady_clock;
++    std::unique_lock<std::mutex> guard(mutex);
++    while (remaining > 0 && !stop)
++    {
++      writable.wait(guard, [this] { return stop || Capacity - used >= Chunk; });
++      if (stop) break;
++      const size_t tail = (head + used) % Capacity;
++      const size_t length = std::min<int64_t>(std::min(Chunk, Capacity - tail), remaining);
++      // The consumer can remove published bytes, but the unpublished tail
++      // stays put until this thread advances it after a successful receive.
++      guard.unlock();
++      const auto deadline = Clock::now() + std::chrono::seconds(8);
++      ssize_t n;
++      for (;;)
++      {
++        n = recv(fd, data.get() + tail, length, MSG_DONTWAIT);
++        if (n >= 0 || (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR))
++          break;
++        if (Clock::now() >= deadline) break;
++        pollfd input{fd, POLLIN, 0};
++        if (poll(&input, 1, 50) < 0 && errno != EINTR) break;
++        std::lock_guard<std::mutex> check(mutex);
++        if (stop) return;
++      }
++      guard.lock();
++      if (n <= 0) break;
++      used += static_cast<size_t>(n);
++      remaining -= n;
++      readable.notify_one();
++    }
++    done = true;
++    readable.notify_one();
++  }
++
++  void Consume(size_t bytes)
++  {
++    head = (head + bytes) % Capacity;
++    used -= bytes;
++    writable.notify_one();
++  }
++
++  bool Skip(int64_t count)
++  {
++    std::lock_guard<std::mutex> guard(mutex);
++    if (count < 0 || count > static_cast<int64_t>(used)) return false;
++    Consume(static_cast<size_t>(count));
++    return true;
++  }
++
++  ssize_t Read(void* dst, size_t bytes)
++  {
++    std::unique_lock<std::mutex> guard(mutex);
++    readable.wait(guard, [this] { return used || done; });
++    if (!used) return -1; // Premature EOF or a socket error. Reopen at the consumer position.
++    const size_t count = std::min(bytes, used);
++    const size_t first = std::min(count, Capacity - head);
++    std::memcpy(dst, data.get() + head, first);
++    if (count > first)
++      std::memcpy(static_cast<unsigned char*>(dst) + first, data.get(), count - first);
++    Consume(count);
++    return static_cast<ssize_t>(count);
++  }
++};
++
++CXboxHttpFile::CXboxHttpFile() = default;
++
+ CXboxHttpFile::~CXboxHttpFile()
+ {
+   Close();
+@@ -41,6 +169,7 @@
+   if (m_host.empty() || m_host.find_first_of(" \r\n") != std::string::npos ||
+       m_target.find_first_of(" \r\n") != std::string::npos)
+     return false;
++  m_buffered = UseReadAhead(url);
+   return Request(0);
+ }
+ 
+@@ -99,7 +228,7 @@
+                                             : -1;
+   if (base < 0 || offset < -base || offset > m_length - base)
+     return -1;
+-  if (m_position != base + offset)
++  if (m_position != base + offset && (!m_ahead || !m_ahead->Skip(base + offset - m_position)))
+     Disconnect();
+   return m_position = base + offset;
+ }
+@@ -121,7 +250,23 @@
+     m_pending.erase(0, count);
+   }
+   else
+-    count = recv(m_fd, dst, size, 0);
++  {
++    // Start lazily. Content-type probes and small tail/index reads should
++    // not create a thread or reserve a movie-sized buffer.
++    if (m_buffered && !m_ahead && m_length - m_position >= 128 * 1024 &&
++        xodk_runtime_get_available_memory_bytes() > 8 * 1024 * 1024)
++    {
++      try
++      {
++        m_ahead = std::make_unique<ReadAhead>(m_fd, m_length - m_position);
++      }
++      catch (const std::exception&)
++      {
++        m_buffered = false; // Allocation or thread creation failed.
++      }
++    }
++    count = m_ahead ? m_ahead->Read(dst, size) : recv(m_fd, dst, size, 0);
++  }
+   if (count <= 0)
+   {
+     Disconnect();
+@@ -133,6 +278,7 @@
+ 
+ void CXboxHttpFile::Disconnect()
+ {
++  m_ahead.reset();
+   if (m_fd >= 0)
+     close(m_fd);
+   m_fd = -1;
+--- a/xbmc/filesystem/XboxHttpFile.h
++++ b/xbmc/filesystem/XboxHttpFile.h
+@@ -2,6 +2,7 @@
+ #pragma once
+ #include "filesystem/IFile.h"
+ 
++#include <memory>
+ #include <string_view>
+ 
+ namespace XFILE
+@@ -9,6 +10,7 @@
+ class CXboxHttpFile final : public IFile
+ {
+ public:
++  CXboxHttpFile();
+   ~CXboxHttpFile() override;
+   bool Open(const CURL& url) override;
+   static bool ProbeContentType(const CURL& url, std::string& type);
+@@ -21,6 +23,9 @@
+   ssize_t Read(void* dst, size_t size) override;
+ 
+ private:
++  struct ReadAhead;
++  std::unique_ptr<ReadAhead> m_ahead;
++  bool m_buffered{};
+   void Disconnect();
+   static bool Number(std::string_view text, int64_t& value);
+   bool Request(int64_t start);
+--- a/xbmc/application/Application.cpp
++++ b/xbmc/application/Application.cpp
+@@ -29,6 +29,9 @@
+ #include "server.h"
+ #include "FanController.h"
+ #include "ControllerMap.h"
++#ifdef KODI_XBOX_FFMPEG
++#include "cores/XboxMP4.h"
++#endif
+ #endif
+ #include "application/ApplicationPowerHandling.h"
+ #include "application/ApplicationSkinHandling.h"
+@@ -727,6 +730,18 @@
+     appPower->ResetScreenSaver();
+   }
+ 
++#if defined(KODI_XODK_APPLICATION) && defined(KODI_XBOX_FFMPEG)
++  if (m_skipGuiRender)
++  {
++    m_skipGuiRender = false;
++    auto& info = CServiceBroker::GetGUI()->GetInfoManager();
++    info.ResetCache();
++    info.GetInfoProviders().GetGUIControlsInfoProvider().ResetContainerMovingCache();
++    CTimeUtils::UpdateFrameTime(false);
++    return;
++  }
++#endif
++
+   if (!CServiceBroker::GetRenderSystem()->BeginRender())
+     return;
+ 
+@@ -975,6 +990,18 @@
+   if (processGUI && renderGUI)
+   {
+     m_skipGuiRender = false;
++#if defined(KODI_XODK_APPLICATION) && defined(KODI_XBOX_FFMPEG)
++    // Redux wakes its fullscreen renderer per picture. Here GL stays on the
++    // application thread. Keep processing messages, input and seek above, and
++    // refresh periodically even when a network stall leaves the picture still.
++    auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
++    if (CServiceBroker::GetWinSystem()->GetGfxContext().IsFullScreenVideo() &&
++        windows.GetActiveWindow() == WINDOW_FULLSCREEN_VIDEO &&
++        windows.GetTopmostDialog() == WINDOW_INVALID && appPlayer->IsPlayingVideo() &&
++        !appPlayer->IsPausedPlayback() && !appPlayer->GetSeekHandler().InProgress() &&
++        std::chrono::steady_clock::now() - m_lastRenderTime < std::chrono::milliseconds(80))
++      m_skipGuiRender = CXboxMP4::WaitWhileIdle();
++#endif
+ 
+     /*! @todo look into the possibility to use this for GBM
+     int fps = 0;
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -19,6 +19,8 @@
+ #include "XboxAudio.h"
+ #ifdef XODK
+ #include "platform/xbox/XboxMemoryBudget.h"
++#include "threads/Event.h"
++#include <atomic>
+ #ifdef OMEGA_YOUTUBE_TRACE
+ #include <xodk/console/system.hpp>
+ #endif
+@@ -59,6 +61,49 @@
+ } // namespace
+ #endif
+ 
++#if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
++namespace
++{
++// A scheduling hint for the single fullscreen video layer. The decoder and
++// renderer still transfer picture ownership exclusively under m_frameLock.
++std::atomic<bool> planarIdle{false};
++std::atomic<unsigned> nextDue{0};
++unsigned TickMs()
++{
++  return unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(
++      std::chrono::steady_clock::now().time_since_epoch()).count());
++}
++CEvent& PictureReady()
++{
++  static CEvent ready;
++  return ready;
++}
++
++void WakePresentation()
++{
++  nextDue.store(0);
++  if (planarIdle.exchange(false))
++    PictureReady().Set();
++}
++} // namespace
++
++bool CXboxMP4::WaitWhileIdle()
++{
++  const unsigned deadline = nextDue.load();
++  if (deadline)
++  {
++    const int remaining = int(deadline - TickMs());
++    if (remaining <= 1 || remaining > 45) return false;
++    PictureReady().Wait(std::chrono::milliseconds(std::min(remaining, 12)));
++    return int(deadline - TickMs()) > 1 && nextDue.load()==deadline;
++  }
++  if (!planarIdle.load())
++    return false;
++  // No frame lock here. Bound the wait so the next input pass stays responsive.
++  return !PictureReady().Wait(std::chrono::milliseconds(12)) && planarIdle.load();
++}
++#endif
++
+ void CXboxMP4::ClearPictures()
+ {
+   for (auto* frame : m_pictures) av_frame_free(&frame);
+@@ -66,10 +111,14 @@
+ }
+ CXboxMP4::~CXboxMP4()
+ {
++#if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
++  WakePresentation();
++#endif
+ #ifndef XODK
+   if (m_previousSwapInterval >= 0) pbgl_set_swap_interval(m_previousSwapInterval);
+ #endif
+   ClearPictures();
++  for(auto* f : m_timed) av_frame_free(&f);
+   av_frame_free(&m_pending);
+ #ifndef KODI_XODK_PLAYER_PROBE
+   if (m_surface) MmFreeContiguousMemory(m_surface);
+@@ -309,7 +358,20 @@
+ bool CXboxMP4::Present(CXboxPlaybackHost& p, double seconds)
+ {
+   const double unit = av_q2d(m_format->streams[m_videoIndex]->time_base);
+-  if (m_pictures.empty() || m_pictures.front()->best_effort_timestamp * unit > seconds)
++  if (!p.m_paused)
++  {
++    std::lock_guard<std::mutex> lock(p.m_frameLock);
++    m_media = seconds;
++    m_sync = std::chrono::steady_clock::now();
++    while (!m_pictures.empty() && m_timed.size() < 5)
++    {
++      m_timed.push_back(m_pictures.front());
++      m_pictures.pop_front();
++      if (m_timed.size() == 1) WakePresentation();
++    }
++    return true;
++  }
++  if (m_pictures.empty() || m_pictures.front()->best_effort_timestamp * unit > seconds + (m_stream ? 0.012 : 0))
+     return true;
+ #ifdef KODI_XODK_PLAYER_PROBE
+   AVFrame* frame = m_pictures.front();
+@@ -345,6 +407,9 @@
+     m_pending = m_pictures.front();
+     m_pictures.pop_front();
+     p.m_frameReady = p.m_frameDirty = true;
++#ifdef XODK
++    WakePresentation();
++#endif
+     return true;
+   }
+ #ifndef XODK
+@@ -382,6 +447,25 @@
+ 
+ #ifndef KODI_XODK_PLAYER_PROBE
+ #ifdef XODK
++bool CXboxMP4::SelectDue(bool paused)
++{
++  if (paused || m_pending || m_timed.empty()) return false;
++  const double unit = av_q2d(m_format->streams[m_videoIndex]->time_base);
++  const auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - m_sync).count();
++  const double now = m_media + std::min(elapsed, 0.05);
++  const auto wait = m_timed.front()->best_effort_timestamp * unit - now - 0.008;
++  if (wait > 0)
++  {
++    nextDue.store(TickMs() + unsigned(std::min(0.04,wait)*1000));
++    return false;
++  }
++  m_pending = m_timed.front();
++  m_timed.pop_front();
++  nextDue.store(m_timed.empty() ? 0 : TickMs() + unsigned(std::clamp(
++      m_timed.front()->best_effort_timestamp * unit - now - 0.008, 0., 0.04)*1000));
++  return true;
++}
++
+ bool CXboxMP4::DrawPlanar(float x, float y, float width, float height, unsigned alpha)
+ {
+   XboxPlanarPicture picture{};
+@@ -404,6 +488,11 @@
+                                   m_format->streams[m_videoIndex]->time_base, AVRational{1, 1000});
+     CLog::Log(LOGDEBUG, "Xbox movie seek requested {}ms, first drawn picture {}ms", m_firstFrameAfterSeek, pts);
+     m_firstFrameAfterSeek = -1;
++  }
++  if (ok && m_pending)
++  {
++    PictureReady().Reset();
++    planarIdle.store(m_timed.empty());
+   }
+   av_frame_free(&m_pending);
+   return ok;
+@@ -458,9 +547,9 @@
+       // Give short bursts of high decode cost more headroom on upgraded guests.
+       if (memory.availPhys > 40 * 1024 * 1024)
+       {
+-        m_pictureLimit = 25;
+-        prebuffer = p.m_rate / 2;
+-        highWater = p.m_rate * 5 / 8;
++        m_pictureLimit = 36;
++        prebuffer = p.m_rate * 4 / 5;
++        highWater = p.m_rate * 9 / 10;
+       }
+     }
+     else if (m_stream && p.m_height >= 720 &&
+@@ -577,9 +666,12 @@
+       seekPictureNeeded = true;
+       {
+         std::lock_guard<std::mutex> lock(p.m_frameLock);
++        for(auto* f : m_timed) av_frame_free(&f);
++        m_timed.clear();
+         av_frame_free(&m_pending);
+         p.m_frameDirty = false;
+ #if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
++        WakePresentation();
+         m_firstFrameAfterSeek = requested;
+ #endif
+       }
+@@ -706,7 +798,7 @@
+     if (finished)
+     {
+       std::lock_guard<std::mutex> lock(p.m_frameLock);
+-      finished = !m_pending;
++      finished = !m_pending && m_timed.empty();
+       if (!finished)
+       {
+         if (finalHandoff == Clock::time_point{})
+@@ -720,23 +812,7 @@
+     }
+ #endif
+     if (Clock::now()-report >= std::chrono::seconds(5) || finished) {
+-#ifdef OMEGA_YOUTUBE_TRACE
+-      if (m_stream)
+-      {
+-        if (auto* file = std::fopen("Q:\\yt-res.log", "a"))
+-        {
+-          const auto cpu = xodk::console::system::GetProcessorTimes();
+-          std::fprintf(file, "%dx%d wall=%lld media=%lld decoded=%u presented=%u late=%u drops=%u underruns=%u ticks=%u idle=%u\n",
+-                       p.m_width, p.m_height,
+-                       static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(
+-                           Clock::now() - began).count()), static_cast<long long>(now * 1000),
+-                       unsigned(p.m_decodedFrames), unsigned(p.m_presentedFrames.load()),
+-                       unsigned(m_latePictures), unsigned(m_overflowPictures), underruns,
+-                       unsigned(cpu.elapsedMilliseconds), unsigned(cpu.idleMilliseconds));
+-          std::fclose(file);
+-        }
+-      }
+-#endif
++
+       CLog::Log(LOGINFO, "MP4 wall={}ms media={}ms decoded={} presented={} samples={} underruns={}",
+                 std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-began).count(),
+                 int64_t(now*1000), p.m_decodedFrames, p.m_presentedFrames.load(), p.m_audioSamples, underruns);
+--- a/xbmc/cores/XboxMP4.h
++++ b/xbmc/cores/XboxMP4.h
+@@ -2,6 +2,7 @@
+ #pragma once
+ #include <cstdint>
+ #include <deque>
++#include <chrono>
+ #ifdef KODI_XODK_APPLICATION
+ #include <memory>
+ namespace KODI::Xbox::YouTube { class Stream; }
+@@ -35,8 +36,11 @@
+   bool Open(const std::string& path, CXboxPlaybackHost& player, double& fps, bool videoOnly);
+   float PixelAspectRatio() const { return m_pixelAspect; }
+ #if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
++  // GUI thread only. False for a new picture or an inactive planar renderer.
++  static bool WaitWhileIdle();
+   bool HasPlanarTextures() const { return m_planar.Allocated(); }
+   void ReleasePlanarTextures() { m_planar.Release(); }
++  bool SelectDue(bool paused);
+   bool DrawPlanar(float x, float y, float width, float height, unsigned alpha);
+ #endif
+   bool UsesYuy2() const { return m_surface != nullptr; }
+@@ -46,6 +50,9 @@
+ private:
+ #if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)
+   CXboxPlanarVideo m_planar;
++  std::deque<AVFrame*> m_timed;
++  double m_media{};
++  std::chrono::steady_clock::time_point m_sync{};
+   std::shared_ptr<KODI::Xbox::YouTube::Stream> m_stream;
+   int64_t m_firstFrameAfterSeek{-1};
+ #endif
+--- a/xbmc/cores/XboxMpeg2.cpp
++++ b/xbmc/cores/XboxMpeg2.cpp
+@@ -40,7 +40,7 @@
+     double pts{};
+     bool bt709{};
+   };
+-  static constexpr unsigned queueDepth = 4;
++  static constexpr unsigned queueDepth = 12;
+   std::array<Picture, queueDepth + 1> pictures{};
+   unsigned pictureCount{queueDepth};
+   std::deque<int> ready;
+@@ -356,7 +356,7 @@
+     {
+       std::lock_guard<std::mutex> lock(m->lock);
+       drained = m->ready.empty();
+-      if (!started && (m->ready.size() >= std::min(3u, m->pictureCount) || videoEnd)) {
++      if (!started && (m->ready.size() >= std::min(10u, m->pictureCount) || videoEnd)) {
+         m->base = clockBase; m->origin = Clock::now(); m->running = started = true;
+         if (p.m_audioDevice) XboxPauseAudio(p.m_audioDevice, 0);
+         began = lastAudioAdvance = Clock::now();

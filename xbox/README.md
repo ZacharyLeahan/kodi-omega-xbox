@@ -1,8 +1,16 @@
 # Kodi 21.3 Omega on the original Xbox
 
+**Full 720p30 over wired HTTP.** The [clean Release comparison](xodk/tests/playback/integration/results/README.md) recovered 19,037 of 19,037 pictures on the 128 MiB physical console with the Q5 MPEG-4 Part 2 encode of *Big Buck Bunny*. Local Q3 delivered the same complete picture count. The [release review](PLAYBACK-RELEASE.md) covers native playback, control latency, network reliability and the limits of the sound measurements. Use the [encoding guide](BLURAY-ENCODING.md) for complete commands and caveats.
+
+See the [playback acceptance requirements](NON-FUNCTIONAL-REQUIREMENTS.md) for sound, synchronization, pacing and reliability checks.
+
+Use the [video optimization ledger](VIDEO-OPTIMIZATION-LEDGER.md) to trace measured gains, rejected approaches and reproduction steps. The [playback journal](PLAYBACK-JOURNAL.md) records the order of experiments.
+
 This branch builds on Kodi 21.3 and includes Team Kodi’s [Omega maintenance updates through `f8815ee40f`](https://github.com/xbmc/xbmc/commit/f8815ee40f49a700c047982d752be4b2a61420e2). Use the normal
 [Windows build instructions](../docs/README.Windows.md) from the repository root.
 Original Xbox builds start in this directory. See the [Games artwork guide](GAMES-ARTWORK.md) for library setup and verification.
+
+See the [physical Xbox video benchmarks](VIDEO-CEILING.md) for the 128 MiB playback trials, encoding guidance and limits of the experimental builds.
 
 Use the [open movie policy and film credits](OPEN-MOVIES.md) when running playback benchmarks or sharing a demo.
 
@@ -93,18 +101,26 @@ The Xbox sources come from Nikola Antonić’s separately maintained NXDK port a
 
 ## XODK application
 
-The Xbox fork also builds the full Kodi Omega application with XODK 0.1.16-BETA,
-SDL3 and its OpenGL implementation. Use LLVM 21.1.8, NASM, GNU patch, the matching SDK source
-checkout with its lwIP submodule initialized, and a clean FFmpeg n9.1 source tree.
+The ordinary single-configuration **Release** build enables the original Xbox playback path. Use the Windows XODK 0.1.16-BETA SDK, matching source and submodules, CMake 3.24 or newer, Ninja, Git, Bash, GNU Make and patch, Python 3.11+ with Pillow, and LLVM 21.1.8 and NASM 3.02 on PATH. The tested host uses Windows and MSYS2. Install the MSYS2 GNU patch package. A Git for Windows patch executable can resolve temporary files on the wrong mount. Choose short paths without spaces. Use the LF source distribution of FFmpeg n9.1. Keep its target objects after installation. The [decoder adapters](xodk/player/codecs/README.md) also read nine files from FFmpeg n4.4. Only the n9.1 parser and libraries are linked.
+
+Use a new build directory when changing toolchains. In Bash, set the paths for the installed SDK and source. For native Windows Python, use paths such as `C:/dev/ffmpeg` in exported variables. Set `PYTHON=python.exe` if that is the Python with Pillow.
 
     # Extract the v0.1.16-BETA release archive, then fetch its matching source.
     git clone --branch v0.1.16-BETA --depth 1 https://github.com/kooscode/xodk.git /absolute/path/to/xodk-sources
-    git -C /absolute/path/to/xodk-sources submodule update --init third_party/lwip
+    git -C /absolute/path/to/xodk-sources submodule update --init third_party/lwip third_party/cglm
+    git -c core.autocrlf=false clone --branch n4.4 --depth 1 https://github.com/FFmpeg/FFmpeg.git /absolute/path/to/ffmpeg44
+    export CMAKE_GENERATOR=Ninja
+    export FFMPEG_44=/absolute/path/to/ffmpeg44
+    export FFMPEG_REF=/absolute/path/to/FFmpeg
     export XODK_SDK=/absolute/path/to/installed/xodk
     export XODK_SOURCE=/absolute/path/to/xodk-sources
-    bash xbox/xodk/player/build-ffmpeg.sh /absolute/path/to/FFmpeg
+    bash xbox/xodk/player/build-ffmpeg.sh "$FFMPEG_REF"
     python3 xbox/tools/xssh-xodk/build.py --xssh /absolute/path/to/pinned-xssh --sdk "$XODK_SDK" --source "$XODK_SOURCE" --output xbox/build/xssh
     bash xbox/xodk/application/build.sh
+
+Use `bash xbox/xodk/application/build.sh -DKODI_XBOX_HD_MENUS=ON` to match the test display preference. The shipping display default is unchanged. Keep the console on its normal kernel. Do not use xemu entropy on physical hardware. [Check the linked XBE](xodk/tests/playback/integration/README.md) before deployment.
+
+The option `-DKODI_XODK_OPTIMIZED_PLAYBACK=OFF` selects the standard FFmpeg and player path if the verified inputs are unavailable. Explicitly set it back to ON when reusing the same CMake cache. Packaging checks that the HTTP factory and implementation agree in either mode. Both builds retain the 104-byte class. The unbuffered build has a trivial reader destructor. Only the earlier main control has the 96-byte layout. Debug builds start with the optimized path disabled. No test tree, precompiled lab object, source patching of Kodi at build time or profiler is required.
 
 Use the unmodified v0.1.16-BETA archive. Its audio engine includes the
 [upstream S/PDIF timing correction](https://github.com/kooscode/xodk/commit/f606a1e7a).
@@ -137,6 +153,11 @@ On XODK the player uploads the decoder's Y, U and V planes directly. The NV2A sa
 the three textures and converts the picture to RGB during rendering. The XODK
 FFmpeg recipe restores the 32-bit MMX inverse transform from FFmpeg n4.4 for
 8-bit MPEG-4 Part 2 playback on the console's Pentium III processor.
+
+The application now builds the selected H.264 prediction kernels in an isolated directory. It checks source revisions, machine code and exports and links the verified objects ahead of the static archives. A prefix alone cannot supply the private FFmpeg source. [Earlier hardware trials](VIDEO-CEILING.md) used separate builds, some with relaxed filtering. Keep the historical [prediction patch](xodk/player/pentium3-h264.patch) for isolated comparisons. To check that patch against scalar formulas, apply it to a separate n9.1 tree and run GCC or Clang on an x86 host.
+
+    cc -O3 -mmmx -msse -I/path/to/FFmpeg/libavcodec xbox/xodk/player/test-h264-mmx.c -o test-h264-mmx
+    ./test-h264-mmx
 
 The independent event-runtime smoke test can still be built with:
 
@@ -187,7 +208,7 @@ If Safari asks for a login, use the Kodi web-server credentials under **Connecti
 
 ### LAN MCP dashboard status
 
-In **Settings → Connections**, enable **Web remote**, then **Personal agents → Enable personal agents (MCP)**. Choose **Show agent address** to see the endpoint. Configure a Streamable HTTP client with that numeric LAN URL (for example, `http://192.168.1.20:8080/mcp`) and the same HTTP Basic credentials as Chorus2. The Xbox accepts MCP revision `2025-11-25`. Call `tools/list` to discover `games`, `dashboard`, `media`, `screenshot`, `fan` and `thermals_history`. FFmpeg-enabled XODK builds also advertise [`youtube`](MCP-SKILLS-SPEC.md#youtube-in-watch). Call `screenshot` with empty arguments to receive the current Kodi screen as an inline JPEG. HD captures retain the framebuffer resolution. SD captures use square pixels at the display’s 4:3 or 16:9 aspect. Call `dashboard` with `{"action":"status"}` (older clients can still call `dashboard_status` with empty arguments). It returns the active Kodi window ID and name, application version, volume, mute state and active players. `kodi_uptime_seconds` measures this Kodi run and `xbox_uptime_seconds` measures time since the Xbox kernel started. Under `memory`, `total_bytes` and `available_bytes` report physical RAM. Under `ftp`, `listening` reports whether the server accepts connections, `connections` counts open control sessions (including idle and pre-login clients), and `uploads` and `downloads` count active file transfers. Directory listings are excluded. Switching off MCP leaves Chorus2 available. [Questions tested on hardware](MCP-QUESTIONS.md)
+In **Settings → Connections**, enable **Web remote**, then **Personal agents → Enable personal agents (MCP)**. Choose **Show agent address** to see the endpoint. Configure a Streamable HTTP client with that numeric LAN URL (for example, `http://192.168.1.20:8080/mcp`) and the same HTTP Basic credentials as Chorus2. The Xbox accepts MCP revision `2025-11-25`. Call `tools/list` to discover `games`, `dashboard`, `media`, `screenshot`, `fan` and `thermals_history`. Call `screenshot` with empty arguments to receive the current Kodi screen as an inline JPEG. HD captures retain the framebuffer resolution. SD captures use square pixels at the display’s 4:3 or 16:9 aspect. Call `dashboard` with `{"action":"status"}` (older clients can still call `dashboard_status` with empty arguments). It returns the active Kodi window ID and name, application version, volume, mute state and active players. `kodi_uptime_seconds` measures this Kodi run and `xbox_uptime_seconds` measures time since the Xbox kernel started. Under `memory`, `total_bytes` and `available_bytes` report physical RAM. Under `ftp`, `listening` reports whether the server accepts connections, `connections` counts open control sessions (including idle and pre-login clients), and `uploads` and `downloads` count active file transfers. Directory listings are excluded. Switching off MCP leaves Chorus2 available. [Questions tested on hardware](MCP-QUESTIONS.md)
 
 For a title, call `games` with `{"action":"search","query":"Turtles"}`. Use the same query with `show_results` only to display results. Use `save_states` with the game ID and chosen version index before resuming. Pass `save_slot` to launch only for a direct slot. [Controller and agent journeys](USER-JOURNEYS.md)
 
@@ -196,10 +217,6 @@ Call `games` with `{"action":"search","filters":{"genre":["Action","Racing"]}}`.
 Search and details return `last_played` (Xbox local date and time, or `null` when unknown) and `play_count` (recorded launches). Grouped titles combine the counts for their distinct installed paths and use the latest launch date. Pass `"sort":"play_count"` or `"sort":"last_played"` to search for the most played or most recently played games first. Filters apply before sorting and pagination.
 
 The XODK build reuses Kodi's HTTP listener, JSON parser and main-thread handlers. XbFoundry's [Xbox MCP sample](https://github.com/XbFoundry/xbdk/tree/ff78958951abb7f3b6a5a1fa288f2c66c892fc71/samples/mcp) supplied the request nesting guard. Its [cxxmcp recipe](https://github.com/XbFoundry/xbdk/blob/ff78958951abb7f3b6a5a1fa288f2c66c892fc71/pkgbuilds/cxxmcp/PKGBUILD) builds the tool registry and protocol library for the XBDK toolchain with server-only dependencies.
-
-#### YouTube in Watch
-
-Use **Watch > YouTube** to browse subscriptions and Trending in Gaming. The `youtube` tool reads the same live video lists and profile as Watch. For example, `{"action":"feed","limit":5}` lists up to five uploads. It does not start playback. See the [MCP actions](MCP-SKILLS-SPEC.md#youtube-in-watch), [example questions](MCP-QUESTIONS.md#youtube-in-watch) and [live xemu test](DIRECT-YOUTUBE-EXPERIMENT.md#discovery-check-in-128-mib-xemu).
 
 #### Fan control and thermal history
 

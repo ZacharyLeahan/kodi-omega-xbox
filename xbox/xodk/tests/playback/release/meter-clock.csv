@@ -1,0 +1,2 @@
+capture,sha256,windows,matched,capture_gap_windows,first_source_s,last_source_s,max_unmeasured_s,audio_progress_change_ms,lead_p05_ms,lead_median_ms,lead_p95_ms
+watchLB3,eb64dc4131f7652fc69d470f05b1a48274d32e163adc301f749b3ed6a9fd252b,1269,1243,0,0.367,634.333,2.5,16.75,38.21,44.26,50.44

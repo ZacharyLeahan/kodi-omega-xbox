@@ -1,0 +1,11 @@
+case,phase,window,state,position_s,players,rpc_error
+exact128,initial,home,idle,0,,
+exact128,after-idle-stop,home,idle,0,,-32602
+exact128,audio,visualisation,playing,3.415,0,
+exact128,audio-after-invalid,visualisation,playing,4.929,0,-32602
+exact128,after-audio-stop,home,idle,0,,
+exact64,initial,home,idle,0,,
+exact64,after-idle-stop,home,idle,0,,-32602
+exact64,audio,visualisation,playing,3.436,0,
+exact64,audio-after-invalid,visualisation,playing,6.359,0,-32602
+exact64,after-audio-stop,home,idle,0,,

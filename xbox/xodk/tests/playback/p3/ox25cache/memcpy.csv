@@ -1,0 +1,13 @@
+thread,leaf,caller,location,category,samples,self_pct
+0xd0021e58,memcpy,xodk::graphics::gl::(anonymous namespace)::StoreTexels,images.cpp:165,texture_copy,521,11.769
+0xd037ab98,memcpy,emulated_edge_mc_8,,edge_copy,47,1.062
+0xd037ab98,memcpy,(no recovered caller),,other_copy,3,0.068
+0xd0021e58,memcpy,(no recovered caller),,other_copy,2,0.045
+0xd037ab98,memcpy,WriteToAudioTrack,SDL_audioqueue.c:315,other_copy,2,0.045
+0xd037ab98,memcpy,KODI::Xbox::YouTube::(anonymous namespace)::Lane::Packet,xodk\application\addons\YouTubeStream.cpp:126,stream_copy,2,0.045
+0xd037ab98,memcpy,decode_cpe,,other_copy,1,0.023
+0xd0021e58,memcpy,xodk::input::xid::(anonymous namespace)::ReadCompleted,driver.cpp:184,other_copy,1,0.023
+0xd0021e58,memcpy,xodk::graphics::gl::(anonymous namespace)::BuildCombiners,emitter.cpp:452,other_copy,1,0.023
+0xd037b018,memcpy,memmove,memory_functions.cpp:54,other_copy,1,0.023
+0xd037ab98,memcpy,xodk::input::xid::(anonymous namespace)::ReadCompleted,driver.cpp:184,other_copy,1,0.023
+0xd0021e58,memcpy,memmove,memory_functions.cpp:54,other_copy,1,0.023

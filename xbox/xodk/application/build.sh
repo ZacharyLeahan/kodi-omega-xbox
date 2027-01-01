@@ -3,7 +3,9 @@ set -euo pipefail
 xbox=$(cd "$(dirname "$0")/../.." && pwd)
 : "${XODK_SDK:?Set XODK_SDK to the installed XODK 0.1.16-BETA SDK}"
 : "${XODK_SOURCE:?Set XODK_SOURCE to XODK v0.1.16-BETA sources with third_party/lwip initialized}"
-src=$(python3 "$xbox/prepare.py")
+python=${PYTHON:-python3}
+src=$("$python" -B "$xbox/prepare.py")
+src=${src%$'\r'}
 out="$xbox/build/omega-xodk"
 xemu_rng=OFF
 if [[ ${1:-} == --xemu-rdrand ]]; then
@@ -12,6 +14,20 @@ if [[ ${1:-} == --xemu-rdrand ]]; then
   xemu_rng=ON
 fi
 prefix=${FFMPEG_PREFIX:-"$xbox/build/xodk-ffmpeg"}
+if [[ -z ${FFMPEG_REF:-} && -f "$prefix/.omega-source" ]]; then
+  export FFMPEG_REF
+  IFS= read -r FFMPEG_REF < "$prefix/.omega-source"
+fi
+python_path=$(command -v "$python")
+case "$(uname -s)" in
+  MSYS*|MINGW*)
+    out=$(cygpath -m "$out")
+    python_path=$(cygpath -m "$python_path")
+    if [[ -n "${FFMPEG_REF:-}" ]]; then
+      export FFMPEG_REF="$(cygpath -m "$FFMPEG_REF")"
+    fi
+    ;;
+esac
 # CMake caches compiler flags containing the SDK and source include paths.
 sdk_inputs=$(printf '%s\n' "$(cd "$XODK_SDK" && pwd -P)" "$(cd "$XODK_SOURCE" && pwd -P)")
 configure=()
@@ -22,19 +38,30 @@ if [[ -f "$out/CMakeCache.txt" ]]; then
   fi
 fi
 cmake "${configure[@]}" -S "$src" -B "$out" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-  -DCMAKE_TOOLCHAIN_FILE="$xbox/xodk/application/toolchain.cmake" \
+  -DPython3_EXECUTABLE="$python_path" -DCMAKE_TOOLCHAIN_FILE="$xbox/xodk/application/toolchain.cmake" \
   -DKODI_XBOX_FFMPEG_PREFIX="$prefix" "$@" -DKODI_XEMU_RDRAND="$xemu_rng"
 printf '%s\n' "$sdk_inputs" > "$out/.xodk-inputs"
 cmake --build "$out" --parallel "${JOBS:-4}"
 tools="$XODK_SDK/bin"
-python3 -I "$tools/check_kernel_imports.py" "$(command -v llvm-readobj)" "$out/xbmc"
-python3 -I "$tools/compact_unwind_tables.py" "$out/xbmc"
-llvm-objcopy --strip-debug "$out/xbmc" "$out/kodi-stripped.exe"
+"$python" -I "$tools/check_kernel_imports.py" "$(command -v llvm-readobj)" "$out/xbmc"
+# Leave the linked image untouched so repeated packages cannot compact it twice.
+cp "$out/xbmc" "$out/omega.exe"
+"$python" -I "$tools/compact_unwind_tables.py" "$out/omega.exe"
+llvm-objcopy --strip-debug "$out/omega.exe" "$out/kodi-stripped.exe"
 mkdir -p "$out/xiso"
-"$tools/cxbe" "-OUT:$out/xiso/default.xbe" "-TITLE:Kodi Omega XODK" -LIMIT64MB:no "$out/kodi-stripped.exe"
+"$tools/cxbe" "-OUT:$out/checked.xbe" "-TITLE:Kodi Omega XODK" -LIMIT64MB:no "$out/kodi-stripped.exe"
+layout=$(cat "$out/omega-http-layout")
+"$python" -B "$xbox/xodk/application/verify_http_abi.py" "$out/omega.exe" \
+  --xbe "$out/checked.xbe" --expect "$layout"
+for notice in LICENSE-XODK.txt LICENSE-x86inc.txt COPYING.LGPLv2.1; do
+  cp "$xbox/xodk/player/codecs/$notice" "$out/xiso/$notice"
+done
+cp "$xbox/port/lib/xodk-lwip/LICENSE-lwIP.txt" "$out/xiso/LICENSE-lwIP.txt"
 cp "$XODK_SDK/share/certificates/mozilla_ca_bundle.pem" "$out/xiso/ca_bundle.pem"
 # copy_directory keeps removed assets in incremental packages.
 cmake -E rm -rf "$out/xiso/addons/webinterface.default/voice-v1" "$out/xiso/addons/webinterface.default/voice-worker.js"
 for assets in media system userdata addons; do
   cmake -E copy_directory "$src/$assets" "$out/xiso/$assets"
 done
+# Publish the entry point only after validating the layout and staging the assets.
+mv -f "$out/checked.xbe" "$out/xiso/default.xbe"

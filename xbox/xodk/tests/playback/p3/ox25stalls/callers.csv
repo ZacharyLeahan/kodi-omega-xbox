@@ -1,0 +1,472 @@
+leaf,caller,location,samples,self_pct
+memcpy,xodk::graphics::gl::(anonymous namespace)::StoreTexels,images.cpp:165,522,11.733
+ult_put_h264_chroma_mc8_rnd_mmx.next2drow,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,160,3.596
+xb_fill_decode_caches,xb_inter420,mvfast.h:959,160,3.596
+uput_h264_qpel16_mc00_mmxext,mc_dir_part,h264_mb.c:250,155,3.484
+xbox_prefetch_mb,hl_decode_mb_simple_8,h264_mb_template.c:61,134,3.012
+ult_put_h264_qpel8_h_lowpass_l2_mmxext.loop,ult_put_h264_qpel16_h_lowpass_l2_mmxext,fast.c:439,133,2.989
+ff_h264_decode_mb_cabac,decode_slice,,125,2.81
+xbox_prefetch_mb,prefetch_motion,h264_mb.c:513,118,2.652
+ult_put_h264_qpel8or16_v_lowpass_op_mmxext,ult_put_h264_qpel8or16_v_lowpass_mmxext,fast.c:439,111,2.495
+ult_put_h264_chroma_mc8_rnd_mmx.next1drow,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,107,2.405
+ult_put_h264_qpel8or16_hv1_lowpass_op_mmxext,ult_put_h264_qpel8or16_hv1_lowpass_mmxext,fast.c:129,107,2.405
+..@7161.branch_instr,ult_put_h264_qpel8or16_hv1_lowpass_mmxext,fast.c:129,104,2.338
+ff_h264_pred_direct_motion,decode_mb_skip,mvfast.h:991,99,2.225
+ult_put_h264_qpel8or16_hv2_lowpass_op_mmxext.loop,ult_put_h264_qpel8or16_hv2_lowpass_mmxext,fast.c:439,93,2.09
+xbox_bi,biweight_h264_pixels16_8_c,h264dsp_template.c:107,89,2.0
+..@3341.branch_instr,ult_put_h264_qpel8or16_v_lowpass_mmxext,fast.c:439,85,1.911
+uput_h264_qpel16_mc10_mmxext,mc_dir_part,h264_mb.c:250,84,1.888
+uput_h264_qpel16_mc30_mmxext,mc_dir_part,h264_mb.c:250,82,1.843
+ult_put_h264_chroma_mc8_rnd_mmx.next4rows,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,78,1.753
+hl_decode_mb_simple_8,ff_h264_hl_decode_mb,h264_mb.c:840,70,1.573
+uput_h264_qpel16_mc20_mmxext,mc_dir_part,h264_mb.c:250,67,1.506
+memcpy,emulated_edge_mc_8,,64,1.439
+xbox_bi,biweight_h264_pixels8_8_c,h264dsp_template.c:108,49,1.101
+decode_mb_skip,ff_h264_decode_mb_cabac,fastcache.c:1956,48,1.079
+decode_slice,ff_h264_execute_decode_slices,,41,0.922
+internal_mallinfo,dlmallinfo,malloc-2.8.6.c:5365,39,0.877
+hl_motion_420_simple_8,hl_decode_mb_simple_8,h264_mb_template.c:184,36,0.809
+mc_part_weighted,mc_part_420_simple_8,h264_mc_template.c:54,34,0.764
+write_back_motion_list,write_back_motion,mvfast.h:139,33,0.742
+decode_cabac_mb_skip,ff_h264_decode_mb_cabac,fastcache.c:1946,31,0.697
+fill_decode_neighbors,decode_mb_skip,mvfast.h:988,31,0.697
+get_cabac_inline_x86,get_cabac,cabac_functions.h:145,31,0.697
+ult_put_h264_chroma_mc8_rnd_mmx.both_non_zero,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,29,0.652
+mc_dir_part,mc_part_weighted,h264_mb.c:461,29,0.652
+get_cabac_inline_x86,ff_h264_decode_mb_cabac,fastcache.c:1946,28,0.629
+mc_dir_part,mc_part_weighted,h264_mb.c:419,27,0.607
+write_back_motion_list,write_back_motion,mvfast.h:145,27,0.607
+ff_h264_hl_decode_mb,decode_slice,,25,0.562
+mc_part_420_simple_8,hl_motion_420_simple_8,h264_mc_template.c,25,0.562
+ff_tx_mdct_inv_float_c,imdct_and_windowing,,22,0.494
+uult_put_h264_chroma_mc8_rnd_mmx,mc_dir_part,h264_mb.c:318,19,0.427
+mc_dir_part,mc_part_std,h264_mb.c:364,18,0.405
+mc_dir_part,mc_part_weighted,h264_mb.c:415,18,0.405
+pred_pskip_motion,decode_mb_skip,mvfast.h:997,18,0.405
+fill_rectangle,xb_rectangle,rows.h:35,17,0.382
+uult_put_h264_chroma_mc8_rnd_mmx,mc_dir_part,h264_mb.c:307,16,0.36
+ult_put_pixels8_l2_shift5_mmxext.loop,ult_put_pixels16_l2_shift5_mmxext,fast.c:439,15,0.337
+ult_put_h264_chroma_mc8_rnd_mmx,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,15,0.337
+xb_copy_row,xb_fill_decode_caches,mvfast.h:769,15,0.337
+prefetch_motion,hl_motion_420_simple_8,h264_mc_template.c:82,15,0.337
+hl_decode_mb_idct_luma,hl_decode_mb_simple_8,h264_mb_template.c:194,15,0.337
+fill_decode_neighbors,decode_mb_skip,mvfast.h:996,14,0.315
+pred16x16_plane_compat_8_c,pred16x16_plane_8_c,,14,0.315
+decode_significance_x86,decode_cabac_residual_internal,fastcache.c:1699,14,0.315
+ult_put_pixels16_l2_mmxext,put_h264_qpel16_mc01_mmxext,fast.c:441,13,0.292
+fill_decode_neighbors,ff_h264_decode_mb_cabac,fastcache.c:1974,13,0.292
+xb_clear_row,write_back_motion_list,mvfast.h:111,12,0.27
+mc_dir_part,mc_part_std,h264_mb.c:354,12,0.27
+biweight_h264_pixels8_8_c,mc_part_weighted,h264_mb.c:430,12,0.27
+prefetch_motion,hl_motion_420_simple_8,h264_mc_template.c:163,11,0.247
+decode_cabac_residual_internal,decode_cabac_residual_nondc_internal,fastcache.c:1813,11,0.247
+get_cabac_inline_x86,(no recovered caller),,11,0.247
+ult_put_pixels16_l2_mmxext,put_h264_qpel16_mc03_mmxext,fast.c:441,10,0.225
+mbedtls_mpi_core_mla,mbedtls_mpi_core_montmul,bignum_core.c:543,10,0.225
+decode_slice,decode_slice,,9,0.202
+ff_vector_fmul_window_sse,imdct_and_windowing,,9,0.202
+decode_spectrum_and_dequant,(anonymous namespace)::Allocated,heap.cpp:41,9,0.202
+ult_put_h264_chroma_mc4_mmx.next2rows,uult_put_h264_chroma_mc4_mmx,fast.c:745,9,0.202
+ult_avg_pixels16_mmxext.loop,avg_h264_qpel16_mc00_mmxext,fast.c:441,9,0.202
+mc_part_std,mc_part_420_simple_8,h264_mc_template.c:59,9,0.202
+decode_cabac_mb_mvd,ff_h264_decode_mb_cabac,fastcache.c:2253,9,0.202
+ff_tx_fft_sr_combine_float_c,ff_tx_fft512_ns_float_c,,8,0.18
+get_cabac_inline_x86,decode_cabac_mb_cbp_luma,fastcache.c:1427,7,0.157
+write_back_non_zero_count,ff_h264_decode_mb_cabac,fastcache.c:2502,7,0.157
+ff_h264_luma_dc_dequant_idct_8_c,hl_decode_mb_predict_luma,h264_mb.c:731,7,0.157
+decode_cabac_mb_ref,ff_h264_decode_mb_cabac,fastcache.c:2239,7,0.157
+biweight_h264_pixels16_8_c,mc_part_weighted,h264_mb.c:427,7,0.157
+write_back_motion,decode_mb_skip,mvfast.h:1000,7,0.157
+ult_put_h264_chroma_mc8_rnd_mmx.next2drow,KODI::ADDONS::CExtsMimeSupportList::CExtsMimeSupportList,ExtsMimeSupportList.cpp:34,7,0.157
+emulated_edge_mc_8,mc_dir_part,h264_mb.c:241,7,0.157
+xbox_uni,weight_h264_pixels16_8_c,h264dsp_template.c:107,6,0.135
+xb_fill_decode_caches,xb_generic,mvfast.h:954,6,0.135
+write_back_motion,ff_h264_decode_mb_cabac,fastcache.c:2337,6,0.135
+xb_copy_row,write_back_motion_list,mvfast.h:104,6,0.135
+"(kernel, above dispatch)",xodk::graphics::gl::(anonymous namespace)::StoreTexels,images.cpp:165,5,0.112
+..@1144.branch_instr,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,5,0.112
+ult_avg_h264_chroma_mc8_rnd_mmxext.next1drow,uult_avg_h264_chroma_mc8_rnd_mmxext,fast.c:749,5,0.112
+ult_put_h264_qpel8_h_lowpass_l2_mmxext,ult_put_h264_qpel16_h_lowpass_l2_mmxext,fast.c:439,5,0.112
+ff_h264_queue_decode_slice,(no recovered caller),,5,0.112
+..@1997.branch_instr,ult_put_h264_qpel16_h_lowpass_l2_mmxext,fast.c:439,5,0.112
+get_cabac_inline_x86,decode_cabac_mb_cbp_luma,fastcache.c:1433,5,0.112
+h264_idct_add8_mmxext_plane.try_dc,ult_h264_idct_add8_8_mmxext,,5,0.112
+hl_decode_mb_predict_luma,hl_decode_mb_simple_8,h264_mb_template.c:167,5,0.112
+uavg_h264_qpel16_mc10_mmxext,mc_dir_part,h264_mb.c:250,5,0.112
+..@1019.branch_instr,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,5,0.112
+ult_put_h264_qpel8or16_hv1_lowpass_mmxext,ult_put_h264_qpel8or16_hv_lowpass_mmxext,fast.c:439,5,0.112
+ult_h264_idct_add16_8_mmxext.no_dc,uult_h264_idct_add16_8_mmxext,dsp.c:14,5,0.112
+xodk::graphics::gl::(anonymous namespace)::StoreTexels,xodk::graphics::gl::WriteImage,images.cpp:640,5,0.112
+"(kernel, above dispatch)",decode_finish_row,,4,0.09
+get_cabac_bypass_sign_x86,decode_cabac_residual_internal,fastcache.c:1775,4,0.09
+get_cabac_inline_x86,ff_h264_decode_mb_cabac,fastcache.c:1985,4,0.09
+xb_inter420,fill_decode_caches,mvfast.h:966,4,0.09
+decode_cabac_residual_nondc,decode_cabac_luma_residual,fastcache.c:1913,4,0.09
+biweight_h264_pixels8_8_c,mc_part_weighted,h264_mb.c:432,4,0.09
+ult_avg_h264_chroma_mc8_rnd_mmxext.next2drow,uult_avg_h264_chroma_mc8_rnd_mmxext,fast.c:749,4,0.09
+decode_cabac_residual_internal,decode_cabac_residual_dc_internal,fastcache.c:1792,4,0.09
+ff_h264_pred_direct_motion,mc_dir_part,h264_mb.c:312,4,0.09
+dlfree,free,heap.cpp,4,0.09
+ult_put_h264_qpel8or16_v_lowpass_mmxext,ult_put_h264_qpel16_v_lowpass_mmxext,fast.c:439,4,0.09
+ult_h264_idct_add16_8_mmxext.nextblock,uult_h264_idct_add16_8_mmxext,dsp.c:14,4,0.09
+ff_tx_fft16_ns_float_c,ff_tx_fft128_ns_float_c,,4,0.09
+memcpy,WriteToAudioTrack,SDL_audioqueue.c:315,4,0.09
+mid_pred,pred_motion,mvfast.h:275,4,0.09
+decode_cabac_mb_cbp_luma,ff_h264_decode_mb_cabac,fastcache.c:2341,4,0.09
+CGraphicContext::GetGUIScaling,CGraphicContext::SetScalingResolution,GraphicContext.cpp:600,4,0.09
+memcpy,xodk::input::xid::(anonymous namespace)::ReadCompleted,driver.cpp:184,4,0.09
+fill_decode_caches,ff_h264_decode_mb_cabac,fastcache.c:2078,4,0.09
+fill_decode_caches,decode_mb_skip,mvfast.h:989,4,0.09
+td_done,OHCI_IRQHandler,ohci.c:1204,3,0.067
+ult_avg_h264_qpel8or16_v_lowpass_op_mmxext,ult_avg_h264_qpel8or16_v_lowpass_mmxext,fast.c:440,3,0.067
+CXboxMP4::Decode,CXboxMP4::Run::$_0::operator(),XboxMP4.cpp:752,3,0.067
+ult_put_h264_chroma_mc8_rnd_mmx.at_least_one_non_zero,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,3,0.067
+ult_put_h264_chroma_mc8_rnd_mmx.my_is_zero,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,3,0.067
+get_cabac_bypass_sign_x86,decode_cabac_mb_mvd,fastcache.c:1547,3,0.067
+decode_spectrum_and_dequant,ff_aac_decode_ics,,3,0.067
+emulated_edge_mc_8,mc_dir_part,h264_mb.c:312,3,0.067
+mc_part_420_simple_8,hl_motion_420_simple_8,h264_mc_template.c:90,3,0.067
+xodk::graphics::gl::(anonymous namespace)::BuildCombiners,xodk::graphics::gl::(anonymous namespace)::WriteDirtyGroups<false>,emitter.cpp:678,3,0.067
+get_cabac_inline_x86,decode_cabac_mb_cbp_chroma,fastcache.c:1447,3,0.067
+..@8929.branch_instr,ult_h264_idct_add8_8_mmxext,,3,0.067
+ult_avg_h264_qpel8_h_lowpass_l2_mmxext.loop,ult_avg_h264_qpel16_h_lowpass_l2_mmxext,fast.c:440,3,0.067
+get_cabac_cbf_ctx,decode_cabac_residual_nondc,fastcache.c:1866,3,0.067
+ult_put_h264_qpel8or16_hv2_lowpass_mmxext,ult_put_h264_qpel8or16_hv_lowpass_mmxext,fast.c:439,3,0.067
+uavg_h264_qpel16_mc20_mmxext,mc_dir_part,h264_mb.c:250,3,0.067
+ff_aac_decode_ics,av_malloc,,3,0.067
+weight_h264_pixels16_8_c,mc_part_weighted,h264_mb.c:465,3,0.067
+get_cabac_inline_x86,ff_h264_decode_mb_cabac,fastcache.c:2016,3,0.067
+..@8959.branch_instr,ult_put_h264_qpel8or16_hv2_lowpass_mmxext,fast.c:439,3,0.067
+ff_h264_draw_horiz_band,decode_finish_row,,3,0.067
+ff_tx_fft_sr_combine_float_c,ff_tx_fft128_ns_float_c,,3,0.067
+"(kernel, dispatch)",decode_finish_row,,3,0.067
+decode_cabac_mb_mvd,ff_h264_decode_mb_cabac,fastcache.c:2188,3,0.067
+ff_h264_pred_direct_motion,hl_motion_420_simple_8,h264_mc_template.c,3,0.067
+pred_motion,ff_h264_decode_mb_cabac,fastcache.c:2252,3,0.067
+mbedtls_mpi_core_mla,mbedtls_mpi_core_montmul,bignum_core.c:544,3,0.067
+uult_h264_idct_add16_8_mmxext,hl_decode_mb_idct_luma,h264_mb.c:802,3,0.067
+apply_tns,apply_mid_side_stereo,,2,0.045
+ff_h264_pred_direct_motion,hl_decode_mb_idct_luma,h264_mb.c:780,2,0.045
+ult_avg_h264_chroma_mc8_rnd_mmxext.next4rows,uult_avg_h264_chroma_mc8_rnd_mmxext,fast.c:749,2,0.045
+ult_h264_idct_add16_8_mmxext.skipblock,uult_h264_idct_add16_8_mmxext,dsp.c:14,2,0.045
+ult_put_h264_qpel16_h_lowpass_l2_mmxext,put_h264_qpel16_mc21_mmxext,fast.c:441,2,0.045
+uput_h264_qpel8_mc30_mmxext,mc_dir_part,h264_mb.c:250,2,0.045
+ult_put_h264_chroma_mc4_mmx,uult_put_h264_chroma_mc4_mmx,fast.c:745,2,0.045
+"(kernel, dispatch)",SDL_UpdateJoysticks,SDL_joystick.c:2823,2,0.045
+h264_frame_start,ff_h264_queue_decode_slice,,2,0.045
+decode_cabac_mb_mvd,ff_h264_decode_mb_cabac,fastcache.c:2285,2,0.045
+uput_h264_qpel16_mc01_mmxext,mc_dir_part,h264_mb.c:250,2,0.045
+uult_avg_h264_chroma_mc8_rnd_mmxext,mc_dir_part,h264_mb.c:318,2,0.045
+CXboxMP4::Decode,CXboxMP4::Run::$_0::operator(),XboxMP4.cpp:745,2,0.045
+SDL_FindInHashTable,SDL_FindObject,SDL_utils.c:208,2,0.045
+uput_h264_qpel8_mc33_mmxext,mc_dir_part,h264_mb.c:250,2,0.045
+get_cabac_inline_x86,ff_h264_decode_mb_cabac,fastcache.c:1987,2,0.045
+KODI::Xbox::YouTube::(anonymous namespace)::Playback::Presented,CXboxMP4::DrawPlanar,XboxMP4.cpp:574,2,0.045
+__divdi3,std::__1::chrono::__libcpp_steady_clock_now,chrono.cpp:205,2,0.045
+xodk::graphics::gl::(anonymous namespace)::SetOutput,glCombinerOutputNV,register_combiners.cpp:478,2,0.045
+get_cabac,decode_cabac_mb_ref,fastcache.c:1503,2,0.045
+uput_h264_qpel16_mc31_mmxext,mc_dir_part,h264_mb.c:250,2,0.045
+ult_put_h264_qpel8_h_lowpass_l2_mmxext.loop,put_h264_qpel8_mc33_mmxext,fast.c:441,2,0.045
+get_cabac_inline_x86,decode_cabac_mb_cbp_luma,fastcache.c:1431,2,0.045
+ult_h264_idct_add16intra_8_mmxext.try_dc,uult_h264_idct_add16intra_8_mmxext,dsp.c:20,2,0.045
+avcodec_send_packet,CXboxMP4::Decode,XboxMP4.cpp:389,2,0.045
+ff_tx_fft8_ns_float_c,ff_tx_fft16_ns_float_c,,2,0.045
+get_cabac_inline_x86,ff_h264_decode_mb_cabac,fastcache.c:2014,2,0.045
+memset,ff_h264_queue_decode_slice,,2,0.045
+AcquireSRWLockShared,(anonymous namespace)::AcquireSharedEntry,messages_and_modules.cpp:166,2,0.045
+ult_put_h264_qpel16_h_lowpass_l2_mmxext,put_h264_qpel16_mc23_mmxext,fast.c:441,2,0.045
+CNXDKPlayer::AudioFrame,CXboxMP4::Decode,XboxMP4.cpp:432,2,0.045
+ult_avg_h264_chroma_mc8_rnd_mmxext.next2drow,KODI::ADDONS::CExtsMimeSupportList::CExtsMimeSupportList,ExtsMimeSupportList.cpp:34,2,0.045
+ult_put_h264_chroma_mc8_rnd_mmx.both_non_zero,KODI::ADDONS::CExtsMimeSupportList::CExtsMimeSupportList,ExtsMimeSupportList.cpp:34,2,0.045
+ult_avg_h264_qpel8or16_hv2_lowpass_op_mmxext.loop,ult_avg_h264_qpel8or16_hv2_lowpass_mmxext,fast.c:440,2,0.045
+h264_decode_frame,(anonymous namespace)::Allocated,heap.cpp:41,2,0.045
+ult_put_h264_qpel8_h_lowpass_l2_mmxext.loop,put_h264_qpel8_mc11_mmxext,fast.c:441,2,0.045
+xodk::graphics::gl::IsComplete,xodk::graphics::gl::SampleableTexture,stages.cpp:51,2,0.045
+loop_filter,decode_slice,,2,0.045
+..@2160.branch_instr,uult_avg_h264_chroma_mc8_rnd_mmxext,fast.c:749,2,0.045
+OHCI_IRQHandler,(anonymous namespace)::RunInterruptHandler,port.cpp:35,2,0.045
+memset,av_frame_unref,,2,0.045
+uput_h264_qpel8_mc10_mmxext,mc_dir_part,h264_mb.c:252,2,0.045
+"(kernel, dispatch)",sys_arch_sem_wait,sys_arch.cpp:138,2,0.045
+CWinSystemBase::GetGfxContext,CGUIControlGroup::Render,GUIControlGroup.cpp:108,2,0.045
+ff_tx_fft8_ns_float_c,ff_tx_fft128_ns_float_c,,2,0.045
+pack16to32,ff_h264_decode_mb_cabac,fastcache.c:2257,2,0.045
+ff_tx_fft_sr_combine_float_c,ff_tx_fft256_ns_float_c,,2,0.045
+xodk::runtime::threads::(anonymous namespace)::FillBelow,xodk::runtime::threads::(anonymous namespace)::Add,stacks.cpp:148,2,0.045
+dlmalloc_usable_size,free,heap.cpp:84,2,0.045
+xodk::graphics::gl::(anonymous namespace)::FunctionsOf,xodk::graphics::gl::BuildFixedFunctionPixels,environment.cpp:266,2,0.045
+apply_mid_side_stereo,decode_cpe,,2,0.045
+xodk::graphics::gl::(anonymous namespace)::DrawUnmeasured,xodk::graphics::gl::EndPrimitive,immediate.cpp,2,0.045
+ff_h264_init_cabac_states,decode_slice,,2,0.045
+uput_h264_qpel16_mc12_mmxext,mc_dir_part,h264_mb.c:250,2,0.045
+ff_h264_set_erpic,h264_decode_frame,,2,0.045
+xodk::runtime::win32::LockQueue,std::__1::__libcpp_mutex_unlock,cxx_threads.cpp:82,2,0.045
+memcpy,(no recovered caller),,2,0.045
+av_frame_unref,av_dict_free,,2,0.045
+..@960.branch_instr,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,2,0.045
+ReleaseSRWLockShared,(anonymous namespace)::ReleaseSharedEntry,messages_and_modules.cpp:176,2,0.045
+get_cabac_inline_x86,uult_put_h264_chroma_mc2_mmxext,fast.c:747,2,0.045
+pred_motion,pred_16x8_motion,mvfast.h:323,2,0.045
+emulated_edge_mc_8,mc_dir_part,h264_mb.c:301,2,0.045
+uput_h264_qpel16_mc11_mmxext,mc_dir_part,h264_mb.c:250,2,0.045
+pred4x4_down_right_8_c,hl_decode_mb_predict_luma,h264_mb.c:716,2,0.045
+dlmalloc,malloc,heap.cpp:78,2,0.045
+decode_finish_row,decode_slice,,2,0.045
+uput_h264_qpel16_mc03_mmxext,mc_dir_part,h264_mb.c:250,2,0.045
+get_cabac_inline_x86,ff_h264_decode_mb_cabac,fastcache.c:2405,2,0.045
+xodk::graphics::gpu::ClaimState,xodk::graphics::gl::ClaimGpu,emitter.cpp:575,1,0.022
+"(kernel, dispatch)",usbh_virt_to_dma,port.cpp:97,1,0.022
+(anonymous namespace)::ServiceInterrupt,(no recovered caller),,1,0.022
+OVERSCAN::OVERSCAN,RESOLUTION_INFO::RESOLUTION_INFO,Resolution.cpp:52,1,0.022
+pred_8x16_motion,ff_h264_decode_mb_cabac,fastcache.c:2320,1,0.022
+uput_h264_qpel8_mc20_mmxext,mc_dir_part,h264_mb.c:250,1,0.022
+xodk::graphics::gl::IsRecording,xodk::graphics::gl::RecordInList<glBindTexture::$_0::operator()() const::'lambda'()>,display_lists.h:81,1,0.022
+decode_data_free,av_refstruct_unref,,1,0.022
+xodk::graphics::gpu::PushBuffer::Word,xodk::graphics::gpu::PushBuffer::Method,push_buffer.hpp:418,1,0.022
+xodk::graphics::gl::ToPrimitive,xodk::graphics::gl::(anonymous namespace)::DrawUnmeasured,immediate.cpp:78,1,0.022
+mc_part_420_simple_8,ff_h264_hl_decode_mb,h264_mb.c:840,1,0.022
+uput_h264_qpel16_mc23_mmxext,mc_dir_part,h264_mb.c:250,1,0.022
+std::__1::chrono::steady_clock::now,CXboxMP4::Run,XboxMP4.cpp:932,1,0.022
+free,av_freep,,1,0.022
+av_frame_ref,finalize_frame,,1,0.022
+..@8707.branch_instr,ult_h264_idct_add8_8_mmxext,,1,0.022
+..@5898.branch_instr,uult_h264_idct_add16intra_8_mmxext,dsp.c:20,1,0.022
+CSettingsComponent::GetAdvancedSettings,CDirtyRegionTracker::CleanMarkedRegions,DirtyRegionTracker.cpp:81,1,0.022
+PutAudioStreamBufferInternal,(no recovered caller),,1,0.022
+decode_cabac_residual_dc_internal,decode_cabac_residual_dc,fastcache.c:1840,1,0.022
+CMatrixGL::MultMatrixf,CMatrixGL::Translatef,MatrixGL.cpp:100,1,0.022
+get_cabac_inline_x86,decode_cabac_intra_mb_type,fastcache.c:1339,1,0.022
+ff_decode_frame_props,ff_get_buffer,,1,0.022
+xodk::graphics::gl::RecordInList<glLoadMatrixf::$_0>,glLoadMatrixf,transform.cpp:302,1,0.022
+xb_inter420,mc_part_422_simple_16,h264_mc_template.c,1,0.022
+memset,CXboxMP4::Decode,XboxMP4.cpp:420,1,0.022
+"(kernel, dispatch)","EnumToInt<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&>",StringUtils.h:76,1,0.022
+(anonymous namespace)::SetBitWaiting,AcquireSRWLockExclusive,synchronization.cpp:237,1,0.022
+xodk::graphics::gl::(anonymous namespace)::CurrentMatrix,xodk::graphics::gl::(anonymous namespace)::ChangeCurrentMatrix<void xodk::graphics::gl::(anonymous namespace)::LoadMatrix<float>::'lambda'(float (&) [4][4])>,transform.cpp:59,1,0.022
+aac_decode_frame,ult_put_h264_qpel8or16_v_lowpass_mmxext,fast.c:439,1,0.022
+av_buffer_unref,av_packet_unref,,1,0.022
+CRenderSystemGL::SetCameraPosition,CGraphicContext::UpdateCameraPosition,GraphicContext.cpp:722,1,0.022
+xodk::input::sdl::(anonymous namespace)::Update,SDL_UpdateJoysticks,SDL_joystick.c:2767,1,0.022
+"(kernel, passive or APC)",GetCurrentThreadId,threads.cpp:140,1,0.022
+uput_h264_qpel8_mc13_mmxext,mc_dir_part,h264_mb.c:250,1,0.022
+ult_put_h264_qpel8or16_v_lowpass_op_mmxext.end,ult_put_h264_qpel8or16_v_lowpass_mmxext,fast.c:439,1,0.022
+av_frame_move_ref,ff_decode_receive_frame,,1,0.022
+memcmp,"std::__1::__tree<std::__1::__value_type<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, CSettingsManager::Setting>, std::__1::__map_value_compare<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::pair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const, CSettingsManager::Setting>, std::__1::less<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, true>, std::__1::allocator<std::__1::pair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const, CSettingsManager::Setting>>>::find<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>",__tree:2003,1,0.022
+memcmp,xodk::graphics::gl::SameWords<xodk::graphics::gl::CombinerVariableState [7]>,same_words.h:20,1,0.022
+decode_cabac_mb_skip,(no recovered caller),,1,0.022
+CJoystick::GetAxisWithMaxAmount,CJoystick::Update,SDLJoystick.cpp:206,1,0.022
+decode_cabac_luma_residual,ff_h264_decode_mb_cabac,fastcache.c:2442,1,0.022
+CDirtyRegionTracker::CleanMarkedRegions,CGUIWindowManager::AfterRender,GUIWindowManager.cpp:1313,1,0.022
+decode_cabac_mb_mvd,ff_h264_decode_mb_cabac,fastcache.c:2019,1,0.022
+xodk::graphics::gl::ApplyRegisterCombinerConstants,xodk::graphics::gl::ApplyRegisterCombiners,emit_combiners.cpp:223,1,0.022
+biweight_h264_pixels8_8_c,hl_motion_420_simple_8,h264_mc_template.c,1,0.022
+uult_avg_h264_chroma_mc8_rnd_mmxext,mc_dir_part,h264_mb.c:307,1,0.022
+xodk::graphics::gl::VertexFormatWord,xodk::graphics::gl::(anonymous namespace)::DrawUnmeasured,immediate.cpp:120,1,0.022
+xb_copy_row,write_back_motion_list,mvfast.h:102,1,0.022
+uput_h264_qpel8_mc00_mmxext,hl_motion_420_simple_8,h264_mc_template.c:90,1,0.022
+..@2140.branch_instr,ult_avg_h264_qpel16_h_lowpass_l2_mmxext,fast.c:440,1,0.022
+xodk::graphics::gl::CurrentContext,xodk::graphics::gl::RecordInList<glActiveTexture::$_0>,display_lists.h:80,1,0.022
+get_cabac_inline_x86,ff_h264_decode_mb_cabac,fastcache.c:2239,1,0.022
+std::__1::__libcpp_recursive_mutex_unlock,std::__1::recursive_mutex::unlock,mutex.cpp:65,1,0.022
+ff_decode_frame_props,av_freep,,1,0.022
+decode_cabac_residual_nondc_internal,(deeper than the sample),,1,0.022
+xbox_uni,weight_h264_pixels8_8_c,h264dsp_template.c:108,1,0.022
+avcodec_align_dimensions2,(anonymous namespace)::GetRefSurface,XboxMP4.cpp:125,1,0.022
+CJoystick::Update,PERIPHERALS::CPeripherals::GetNextKeypress,Peripherals.cpp:206,1,0.022
+ult_put_h264_qpel8_h_lowpass_l2_mmxext.loop,put_h264_qpel8_mc31_mmxext,fast.c:441,1,0.022
+get_cabac_inline_x86,ff_h264_decode_mb_cabac,fastcache.c:2019,1,0.022
+av_frame_unref,std::__1::chrono::__libcpp_steady_clock_now,chrono.cpp:207,1,0.022
+loop_filter,decode_finish_row,,1,0.022
+SDL_GetJoystickHat,CJoystick::Update,SDLJoystick.cpp:173,1,0.022
+ult_avg_pixels8_l2_shift5_mmxext.loop,ult_avg_pixels16_l2_shift5_mmxext,fast.c:440,1,0.022
+uput_h264_qpel16_mc32_mmxext,mc_dir_part,h264_mb.c:250,1,0.022
+AcquireSRWLockShared,(no recovered caller),,1,0.022
+pred_motion,pred_8x16_motion,mvfast.h:366,1,0.022
+uput_h264_qpel8_mc22_mmxext,mc_dir_part,h264_mb.c:252,1,0.022
+xodk::graphics::gl::(anonymous namespace)::RegisterOf,xodk::graphics::gl::(anonymous namespace)::InputOf,emit_combiners.cpp:131,1,0.022
+xb_copy_row,write_back_motion_list,mvfast.h:105,1,0.022
+xodk::graphics::gl::(anonymous namespace)::WriteTextureStages,xodk::graphics::gl::WriteReboundTextureStages,emit_textures.cpp:446,1,0.022
+memcpy,KODI::Xbox::YouTube::(anonymous namespace)::Lane::Packet,xodk\application\addons\YouTubeStream.cpp:126,1,0.022
+xodk::graphics::gl::BuildFixedFunctionPixels,xodk::graphics::gl::PrepareTextureCombiners,emit_textures.cpp:529,1,0.022
+av_frame_clone,CXboxMP4::Decode,XboxMP4.cpp:407,1,0.022
+glTexSubImage2D,CXboxPlanarVideo::Draw,XboxPlanarVideo.h:60,1,0.022
+CServiceBroker::GetGUI,CApplication::Render,Application.cpp:755,1,0.022
+xodk::graphics::shader::PixelSetup::Write,xodk::graphics::gl::(anonymous namespace)::BuildCombiners,emitter.cpp:454,1,0.022
+get_cabac_inline_x86,decode_cabac_mb_cbp_luma,fastcache.c:1429,1,0.022
+USB_free,free_utr,mem_alloc.c:260,1,0.022
+uavg_h264_qpel16_mc30_mmxext,mc_dir_part,h264_mb.c:250,1,0.022
+ult_put_pixels8_mmx.loop,put_h264_qpel8_mc00_mmxext,fast.c:441,1,0.022
+pred8x8_dc_8_c,hl_decode_mb_simple_8,h264_mb_template.c:163,1,0.022
+xodk::graphics::gl::(anonymous namespace)::RegisterOf,xodk::graphics::gl::(anonymous namespace)::PortionOf,emit_combiners.cpp:161,1,0.022
+implicit_weight_table,ff_h264_queue_decode_slice,,1,0.022
+"std::__1::__hash_table<std::__1::__hash_value_type<std::__1::type_index, std::__1::shared_ptr<IApplicationComponent>>, std::__1::__unordered_map_hasher<std::__1::type_index, std::__1::pair<std::__1::type_index const, std::__1::shared_ptr<IApplicationComponent>>, std::__1::hash<std::__1::type_index>, std::__1::equal_to<std::__1::type_index>, true>, std::__1::__unordered_map_equal<std::__1::type_index, std::__1::pair<std::__1::type_index const, std::__1::shared_ptr<IApplicationComponent>>, std::__1::equal_to<std::__1::type_index>, std::__1::hash<std::__1::type_index>, true>, std::__1::allocator<std::__1::pair<std::__1::type_index const, std::__1::shared_ptr<IApplicationComponent>>>>::find<std::__1::type_index>",CComponentContainer<IApplicationComponent>::GetComponent<CApplicationPowerHandling>,ComponentContainer.h:41,1,0.022
+"(kernel, dispatch)",xodk::runtime::win32::WakeAll,wait_queue.cpp:104,1,0.022
+emulated_edge_mc_8,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,1,0.022
+xodk::graphics::gl::(anonymous namespace)::FindImageTarget::$_0::operator(),xodk::graphics::gl::(anonymous namespace)::FindImageTarget,textures.cpp:79,1,0.022
+__cxxabiv1::(anonymous namespace)::dyn_cast_try_downcast,__dynamic_cast,private_typeinfo.cpp:936,1,0.022
+xb_copy_row,write_back_motion_list,mvfast.h:103,1,0.022
+xodk::runtime::win32::Dequeue,std::__1::__libcpp_mutex_unlock,cxx_threads.cpp:83,1,0.022
+CGraphicContext::SetTransform,CGUIControl::DoRender,GUIControl.cpp:184,1,0.022
+uput_h264_qpel16_mc22_mmxext,hl_motion_420_simple_8,h264_mc_template.c,1,0.022
+uput_h264_qpel16_mc22_mmxext,mc_dir_part,h264_mb.c:250,1,0.022
+SDL_KeyMatchObject,find_item,SDL_hashtable.c:132,1,0.022
+apply_intensity_stereo,apply_mid_side_stereo,,1,0.022
+uult_h264_idct_add16intra_8_mmxext,hl_decode_mb_idct_luma,h264_mb.c:780,1,0.022
+get_cabac_inline_x86,ff_h264_decode_mb_cabac,fastcache.c:2012,1,0.022
+uult_h264_idct_add16intra_8_mmxext,ff_h264_hl_decode_mb,h264_mb.c:840,1,0.022
+ff_h264_check_intra_pred_mode,ff_h264_decode_mb_cabac,fastcache.c:2104,1,0.022
+ult_put_pixels8_l2_shift5_mmxext,ult_put_pixels16_l2_shift5_mmxext,fast.c:439,1,0.022
+xb_inter420,(no recovered caller),,1,0.022
+std::__1::__libcpp_mutex_lock,std::__1::__libcpp_recursive_mutex_lock,cxx_threads.cpp:130,1,0.022
+KODI::Xbox::YouTube::(anonymous namespace)::Lane::Ready,KODI::Xbox::YouTube::(anonymous namespace)::Playback::Read,xodk\application\addons\YouTubeStream.cpp:194,1,0.022
+free_ohci_TD,OHCI_IRQHandler,ohci.c:1205,1,0.022
+"(kernel, above dispatch)",ff_h264_decode_mb_cabac,fastcache.c:1946,1,0.022
+"(kernel, above dispatch)",ult_put_h264_qpel16_h_lowpass_l2_mmxext,fast.c:439,1,0.022
+get_cabac,decode_cabac_residual_nondc,fastcache.c:1866,1,0.022
+avcodec_is_open,avcodec_send_packet,,1,0.022
+get_cabac_noinline,ff_h264_decode_mb_cabac,fastcache.c:1946,1,0.022
+free,av_free,,1,0.022
+CGUILabel::Render,CGUILabelControl::Render,GUILabelControl.cpp:142,1,0.022
+build_def_list,(anonymous namespace)::Allocated,heap.cpp:41,1,0.022
+pred16x16_top_dc_8_c,hl_decode_mb_predict_luma,h264_mb.c:728,1,0.022
+avg_h264_qpel16_mc00_mmxext,uavg_h264_qpel16_mc00_mmxext,fast.c:558,1,0.022
+AcquireSRWLockExclusive,(anonymous namespace)::AcquireExclusiveEntry,messages_and_modules.cpp:151,1,0.022
+h264_idct_add8_mmxext_plane.skipblock,ult_h264_idct_add8_8_mmxext,,1,0.022
+uput_h264_qpel8_mc31_mmxext,mc_dir_part,h264_mb.c:250,1,0.022
+apply_tns,ff_aac_decode_ics,,1,0.022
+..@2229.branch_instr,uult_avg_h264_chroma_mc8_rnd_mmxext,fast.c:749,1,0.022
+CComponentContainer<IApplicationComponent>::GetComponent<CApplicationPowerHandling>,CComponentContainer<IApplicationComponent>::GetComponent<CApplicationPowerHandling>,ComponentContainer.h:33,1,0.022
+xodk::graphics::gl::Context::IsDirty,xodk::graphics::gl::ClaimGpu,emitter.cpp:585,1,0.022
+CNXDKPlayer::Render,CApplicationPlayer::Render,ApplicationPlayer.cpp:842,1,0.022
+xodk::graphics::gl::BytesPerTexel,xodk::graphics::gl::WriteImage,images.cpp:610,1,0.022
+aac_decode_frame,ult_put_h264_qpel16_h_lowpass_l2_mmxext,fast.c:439,1,0.022
+xodk::graphics::gl::SameWords<xodk::graphics::gl::CurrentValues>,xodk::graphics::gl::WriteVertexSetup,primitives.cpp:260,1,0.022
+std::__1::shared_lock<CSharedSection>::~shared_lock[abi:ne210108],CSettingsManager::GetSetting,SettingsManager.cpp:536,1,0.022
+xodk::graphics::gl::(anonymous namespace)::WriteTextureStages,xodk::graphics::gl::WriteTextureUnits,emit_textures.cpp:441,1,0.022
+"StringUtils::SplitTo<std::__1::back_insert_iterator<std::__1::vector<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>>>>","StringUtils::SplitTo<std::__1::back_insert_iterator<std::__1::vector<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>>>>",StringUtils.h:221,1,0.022
+ult_avg_h264_chroma_mc8_rnd_mmxext,uult_avg_h264_chroma_mc8_rnd_mmxext,fast.c:749,1,0.022
+..@1796.branch_instr,avg_h264_qpel16_mc00_mmxext,fast.c:441,1,0.022
+decode_cabac_residual_dc,decode_cabac_luma_residual,fastcache.c:1890,1,0.022
+get_cabac_noinline,decode_cabac_mb_chroma_pre_mode,fastcache.c:1413,1,0.022
+pred8x8_plane_8_c,hl_decode_mb_simple_8,h264_mb_template.c:163,1,0.022
+SDL_Convert_F32_to_S16_Scalar,ConvertAudioFromFloat,SDL_audiotypecvt.c,1,0.022
+ff_h264_execute_ref_pic_marking,decode_slice,,1,0.022
+ff_h264_direct_ref_list_init,ff_h264_queue_decode_slice,,1,0.022
+chacha20_quarter_round,chacha20_inner_block,chacha20.c:93,1,0.022
+ult_avg_pixels8_l2_shift5_mmxext,ult_avg_pixels16_l2_shift5_mmxext,fast.c:440,1,0.022
+uavg_h264_qpel16_mc32_mmxext,mc_dir_part,h264_mb.c:250,1,0.022
+pred16x16_dc_8_c,hl_decode_mb_predict_luma,h264_mb.c:728,1,0.022
+put_h264_qpel16_mc03_mmxext,uput_h264_qpel16_mc03_mmxext,fast.c:495,1,0.022
+decode_cabac_mb_mvd,ff_h264_decode_mb_cabac,fastcache.c:1988,1,0.022
+decode_cabac_intra_mb_type,ff_h264_decode_mb_cabac,fastcache.c,1,0.022
+ult_h264_idct_dc_add_8_mmxext,uult_h264_idct_dc_add_8_mmxext,dsp.c:10,1,0.022
+av_buffer_realloc,av_new_packet,,1,0.022
+xodk::graphics::gl::TextureEnvironmentValueCount,glTexEnvf,textures.cpp:1647,1,0.022
+memset,decode_spectrum_and_dequant,,1,0.022
+CheckAudioStreamIsFullySetup,SDL_GetAudioStreamDataAdjustGain,SDL_audiocvt.c:1364,1,0.022
+memset,(anonymous namespace)::RecoverFromUnderrun,sdl_audio.cpp:187,1,0.022
+av_realloc,av_buffer_realloc,,1,0.022
+"(kernel, dispatch)",xodk::graphics::gl::(anonymous namespace)::StoreTexels,images.cpp:165,1,0.022
+memset,"std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>::append",string:3044,1,0.022
+xodk::graphics::gl::(anonymous namespace)::PrepareForWrite,ADDON::CAddonDatabaseSerializer::SerializeMetadata,AddonDatabase.cpp:74,1,0.022
+memcpy,memmove,memory_functions.cpp:54,1,0.022
+tcp_write,lwip_netconn_do_writemore,api_msg.c:1716,1,0.022
+..@4887.branch_instr,uult_h264_idct_add16_8_mmxext,dsp.c:14,1,0.022
+ff_h264_luma_dc_dequant_idct_8_c,pred16x16_plane_8_c,,1,0.022
+(anonymous namespace)::PlayDevice,SDL_PlaybackAudioThreadIterate,SDL_audio.c:1302,1,0.022
+ff_h264_chroma_dc_dequant_idct_8_c,hl_decode_mb_simple_8,h264_mb_template.c:244,1,0.022
+mbedtls_internal_sha256_process,mbedtls_internal_sha256_process_many,sha256.c:591,1,0.022
+mbedtls_mpi_core_sub,mbedtls_mpi_sub_abs,bignum.c:1095,1,0.022
+inet_cksum_pseudo_base,ip_chksum_pseudo,inet_chksum.c,1,0.022
+CGUIDialog::IsDialog,CGUIWindowManager::Process,GUIWindowManager.cpp:1178,1,0.022
+posix_memalign,av_malloc,,1,0.022
+chacha20_quarter_round,chacha20_inner_block,chacha20.c:98,1,0.022
+..@926.branch_instr,uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,1,0.022
+SDL_LockSpinlock,(no recovered caller),,1,0.022
+pred4x4_vertical_left_8_c,hl_decode_mb_predict_luma,h264_mb.c:716,1,0.022
+xodk::profile::RecordAllocation,(anonymous namespace)::Allocated,heap.cpp:41,1,0.022
+"(kernel, above dispatch)",uult_put_h264_chroma_mc8_rnd_mmx,fast.c:743,1,0.022
+memcmp,xodk::graphics::gl::CombinerPortionState::operator==,pixel_pipeline.h:50,1,0.022
+xodk::graphics::gl::(anonymous namespace)::MatrixFromValues<float>,void xodk::graphics::gl::(anonymous namespace)::LoadMatrix<float>::'lambda'(float (&) [4][4])::operator(),transform.cpp:93,1,0.022
+uput_h264_qpel8_mc00_mmxext,hl_motion_420_simple_8,h264_mc_template.c,1,0.022
+decode_cabac_residual_nondc_internal,decode_cabac_residual_nondc,fastcache.c:1874,1,0.022
+SDL_GetTLS,SDL_GL_GetCurrentWindow,SDL_video.c:5520,1,0.022
+ult_put_h264_qpel8_h_lowpass_l2_mmxext,put_h264_qpel8_mc11_mmxext,fast.c:441,1,0.022
+bsf_list_filter,free,heap.cpp,1,0.022
+av_bsf_receive_packet,free,heap.cpp,1,0.022
+av_refstruct_unref,ff_h264_unref_picture,,1,0.022
+xodk::graphics::gl::(anonymous namespace)::FindImageTarget,xodk::graphics::gl::(anonymous namespace)::TexSubImage,textures.cpp:262,1,0.022
+mid_pred,pred_pskip_motion,mvfast.h:462,1,0.022
+xodk::graphics::gl::PrepareFixedFunctionCombiners,xodk::graphics::gl::(anonymous namespace)::BuildCombiners,emitter.cpp:435,1,0.022
+h264_copy_picture_params,ff_h264_ref_picture,,1,0.022
+std::__1::mutex::unlock,CXboxMP4::Present,XboxMP4.cpp,1,0.022
+ff_butterflies_float_sse,apply_mid_side_stereo,,1,0.022
+xodk::graphics::gl::(anonymous namespace)::WriteDirtyGroups<false>,xodk::graphics::gl::WriteDirtyState,emitter.cpp:741,1,0.022
+std::__1::__libcpp_mutex_unlock,std::__1::__libcpp_recursive_mutex_unlock,cxx_threads.cpp:157,1,0.022
+ff_h264_check_intra4x4_pred_mode,decode_cabac_intra_mb_type,fastcache.c:1327,1,0.022
+..@4889.branch_instr,uult_h264_idct_add16_8_mmxext,dsp.c:14,1,0.022
+xodk::graphics::gl::AutomaticPass,xodk::graphics::gl::(anonymous namespace)::Draw,immediate.cpp:141,1,0.022
+xodk::graphics::gl::(anonymous namespace)::IsIdentity,xodk::graphics::gl::(anonymous namespace)::WriteStageTextureMatrix,fixed_function.cpp:131,1,0.022
+pred4x4_dc_8_c,hl_decode_mb_predict_luma,h264_mb.c:716,1,0.022
+ff_pred16x16_vertical_8_sse,hl_decode_mb_predict_luma,h264_mb.c:728,1,0.022
+xodk::graphics::gl::WriteBlend,xodk::graphics::gl::(anonymous namespace)::WriteDirtyGroups<false>,emitter.cpp:710,1,0.022
+emulated_edge_mc_8,KODI::ADDONS::CExtsMimeSupportList::CExtsMimeSupportList,ExtsMimeSupportList.cpp:34,1,0.022
+h264_decode_frame,av_packet_unref,,1,0.022
+av_buffer_unref,av_frame_unref,,1,0.022
+get_cabac,decode_cabac_mb_mvd,fastcache.c:1525,1,0.022
+__divdi3,std::__1::chrono::__libcpp_steady_clock_now,chrono.cpp:207,1,0.022
+xodk::graphics::gl::CombinerSetupMode,xodk::graphics::gl::(anonymous namespace)::BuildCombiners,emitter.cpp:406,1,0.022
+ff_decode_receive_frame,av_frame_unref,,1,0.022
+CGraphicContext::AddTransform,CGraphicContext::SetOrigin,GraphicContext.cpp:41,1,0.022
+CServiceManager::GetDataCacheCore,CServiceBroker::GetDataCacheCore,ServiceBroker.cpp:87,1,0.022
+xodk::graphics::gl::(anonymous namespace)::BoxRectangle,xodk::graphics::gl::DrawClipRectangle,emitter.cpp:754,1,0.022
+dlfree,(no recovered caller),,1,0.022
+glm_mat4_mul_sse2,glm_mat4_mul,mat4.h:322,1,0.022
+ult_put_h264_qpel8or16_v_lowpass_mmxext,ult_put_h264_qpel8_v_lowpass_mmxext,fast.c:439,1,0.022
+"CTraitedSetting<int, (SettingType)2>::GetType",CSettingsManager::GetInt,SettingsManager.cpp:616,1,0.022
+uult_h264_idct_dc_add_8_mmxext,hl_decode_mb_predict_luma,h264_mb.c:720,1,0.022
+SDL_UnlockSpinlock,leaveLock,SDL_atomic.c:90,1,0.022
+..@9774.branch_instr,ult_put_pixels16_l2_shift5_mmxext,fast.c:439,1,0.022
+CSettingsManager::GetInt,CSettingsBase::GetInt,SettingsBase.cpp:210,1,0.022
+xodk::graphics::gl::Context::IsDirty,xodk::graphics::gl::DirtyStateWords,emitter.cpp:597,1,0.022
+CXboxMP4::Run,CNXDKPlayer::Process,NXDKPlayer.cpp:490,1,0.022
+SDL_UnlockMutex_srw,SDL_UnlockJoysticks,SDL_joystick.c:694,1,0.022
+"(kernel, passive or APC)",CMusicDatabase::CreateRemovedLinkTriggers,MusicDatabase.cpp:410,1,0.022
+(anonymous namespace)::SetBitWaiting,ReleaseSRWLockShared,synchronization.cpp:276,1,0.022
+CXboxMP4::Present,CXboxMP4::Run,XboxMP4.cpp:904,1,0.022
+std::__1::recursive_mutex::lock,XbmcThreads::CountingLockable<std::__1::recursive_mutex>::lock,Lockables.h:50,1,0.022
+"(kernel, passive or APC)","EnumToInt<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&>",StringUtils.h:76,1,0.022
+xodk::graphics::gl::(anonymous namespace)::WriteStage,xodk::graphics::gl::(anonymous namespace)::WriteTextureStages,emit_textures.cpp:378,1,0.022
+ff_tx_fft16_ns_float_c,ff_tx_fft64_ns_float_c,,1,0.022
+xodk::graphics::gpu::HasPassed,xodk::graphics::gl::IsInUse,resources.cpp:62,1,0.022
+xodk::profile::detail::WriteAtTime,xodk::profile::detail::WriteAt,profile.cpp:659,1,0.022
+pred16x16_horizontal_8_c,hl_decode_mb_predict_luma,h264_mb.c:728,1,0.022
+pred4x4_vertical_right_8_c,hl_decode_mb_predict_luma,h264_mb.c:716,1,0.022
+ff_h264_chroma_dc_dequant_idct_8_c,hl_decode_mb_simple_8,h264_mb_template.c:241,1,0.022
+..@4888.branch_instr,uult_h264_idct_add16_8_mmxext,dsp.c:14,1,0.022
+decode_cabac_mb_mvd,(no recovered caller),,1,0.022
+put_h264_qpel8_mc00_mmxext,uput_h264_qpel8_mc00_mmxext,fast.c:503,1,0.022
+pack16to32,ff_h264_decode_mb_cabac,fastcache.c:2325,1,0.022
+uult_put_h264_chroma_mc4_mmx,mc_dir_part,h264_mb.c:318,1,0.022
+get_cabac_inline_x86,ff_h264_decode_mb_cabac,fastcache.c:2410,1,0.022
+uput_h264_qpel8_mc10_mmxext,mc_dir_part,h264_mb.c:250,1,0.022
+xodk::graphics::gl::Context::MarkDirty,xodk::graphics::gl::MarkTexturesDirty,images.cpp:508,1,0.022
+frame_configure_elements,aac_decode_frame,,1,0.022
+glm_mat4_copy,xodk::graphics::gl::StageTextureMatrix,emit_textures.cpp:415,1,0.022
+finalize_frame,ff_h264_execute_decode_slices,,1,0.022
+xodk::graphics::gl::IsStorageLayout,xodk::graphics::gl::WriteImage,images.cpp:617,1,0.022
+xodk::graphics::gpu::PushBuffer::Word,xodk::graphics::shader::PixelSetup::Write(xodk::graphics::gpu::PushBuffer&) const::$_0::operator()<xodk::graphics::shader::PixelSetup::Write(xodk::graphics::gpu::PushBuffer&) const::$_3>,pixel_setup.cpp:244,1,0.022
+ff_h264_pred_direct_motion,CONTEXTMENU::ShowFor,ContextMenuManager.cpp:291,1,0.022
+xodk::graphics::gl::WriteImage,xodk::graphics::gl::(anonymous namespace)::TexSubImage,textures.cpp:308,1,0.022
+ult_put_h264_qpel16_h_lowpass_l2_mmxext,put_h264_qpel16_mc33_mmxext,fast.c:441,1,0.022
+ff_h264_parse_ref_count,ff_h264_queue_decode_slice,,1,0.022
+ult_avg_h264_chroma_mc8_rnd_mmxext.both_non_zero,uult_avg_h264_chroma_mc8_rnd_mmxext,fast.c:749,1,0.022
+..@4146.branch_instr,ult_avg_h264_qpel8or16_v_lowpass_mmxext,fast.c:440,1,0.022
+CGUIWindowManager::RenderPass,CGUIWindowManager::Render,GUIWindowManager.cpp,1,0.022
+CGUIWindowNXDKVideo::Render,CGUIControl::DoRender,GUIControl.cpp:195,1,0.022
+av_packet_unref,CXboxMP4::Run::$_0::operator(),XboxMP4.cpp:756,1,0.022
+"(kernel, passive or APC)",xodk::runtime::win32::WaitFor,wait_queue.cpp:74,1,0.022
+xodk::input::xid::(anonymous namespace)::ReadCompleted,td_done,ohci.c:1031,1,0.022
+"(kernel, above dispatch)",(anonymous namespace)::ServiceInterrupt,port.cpp:29,1,0.022
+"std::__1::__tree<std::__1::__value_type<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, CSettingsManager::Setting>, std::__1::__map_value_compare<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::pair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const, CSettingsManager::Setting>, std::__1::less<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, true>, std::__1::allocator<std::__1::pair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const, CSettingsManager::Setting>>>::find<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>",CSettingsManager::FindSetting,SettingsManager.cpp:1441,1,0.022
+"(kernel, above dispatch)",hl_motion_420_simple_8,h264_mc_template.c,1,0.022

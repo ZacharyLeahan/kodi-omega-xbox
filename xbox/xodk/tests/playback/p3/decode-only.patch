@@ -1,0 +1,68 @@
+diff --git a/xbmc/cores/XboxMP4.cpp b/xbmc/cores/XboxMP4.cpp
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -574,6 +574,64 @@
+   filmCount=0;
+   unsigned filmZero=TickMs(), lowMem=~0u;
+   auto cpuZero=xodk::console::system::GetProcessorTimes();
++  // Diagnostic only. No player clock, audio, texture upload or frame discard.
++  // Retain a bounded prefix of compressed video packets with CPU RAM.
++  {
++    struct Prefix {
++      AVPacket* data[1100]{};
++      unsigned size{};
++      ~Prefix(){for(unsigned i=0;i<size;i++) av_packet_free(&data[i]);}
++    };
++    auto prefix=std::make_unique<Prefix>();
++    unsigned bytes=0;
++    while (!p.m_bStop && prefix->size<1100 && bytes<14*1024*1024) {
++      const int rc=m_stream ? m_stream->Read(m_packet) : av_read_frame(m_format,m_packet);
++      if (rc<0) {if(rc!=AVERROR_EOF)return false; break;}
++      if (m_packet->stream_index==m_videoIndex) {
++        auto* q=av_packet_clone(m_packet);
++        if(!q) return false;
++        prefix->data[prefix->size++]=q;
++        bytes+=q->size;
++      }
++      av_packet_unref(m_packet);
++    }
++    if (p.m_bStop || !prefix->size) return false;
++    // Give the two finite look-ahead reads a chance to finish.
++    SDL_Delay(1300);
++    const auto cpuBefore=xodk::console::system::GetProcessorTimes();
++    unsigned n=0;
++    auto start=TickMs();
++    markers.start=ticksP3();
++    for(unsigned k=0;k<=prefix->size && !p.m_bStop;++k) {
++      const auto* q=k==prefix->size ? nullptr : prefix->data[k];
++      unsigned ms=TickMs();
++      int pts=-1,kind=0;
++      auto t=ticksP3();
++      if(avcodec_send_packet(m_video,q)<0)return false;
++      int rc;
++      while((rc=avcodec_receive_frame(m_video,m_frame))>=0){
++        ++n;
++        pts=int(m_frame->best_effort_timestamp);
++        kind=int(m_frame->pict_type);
++        av_frame_unref(m_frame);
++      }
++      unsigned delta=unsigned(ticksP3()-t);
++      if(rc!=AVERROR(EAGAIN) && rc!=AVERROR_EOF)return false;
++      markers.packets[markers.count++]={q?int(q->pts):-1,q?q->size:0,pts,kind,ms,TickMs(),delta,n};
++    }
++    const auto cpuEnd=xodk::console::system::GetProcessorTimes();
++    const auto wall=TickMs()-start;
++    if(auto* f=std::fopen("Q:\\yt-res.log","a")) {
++      std::fprintf(f,"%ux%u wall=%u decoded=%u packets=%u bytes=%u ticks=%u idle=%u free=%u done=%u\n",
++       unsigned(p.m_width),unsigned(p.m_height),wall,n,prefix->size,bytes,
++       unsigned(cpuEnd.elapsedMilliseconds-cpuBefore.elapsedMilliseconds),
++       unsigned(cpuEnd.idleMilliseconds-cpuBefore.idleMilliseconds),
++       unsigned(xodk::runtime::memory::GetAvailableMemoryBytes()/1024),unsigned(n==prefix->size));
++      std::fclose(f);
++    }
++    return true;
++  }
++
+   unsigned prebuffer = p.m_rate / 8;
+   unsigned highWater = p.m_rate / 4;
+ #if defined(XODK) && !defined(KODI_XODK_PLAYER_PROBE)

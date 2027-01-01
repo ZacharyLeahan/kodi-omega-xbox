@@ -1,0 +1,283 @@
+using File = XFILE::CXboxHttpFile;
+std::vector<unsigned char> output(768 * KiB), expected(output.size());
+size_t checkRead(File& file, size_t bytes)
+{
+  assert(0 < bytes && bytes <= output.size());
+  int64_t at = file.GetPosition();
+  assert(at < file.GetLength());
+  auto n = file.Read(output.data(),bytes);
+  if (n<0 && mock->kind==Scenario::Short)
+  {
+    // A seek with less than 128 KiB left reopens on the existing synchronous
+    // path. Injected EAGAIN/EINTR there is a failed read, never lost bytes.
+    assert(!mock->lastWasWorker && file.GetLength()-at<128*KiB && !mock->opened);
+    assert(mock->attempts%8==0 && file.GetPosition()==at);
+    n=file.Read(output.data(),bytes);
+    assert(mock->ranges.back()==at);
+  }
+  if (n <= 0) std::cerr << "error at " << at << " of " << file.GetLength() << " mock cursor " << mock->cursor << " requests " << mock->ranges.size() << " attempts " << mock->attempts << " launched " << mock->launches << " timeout " << mock->timeout << "\n";
+  assert(n > 0 && static_cast<size_t>(n) <= bytes && at + n <= file.GetLength());
+  fill(expected.data(),at,n);
+  assert(!std::memcmp(expected.data(),output.data(),n));
+  assert(file.GetPosition() == at + n);
+  return static_cast<size_t>(n);
+}
+
+void shortReads()
+{
+  std::mt19937 rng(65821);
+  for (int i=0;i<3;i++)
+  {
+    auto& m = reset(Scenario::Short);
+    m.failTimeout = i == 1;
+    m.headersBody = 129;
+    m.length = 9*MiB + 8793;
+    File f;
+    assert(f.Open(CURL()) && f.GetLength() == m.length);
+    assert(f.Read(nullptr,0) == 0 && !m.launches);
+    assert(checkRead(f,64*KiB) == 129 && !m.launches);
+    while (f.GetPosition() < m.length)
+    {
+      if (i == 2 && rng()%7 == 0 && m.length-f.GetPosition()>1302)
+      {
+        auto target = f.GetPosition() + 1301;
+        assert(f.Seek(1301,SEEK_CUR)==target);
+      }
+      checkRead(f,1 + rng()%output.size());
+    }
+    assert(f.Read(output.data(),32) == 0);
+    assert(m.launches && m.polls);
+    f.Close();
+    if (m.failTimeout || Variant==0) assert(!m.blocks && m.nonblocks);
+    else assert(m.blocks && m.nonblocks);
+  }
+  std::cout << "PASS 27 MiB wrap, short reads, EINTR, EAGAIN, timeout fallback, EOF\n";
+}
+
+void gates()
+{
+  for (int i=0;i<=12;++i)
+  {
+    auto& m = reset();
+    CURL url;
+    switch (i)
+    {
+      case 0: m.total = 64*MiB; break;
+      case 1: m.free = 8*MiB; break;
+      case 2: url.file = "movie.avi"; break;
+      case 3: url.host = "203.0.113.7"; break;
+      case 4: url.host = "media.local"; break;
+      case 5: m.length = 128*KiB - 1; break;
+      case 6: m.failAllocate = true; break;
+      case 7: m.failLaunch = true; break;
+      case 8: url.file = "movie.mpg"; url.host = "172.31.1.5"; break;
+      case 9: url.host = "10.0.0.5"; m.length = 64*MiB; break;
+      case 10: m.free = MaxCapacity + 13*MiB; break;
+      case 11: m.free = MaxCapacity + 13*MiB + 1; break;
+      case 12: url.host = "172.32.0.2"; break;
+    }
+    File f;
+    assert(f.Open(url) && !m.launches && !m.allocated);
+    for (int k=0;k<2;k++) checkRead(f,4*KiB);
+    f.Close();
+    if (i<8 || i==12)
+    {
+      assert(!m.launches && !m.blocks && !m.nonblocks && m.timeout == 8000);
+      assert(m.allocated == (i==6 || i==7 ? MaxCapacity : 0));
+    }
+    else
+    {
+      assert(m.launches==1 && m.allocated == (i==9 || i==10 ? 2*MiB : MaxCapacity));
+    }
+  }
+  auto& m = reset();
+  std::string type;
+  assert(File::ProbeContentType(CURL(),type) && type == "video/mp4" && !m.allocated);
+  std::cout << "PASS applicability, memory thresholds, lazy probe, allocation and thread failures\n";
+}
+
+void seekAndBackpressure()
+{
+  auto& m = reset();
+  File f;
+  assert(f.Open(CURL()));
+  checkRead(f,4*KiB);
+  waitUntil([&]{return m.asleep.load()>0;});
+  int64_t at = f.GetPosition();
+  const int64_t cut = m.cursor.load();
+  assert(cut-at > MaxCapacity-32*KiB);
+  assert(f.Seek(-1,SEEK_SET)==-1 && f.Seek(1,SEEK_END)==-1 && f.GetPosition()==at);
+  if (Variant)
+  {
+    auto wake0=m.wakeWrite.load();
+    for (int i=0;i<21;i++) assert(checkRead(f,4*KiB)==4*KiB);
+    assert(m.cursor==cut && m.wakeWrite == wake0 && m.asleep);
+    for (int i=0;i<11;i++) assert(checkRead(f,4*KiB)==4*KiB);
+    waitUntil([&]{return m.cursor>cut && m.asleep.load()>0;});
+    assert(m.wakeWrite == wake0 + 1);
+  }
+  if (Variant==3) assert(m.low>0);
+  at=f.GetPosition();
+  assert(f.Seek(7935,SEEK_CUR)==at+7935);
+  checkRead(f,256);
+  assert(m.ranges.size()==1 && !m.closes);
+  int64_t far = 40*MiB+1;
+  assert(f.Seek(far,SEEK_SET)==far && m.closes==1 && m.ranges.size()==1);
+  checkRead(f,12144);
+  assert(m.ranges.size()==2 && m.ranges.back()==far);
+  assert(f.Seek(19,SEEK_SET)==19 && m.closes==2);
+  checkRead(f,181);
+  assert(m.ranges.size()==3 && m.ranges.back()==19);
+  assert(f.Seek(-32,SEEK_END)==m.length-32);
+  assert(checkRead(f,400)==32 && f.Read(output.data(),400)==0);
+  assert(m.launches == 3 && m.ranges.back()==m.length-32);
+  assert(f.Seek(5000,SEEK_SET)==5000);
+  m.badRange=true;
+  assert(f.Read(output.data(),64)<0 && f.GetPosition()==5000 && !m.opened);
+  m.badRange=false;
+  checkRead(f,2048);
+  f.Close();
+  assert(m.closes==6 && m.launches==4);
+  std::cout << "PASS wake hysteresis, in-ring seek, backward/far Range, bad range, unbuffered tail\n";
+}
+
+void errors()
+{
+  for (int kind=0;kind<2;kind++)
+  {
+    auto& m = reset();
+    m.cutoff = 183823;
+    m.cutoffError = kind;
+    File f;
+    assert(f.Open(CURL()));
+    while(f.GetPosition()<m.cutoff) checkRead(f,65536);
+    assert(f.Read(output.data(),32)<0 && !m.opened && f.GetPosition()==m.cutoff);
+    m.cutoff=INT64_MAX;
+    int64_t at=f.GetPosition();
+    checkRead(f,65536);
+    assert(m.ranges.back()==at && m.ranges.size()==2);
+    f.Close();
+  }
+  {
+    auto& m = reset(Scenario::Timeout);
+    File f;
+    assert(f.Open(CURL()));
+    assert(f.Read(output.data(),4096)<0 && !m.opened);
+    assert(m.simUs>=8000000 && m.simUs<=8100000);
+    f.Close();
+  }
+  if (Variant)
+  {
+    auto& m = reset(Scenario::PollError);
+    File f;
+    assert(f.Open(CURL()));
+    assert(checkRead(f,65536)==1 && f.Read(output.data(),65536)<0 && m.polls==1);
+    f.Close();
+  }
+  std::cout << "PASS premature EOF/reset, reopen on exact position, eight-second idle timeout";
+  if (Variant) std::cout << ", poll error";
+  std::cout << "\n";
+}
+
+void cancels()
+{
+  int64_t maximum=0;
+  for (int i=0;i<4;++i)
+  {
+    auto& m = reset(Scenario::Stall);
+    m.failTimeout=(i%2)!=0;
+    File f;
+    assert(f.Open(CURL()));
+    auto t=Clock::now();
+    assert(checkRead(f,65536)==1 && Clock::now()-t<1000ms);
+    waitUntil([&]{return m.attempts>=2;});
+    t=Clock::now();
+    if (i<2) f.Close();
+    else
+    {
+      assert(f.Seek(5*MiB,SEEK_SET)==5*MiB && !m.opened);
+      m.kind=Scenario::Bulk;
+      checkRead(f,65536);
+      assert(m.ranges.back()==5*MiB);
+      f.Close();
+    }
+    maximum=std::max<int64_t>(maximum,std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-t).count());
+    assert(!m.active && m.joins == m.launches && maximum<1250);
+  }
+  std::cout << "PASS one byte then stall, close/seek joins before fd reuse, max host " << maximum << " ms\n";
+}
+
+void model(int packetUs)
+{
+  auto& m = reset(Scenario::Model);
+  m.length=MiB;
+  m.packetUs=packetUs;
+  File f;
+  assert(f.Open(CURL()));
+  checkRead(f,65536);
+  waitUntil([&]{return m.active.load()==0;});
+  while (f.GetPosition()<m.length) checkRead(f,65536);
+  const auto signals=m.wakeRead.load()+m.wakeWrite.load();
+  assert(m.cursor==m.length);
+  f.Close();
+  std::cout << "MODEL " << Variant << " " << MaxCapacity/MiB << " " << packetUs << " "
+            << m.simUs << " " << m.attempts << " " << m.polls << " " << m.delayed << " " << signals << "\n";
+  if (Variant) assert(!m.polls && signals<=3 && !m.high);
+  if (Variant>=2) assert(m.attempts<300 && m.delayed>0);
+}
+
+void pressure()
+{
+  if (Variant!=4) return;
+  auto& m = reset();
+  File f;
+  assert(f.Open(CURL()));
+  checkRead(f,4*KiB);
+  waitUntil([&]{return m.asleep.load()>0;});
+  auto at=m.cursor.load();
+  // Wrap the elapsed tick intentionally. Two 32KiB chunks per busy interval.
+  m.clock += 128;
+  for(int i=0; i<4; ++i) assert(checkRead(f,64*KiB)==64*KiB);
+  waitUntil([&]{return m.cursor>=at+64*KiB && m.asleep.load()>0;});
+  assert(m.cursor==at+64*KiB);
+  at=m.cursor.load();
+  m.clock += 129;
+  assert(checkRead(f,64*KiB)==64*KiB);
+  waitUntil([&]{return m.cursor>=at+64*KiB && m.asleep.load()>0;});
+  assert(m.cursor==at+64*KiB);
+  at=m.cursor.load();
+  // Counter sees spare time. Refill all the way at the first opportunity.
+  m.clock += 129; m.idle += 39;
+  assert(checkRead(f,64*KiB)==64*KiB);
+  waitUntil([&]{return m.cursor>at+128*KiB && m.asleep.load()>0;});
+  assert(m.cursor-f.GetPosition()>MaxCapacity-32*KiB);
+  // Keep the CPU busy and consume all but 240 KiB, simulating a fast skip.
+  m.clock += 160;
+  at=m.cursor.load();
+  assert(f.Seek(at-240*KiB,SEEK_SET)==at-240*KiB);
+  waitUntil([&]{return m.cursor-f.GetPosition()>=768*KiB && m.asleep.load()>0;});
+  assert(m.cursor-f.GetPosition()<800*KiB && m.ranges.size()==1);
+  // Stale sample must release pressure even when no idle was measured.
+  m.clock += 501;
+  checkRead(f,4*KiB);
+  waitUntil([&]{return m.cursor-f.GetPosition()>MaxCapacity-32*KiB && m.asleep.load()>0;});
+  f.Close();
+  std::cout << "PASS busy credit, tick wrap, idle refill, urgent refill, pause recovery\n";
+}
+
+int main()
+{
+  std::mt19937 rng(399);
+  for(auto& b:content) b=static_cast<unsigned char>(rng());
+  std::cout << std::unitbuf;
+  gates();
+  errors();
+  cancels();
+  seekAndBackpressure();
+  pressure();
+  shortReads();
+  model(120);
+  model(340);
+  reset();
+  std::cout << "PASS all mocked checks\n";
+}

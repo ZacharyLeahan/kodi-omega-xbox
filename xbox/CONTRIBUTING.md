@@ -1,6 +1,6 @@
 # Contributing to the original Xbox port
 
-Open Xbox pull requests against `main` in `ZacharyLeahan/xbmc-nxdk`. Describe the user-visible problem and how a reviewer can exercise the change. The [source layout](README.md#source-layout) shows where Xbox code and assets live. Team Kodi’s [contribution guide](../docs/CONTRIBUTING.md) covers coding conventions and contributions intended for upstream Kodi.
+Open Xbox pull requests against `main` in `ZacharyLeahan/kodi-omega-xbox`. Describe the user-visible problem and how a reviewer can exercise the change. The [source layout](README.md#source-layout) shows where Xbox code and assets live. Team Kodi’s [contribution guide](../docs/CONTRIBUTING.md) covers coding conventions and contributions intended for upstream Kodi.
 
 ## Choosing a design reference
 
@@ -24,7 +24,7 @@ For independently authored tools that you have the right to release under MIT, i
 
 ## Upstream Omega check
 
-[Upstream Omega](https://github.com/ZacharyLeahan/xbmc-nxdk/actions/workflows/upstream-omega.yml)
+[Upstream Omega](https://github.com/ZacharyLeahan/kodi-omega-xbox/actions/workflows/upstream-omega.yml)
 runs daily at 09:17 UTC, on pushes to `main` and on manual dispatch. It compares
 the live `xbmc/xbmc:Omega` branch to this fork's `main`. The summary shows Xbox
 commits ahead and Omega commits missing. Only missing Omega commits require a sync.

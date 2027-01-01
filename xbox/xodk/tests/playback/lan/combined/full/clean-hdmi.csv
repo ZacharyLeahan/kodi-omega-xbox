@@ -1,0 +1,2 @@
+capture,sha256,trace,samples,accepted,first,last,unique,unreadable_inside,unexpected_ids,complete_intervals,receipt_agreement,video_timing_valid,median_ms,p95_ms,p99_ms,max_ms,capture_min_ms,capture_max_ms,audio_gaps_ms,rate,holds
+cleanQ5tail,da39be070754617d896d2be810afd64c60a4242b882a943407561b958145312a,,6541,6101,15994,19036,3043,0,0,3041,,1,33.333,33.333,33.333,33.333,16.667,16.667,none,30.0001,2x3041

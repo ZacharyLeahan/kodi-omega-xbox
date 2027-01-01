@@ -1,0 +1,8 @@
+thread,leaf,caller,location,category,samples,self_pct
+0xd0021e58,memcpy,xodk::graphics::gl::(anonymous namespace)::StoreTexels,images.cpp:165,texture_copy,522,11.717
+0xd0379d58,memcpy,emulated_edge_mc_8,,edge_copy,57,1.279
+0xd0379d58,memcpy,WriteToAudioTrack,SDL_audioqueue.c:315,other_copy,4,0.09
+0xd0379d58,memcpy,(no recovered caller),,other_copy,3,0.067
+0xd0021e58,memcpy,memmove,memory_functions.cpp:54,other_copy,3,0.067
+0xd0379d58,memcpy,ff_h2645_extract_rbsp,,other_copy,1,0.022
+0xd0021e58,memcpy,(no recovered caller),,other_copy,1,0.022

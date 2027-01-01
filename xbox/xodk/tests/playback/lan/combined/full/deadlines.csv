@@ -1,0 +1,3 @@
+arm,trace,expected,shown,late,overflow,ordered,apu,apu_drop,missed_ms,first_scan,wrong_phase,extra_blanks,draw_ms,after_draw_debit_ms,worst5_start_s,worst5_rate,worst5_blanks
+fullNB5,007467246e234fa48300baec63d7f8aeb23d3f7f5620ac80e2c8410147f57dd2,19037,19037,0,0,1,0,0,64.0,884.0,5,3,35001.46,-34951.46,556.9667,29.703,303
+allQ5Stack,e52cb526bdced50339ef086d506900963bf35dbd66be79196fddb4aace90779f,19037,19037,0,0,1,0,0,0.0,843.0,0,0,31895.68,-31895.68,0.0,30.0,300

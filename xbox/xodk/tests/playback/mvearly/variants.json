@@ -1,0 +1,57 @@
+{
+  "off": {
+    "source": "e7672053c7114e30e362ec789995851c9b9ec069e9766f9c7df873161e494944",
+    "object": "da12f78e770ae0ce481b5ba665beb5781259267f659f094c1f03ecc359fdb32d",
+    "prefetcht0": 0
+  },
+  "y": {
+    "source": "74dd70ca69286e7afffd465cdbb5b33ca28c041e94c31d4fd7bf190e7e09103f",
+    "object": "5319c27e4c4f3333ee2739f348d38b5889c1cc02432930c15c15f284379a9263",
+    "prefetcht0": 16
+  },
+  "full": {
+    "source": "422db6ee0482bdb6607c4be930b745d9a15a7284b00f7de843cd24feb60e8070",
+    "object": "946829da96030570642badccd110820f9389e5c011c67cf6d4dba63c42fcd52e",
+    "prefetcht0": 32
+  },
+  "thin": {
+    "source": "9660eb71c96e936f724e3bb62ee6235ab7883948890c35c1c8b274497c3cf458",
+    "object": "cbc01b0b930cfaaf9ccab02c435857587481d893c03114ec05c7cc5e13d6cc6a",
+    "prefetcht0": 16
+  },
+  "split": {
+    "source": "94f6ec16c16568b43c163149b7b81d41efe1b6e2a0645e5f3e6c7fbb2f998e19",
+    "object": "09b53a1fa135c3dacaddc45913cac79b1501c7476d424fa13e6ceff277faf36e",
+    "prefetcht0": 32
+  },
+  "luma": {
+    "source": "de0124f8567304f3ce28c6c0ab48637de3f5cf95b96b44c4e859baaa823c8dde",
+    "object": "1e5354d72cdf978901e869438e5b93c7ee989e5d830c38e3ef99ff176975778c",
+    "prefetcht0": 16
+  },
+  "frame": {
+    "source": "a2e2d7582fd09cc78c8db2b531ac0676956e0fb40ceb9b8052ff803ba57f0fc8",
+    "object": "77b8097b2ccbbc37fa4357dbf16eabe8393e0a0788cd40fabab8436ac1e4f9c3",
+    "prefetcht0": 32
+  },
+  "wave": {
+    "source": "5efdaa657be6306e3a77e0bf87e93ab1e75f09ba4aa546b118f7284af7330136",
+    "object": "c6199732a54baa7b9ccd6a3b7226000ca959627499eb505832ce88ba460e7138",
+    "prefetcht0": 32
+  },
+  "fresh": {
+    "source": "2193fed8275e54a354a711b0b7dd485721642d3eecd3995c2d01502aa5fea4f8",
+    "object": "a30951e7ef80e8136b90929fd4c38c03dabc22505712eeb6188cea2d832c8e50",
+    "prefetcht0": 32
+  },
+  "smart": {
+    "source": "821e7a7ecb3c8d127c90696799f2caaaf80564dee0fc6f53688b97926fb8295a",
+    "object": "ce6142c7b7569f73ab6cf68d8e9af428d15fec2d57cc0fe6019d778a81beec6f",
+    "prefetcht0": 32
+  },
+  "allmb": {
+    "source": "82828b497e68a8f4b94afe76951db8e26b6d84c80f1bb859becf2506215df996",
+    "object": "cac9bfd614a465617af1ec0bf30225c9a19ae63ef21372389b775e170861524f",
+    "prefetcht0": 64
+  }
+}

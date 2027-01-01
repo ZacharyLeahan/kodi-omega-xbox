@@ -1,0 +1,272 @@
+{
+  "top_functions": [
+    [
+      "memcpy",
+      598
+    ],
+    [
+      "xbox_prefetch_mb",
+      252
+    ],
+    [
+      "ult_put_h264_chroma_mc8_rnd_mmx.next2drow",
+      167
+    ],
+    [
+      "xb_fill_decode_caches",
+      166
+    ],
+    [
+      "uput_h264_qpel16_mc00_mmxext",
+      155
+    ],
+    [
+      "xbox_bi",
+      138
+    ],
+    [
+      "ult_put_h264_qpel8_h_lowpass_l2_mmxext.loop",
+      138
+    ],
+    [
+      "ff_h264_decode_mb_cabac",
+      125
+    ],
+    [
+      "ult_put_h264_qpel8or16_v_lowpass_op_mmxext",
+      111
+    ],
+    [
+      "ff_h264_pred_direct_motion",
+      109
+    ],
+    [
+      "get_cabac_inline_x86",
+      108
+    ],
+    [
+      "ult_put_h264_chroma_mc8_rnd_mmx.next1drow",
+      107
+    ],
+    [
+      "ult_put_h264_qpel8or16_hv1_lowpass_op_mmxext",
+      107
+    ],
+    [
+      "mc_dir_part",
+      104
+    ],
+    [
+      "..@7161.branch_instr",
+      104
+    ],
+    [
+      "ult_put_h264_qpel8or16_hv2_lowpass_op_mmxext.loop",
+      93
+    ],
+    [
+      "..@3341.branch_instr",
+      85
+    ],
+    [
+      "uput_h264_qpel16_mc10_mmxext",
+      84
+    ],
+    [
+      "uput_h264_qpel16_mc30_mmxext",
+      82
+    ],
+    [
+      "ult_put_h264_chroma_mc8_rnd_mmx.next4rows",
+      78
+    ],
+    [
+      "hl_decode_mb_simple_8",
+      70
+    ],
+    [
+      "uput_h264_qpel16_mc20_mmxext",
+      67
+    ],
+    [
+      "write_back_motion_list",
+      60
+    ],
+    [
+      "fill_decode_neighbors",
+      58
+    ]
+  ],
+  "category_samples": {
+    "other": 1168,
+    "qpel": 910,
+    "texture_copy": 522,
+    "chroma_mc": 469,
+    "cabac": 336,
+    "prefetch": 278,
+    "other_mc": 190,
+    "fill_caches": 174,
+    "weight": 162,
+    "edge_copy": 64,
+    "graphics": 56,
+    "idct": 51,
+    "mallinfo": 39,
+    "tls": 15,
+    "other_copy": 11,
+    "deblock": 3,
+    "stream_copy": 1
+  },
+  "thread_samples": {
+    "0xd037ddd8": 3716,
+    "0xd0021e58": 703,
+    "0xd037c018": 20,
+    "0xd037d798": 5,
+    "0xd037d018": 4,
+    "0xd0276a38": 1
+  },
+  "copy_samples": 598,
+  "copy_callers": [
+    {
+      "tid": "0xd0021e58",
+      "leaf": "memcpy",
+      "caller": "xodk::graphics::gl::(anonymous namespace)::StoreTexels",
+      "location": "images.cpp:165",
+      "n": 522
+    },
+    {
+      "tid": "0xd037ddd8",
+      "leaf": "memcpy",
+      "caller": "emulated_edge_mc_8",
+      "location": "",
+      "n": 64
+    },
+    {
+      "tid": "0xd037ddd8",
+      "leaf": "memcpy",
+      "caller": "WriteToAudioTrack",
+      "location": "SDL_audioqueue.c:315",
+      "n": 4
+    },
+    {
+      "tid": "0xd037ddd8",
+      "leaf": "memcpy",
+      "caller": "xodk::input::xid::(anonymous namespace)::ReadCompleted",
+      "location": "driver.cpp:184",
+      "n": 3
+    },
+    {
+      "tid": "0xd037ddd8",
+      "leaf": "memcpy",
+      "caller": "KODI::Xbox::YouTube::(anonymous namespace)::Lane::Packet",
+      "location": "xodk\\application\\addons\\YouTubeStream.cpp:126",
+      "n": 1
+    },
+    {
+      "tid": "0xd037d798",
+      "leaf": "memcpy",
+      "caller": "memmove",
+      "location": "memory_functions.cpp:54",
+      "n": 1
+    },
+    {
+      "tid": "0xd0021e58",
+      "leaf": "memcpy",
+      "caller": "xodk::input::xid::(anonymous namespace)::ReadCompleted",
+      "location": "driver.cpp:184",
+      "n": 1
+    },
+    {
+      "tid": "0xd037ddd8",
+      "leaf": "memcpy",
+      "caller": "(no recovered caller)",
+      "location": "",
+      "n": 1
+    },
+    {
+      "tid": "0xd0021e58",
+      "leaf": "memcpy",
+      "caller": "(no recovered caller)",
+      "location": "",
+      "n": 1
+    }
+  ],
+  "periodic_heap": {
+    "brackets": 5,
+    "scheduled": 3,
+    "mean_ms": 24.8535,
+    "min_ms": 24.833,
+    "max_ms": 24.885,
+    "mallinfo_hits": 39,
+    "endframenow_hits": 39
+  },
+  "pmc_aggregate": null,
+  "deeper_indicator_samples": 903,
+  "capture": "ox25stalls.xprof",
+  "capture_sha256": "3e41534dca15193b36030c6b4ef44c451c6c36f146ad2c059d44e617edc24e10",
+  "cpu_samples": 4449,
+  "hz": 500,
+  "stack_cut": 19,
+  "stack_scan": 20,
+  "dropped": 0,
+  "sampler": "title",
+  "kernel": "0.6.11-BETA+kfd",
+  "pmc_supported": "1",
+  "pmc_events": [
+    "RESOURCE_STALLS",
+    "PARTIAL_RAT_STALLS"
+  ],
+  "pmc_totals": [
+    2879710101,
+    268519659
+  ],
+  "timeline": {
+    "marker_intervals": 271,
+    "interval_mean_ms": 46.8163,
+    "budget_ms": 40.0,
+    "sample_window_start_ms": 2852.2128,
+    "sample_window_end_ms": 11881.1657,
+    "num_sample_full": 179,
+    "num_dense": 176,
+    "num_switch_full": 198,
+    "switch_discontinuities": 0,
+    "main_tid": "0xd0021e58",
+    "worker_tid": "0xd037ddd8",
+    "longest_sample_gap_ms": 42.9962,
+    "mean_gpu_wait_interval_ms": 0.4866,
+    "gpu_busy_pct": 27.669
+  },
+  "binary": {
+    "symbol_image": "cDeepColorLayout1344.exe",
+    "symbol_sha256": "abedc70cf62632cc15672b58c5b32cbef3bf18e1eda5b3bd0008ccd40d3f926b",
+    "title_eip_samples": 4420,
+    "unique_title_eips": 1912,
+    "xbe_image": "cDeepColorLayout1344.xbe",
+    "xbe_sha256": "b365602860648333e186aed27d07923460e0ac358d9ef8865442a0c8ad043824",
+    "same_eip_bytes": 1912,
+    "code_sections_equal": true,
+    "llvm_name_resolved_samples": 4420,
+    "llvm_leaf_name_matches": 4410,
+    "static_copy_calls": [
+      {
+        "caller": "__ZN4xodk8graphics2gl12_GLOBAL__N_111StoreTexelsERNS1_13TextureObjectERKNS1_11ImageRegionERKNS2_9TexelViewE",
+        "call_site": "0x00c8b80c",
+        "instruction": "calll\t0xa94460 <_memcpy>"
+      },
+      {
+        "caller": "_emulated_edge_mc_8",
+        "call_site": "0x00e8b749",
+        "instruction": "calll\t0xa94460 <_memcpy>"
+      },
+      {
+        "caller": "_emulated_edge_mc_8",
+        "call_site": "0x00e8b779",
+        "instruction": "calll\t0xa94460 <_memcpy>"
+      },
+      {
+        "caller": "_emulated_edge_mc_8",
+        "call_site": "0x00e8b879",
+        "instruction": "calll\t0xa94460 <_memcpy>"
+      }
+    ]
+  }
+}

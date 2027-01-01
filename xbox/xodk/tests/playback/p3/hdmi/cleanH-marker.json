@@ -1,0 +1,1 @@
+{"capture_frames": 1621, "valid_transitions": 479, "unique": 480, "expected": 480, "missing": [], "first": [94, 0], "last": [1362, 479], "ambiguous_or_out_of_range": 0, "backward": 0, "nominal_span_s": 21.133333333333333}

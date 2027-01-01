@@ -1,0 +1,90 @@
+diff --git a/xbmc/cores/XboxMP4.cpp b/xbmc/cores/XboxMP4.cpp
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -310,6 +310,36 @@
+ }
+ #endif
+ 
++namespace {
++struct Marker {
++  int pts,bytes,outPts,outType;
++  unsigned startMs,endMs,cycles,queue;
++};
++struct FrameLog {
++  Marker packets[3600],draws[3600];
++  unsigned count, drawn;
++  int lastPts,lastType;
++  unsigned long long start;
++};
++FrameLog markers;
++inline unsigned long long ticksP3() {
++  unsigned lo,hi;
++  asm volatile("rdtsc":"=a"(lo),"=d"(hi)::"memory");
++  return (static_cast<unsigned long long>(hi)<<32)|lo;
++}
++struct FinishTrace {
++  FinishTrace(){ markers.count=markers.drawn=0; markers.start=ticksP3(); }
++  ~FinishTrace(){
++    if (auto* f=std::fopen("Q:\\h264.bin","wb")){
++      unsigned head[]={markers.count,markers.drawn,TickMs(),unsigned((ticksP3()-markers.start)>>12)};
++      std::fwrite(head,sizeof(head),1,f);
++      std::fwrite(markers.packets,sizeof(Marker),markers.count,f);
++      std::fwrite(markers.draws,sizeof(Marker),markers.drawn,f);
++      std::fclose(f);
++    }
++  }
++};
++}
+ int CXboxMP4::Decode(CXboxPlaybackHost& p, bool video, const AVPacket* packet, double minimumPts)
+ {
+   auto* codec = video ? m_video : m_audio;
+@@ -317,6 +347,7 @@
+   if (rc < 0) return rc;
+   auto* stream = m_format->streams[video ? m_videoIndex : m_audioIndex];
+   while ((rc = avcodec_receive_frame(codec, m_frame)) >= 0) {
++    if(video){markers.lastPts=int(m_frame->best_effort_timestamp); markers.lastType=int(m_frame->pict_type);}
+     // AVI may omit presentation timestamps for reordered MPEG-4 pictures.
+     if (video) {
+       if (m_frame->best_effort_timestamp == AV_NOPTS_VALUE)
+@@ -481,8 +512,10 @@
+ FilmEvent filmEvents[5000];
+ unsigned filmCount;
+ }
++
+ bool CXboxMP4::DrawPlanar(float x, float y, float width, float height, unsigned alpha)
+ {
++  unsigned drawMs=TickMs(); auto drawStamp=ticksP3();
+   XboxPlanarPicture picture{};
+   if (m_pending)
+   {
+@@ -506,6 +539,8 @@
+   }
+   if (ok && m_pending)
+   {
++    if(markers.drawn<3600)
++      markers.draws[markers.drawn++]={int(m_pending->best_effort_timestamp),m_pending->linesize[0],0,int(m_pending->pict_type),drawMs,TickMs(),unsigned(ticksP3()-drawStamp),unsigned(m_timed.size())};
+     if (!m_stream && filmCount<5000)
+       filmEvents[filmCount++]={int(m_pending->best_effort_timestamp),TickMs()};
+     PictureReady().Reset();
+@@ -535,6 +570,7 @@
+   bool emptyBefore = false;
+   std::chrono::steady_clock::duration videoTime{}, audioTime{}, presentTime{};
+ 
++  FinishTrace finishTrace;
+   filmCount=0;
+   unsigned filmZero=TickMs(), lowMem=~0u;
+   auto cpuZero=xodk::console::system::GetProcessorTimes();
+@@ -660,7 +696,13 @@
+           m_video->skip_frame = behind ? AVDISCARD_NONREF : AVDISCARD_DEFAULT;
+         }
+ #endif
++        markers.lastPts=-1; markers.lastType=0;
++        unsigned ms=TickMs();
++        auto stamp=ticksP3();
+         rc = Decode(p, true, m_packet, start);
++        auto cycles=unsigned(ticksP3()-stamp);
++        if(markers.count<3600)
++          markers.packets[markers.count++]={int(m_packet->pts),m_packet->size,markers.lastPts,markers.lastType,ms,TickMs(),cycles,unsigned(m_pictures.size())};
+         videoTime += Clock::now() - beforeDecode;
+       } else if (m_packet->stream_index == m_audioIndex) {
+         const auto beforeSamples = p.m_audioSamples;

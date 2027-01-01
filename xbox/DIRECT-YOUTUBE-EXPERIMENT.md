@@ -1,6 +1,10 @@
 # YouTube discovery and streaming in Watch
 
-Open **Watch > YouTube** in the FFmpeg-enabled XODK experiment. Omega fetches videos directly in C++. No Invidious server, Python, sign-in or additional installation is required.
+**Experimental availability.** In the [January 1 physical comparison](xodk/tests/playback/integration/results/README.md#companion-tests), both main and the candidate could read local subscriptions but failed anonymous search and play before a stream opened. The clock appeared stale. No single cause was isolated.
+
+Both playback build modes schedule one HTTPS range at a time for the audio and video queues. See the [hardware retest](YOUTUBE-RESOLUTION-TRIALS.md#network-retest-on-hardware), [load test](xodk/tests/network/README.md), [MCP actions](MCP-SKILLS-SPEC.md#youtube-in-watch) and [FourthTube and ThirdTube credits](LICENSE-CREDITS.md#youtube-in-watch).
+
+Open **Watch > YouTube** in the FFmpeg-enabled XODK experiment. Omega fetches videos directly in C++. The built-in client uses anonymous requests and needs no Invidious server or Python installation. YouTube can still [require sign-in](xodk/tests/playback/stream/status.md) or withhold a usable stream. The ordinary player requests 240p. Higher selections in the [resolution study](YOUTUBE-RESOLUTION-TRIALS.md) were laboratory builds.
 
 - **From your channels** alternates recent uploads from subscriptions saved on this Xbox. It skips unavailable channels. **Trending in Gaming** uses video cards from YouTube's US Gaming page. This is a snapshot of the page, with no ranking computed by Omega.
 - Press **A** to play, **X** for the channel, **Y** for related videos or **B** to go back. White also offers Channel and Related. Move up for **Search** or **Channels**. On a channel page, Up selects **Subscribe** or **Unsubscribe**.
@@ -48,6 +52,8 @@ XBE SHA-256 `7ba128a446cfa03e8861eba6bf585b64bdc75a7e1391d1066e9135be82275897`. 
 This is direct protocol testing. Physical hardware, external tunnels and natural-language agent routing are unverified. The interactive [Muse client](tools/muse-smoke.py) allows the six read-only YouTube actions. The separate live test explicitly exercises playback.
 
 ## How playback works
+
+See the [emulator-only resolution trials](YOUTUBE-RESOLUTION-TRIALS.md) for source quality experiments above 240p.
 
 - [Discovery](xodk/application/addons/YouTubeFeeds.cpp) bounds responses from the mobile search, browse and next endpoints. [Playback](xodk/application/addons/YouTubeStream.cpp) uses the selected video ID. The list shows up to 25 unique results from one page with duration, title and channel. Availability is checked on selection.
 - [Transport](xodk/application/addons/YouTubeProbe.h) uses verified HTTPS, a Kodi user agent, the MWEB search profile and IOS_PRODUCER player profile. The player request and range strategy were informed by [FourthTube at 347690c](https://github.com/erievs/FourthTube/blob/347690c7e32d5da364b1b363f22ae36932b7f81b/source/youtube_parser/video.cpp). Omega requests the returned HTTPS media URLs directly without changing signatures. No account, API key or cookies. These interfaces are undocumented and may change.

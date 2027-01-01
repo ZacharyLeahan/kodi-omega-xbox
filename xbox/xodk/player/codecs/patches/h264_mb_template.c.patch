@@ -1,0 +1,11 @@
+--- a/libavcodec/h264_mb_template.c
++++ b/h264_mb_template.c
+@@ -60,2 +60,6 @@
+-    h->vdsp.prefetch(dest_y  + (sl->mb_x & 3) * 4 * sl->linesize   + (64 << PIXEL_SHIFT), sl->linesize,       4);
+-    h->vdsp.prefetch(dest_cb + (sl->mb_x & 7)     * sl->uvlinesize + (64 << PIXEL_SHIFT), dest_cr - dest_cb, 2);
++    if (!PIXEL_SHIFT && !chroma422) {
++        xbox_prefetch_mb(dest_y, dest_cb, dest_cr, mb_x, sl->linesize, sl->uvlinesize);
++    } else {
++        h->vdsp.prefetch(dest_y  + (sl->mb_x & 3) * 4 * sl->linesize   + (64 << PIXEL_SHIFT), sl->linesize,       4);
++        h->vdsp.prefetch(dest_cb + (sl->mb_x & 7)     * sl->uvlinesize + (64 << PIXEL_SHIFT), dest_cr - dest_cb, 2);
++    }

@@ -1,0 +1,11 @@
+{
+  "codec_id": 16,
+  "bits_per_raw_sample": 580,
+  "lowres": 636,
+  "idct_algo": 572,
+  "AV_CODEC_ID_H264": 27,
+  "AV_CODEC_ID_MPEG4": 12,
+  "AV_CODEC_ID_MPEG2VIDEO": 2,
+  "FF_IDCT_XVID": 14,
+  "slots": 357
+}

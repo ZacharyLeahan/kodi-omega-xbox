@@ -1,0 +1,57 @@
+group,symbol,address,elements,element_bytes,payload_bytes
+XYZ gamma,_xyzgamma_tab,20577216,4096,2,8192
+XYZ gamma,_rgbgamma_tab,20585408,65536,2,131072
+XYZ gamma,_rgbgammainv_tab,20716480,4096,2,8192
+XYZ gamma,_xyzgammainv_tab,20724672,65536,2,131072
+MPEG-4 RL,_mpeg4_init_static.rl_vlc_table.173,20927872,34304,4,137216
+MS MPEG-4 VLC,_msmpeg4_decode_init_static.vlc_buf,21081892,14712,4,58848
+MS MPEG-4 VLC,_msmpeg4_decode_init_static.rl_vlc_table.29,21149940,30080,4,120320
+MS MPEG-4 VLC,_msmpeg4_decode_init_static.rl_vlc_table.30,21270260,30784,4,123136
+IntraX8,_x8_vlc_init.vlc_buf,21629478,28150,4,112600
+MPEG audio,_ff_table_4_3_exp,21825521,32828,1,32828
+MPEG audio,_ff_table_4_3_value,21858352,32828,4,131312
+transform,_ff_tx_tab_8_float,22047888,3,4,12
+transform,_ff_tx_tab_16_float,22047904,5,4,20
+transform,_ff_tx_tab_32_float,22047936,9,4,36
+transform,_ff_tx_tab_64_float,22047984,17,4,68
+transform,_ff_tx_tab_128_float,22048064,33,4,132
+transform,_ff_tx_tab_256_float,22048208,65,4,260
+transform,_ff_tx_tab_512_float,22048480,129,4,516
+transform,_ff_tx_tab_1024_float,22049008,257,4,1028
+transform,_ff_tx_tab_2048_float,22050048,513,4,2052
+transform,_ff_tx_tab_4096_float,22052112,1025,4,4100
+transform,_ff_tx_tab_8192_float,22056224,2049,4,8196
+transform,_ff_tx_tab_16384_float,22064432,4097,4,16388
+transform,_ff_tx_tab_32768_float,22080832,8193,4,32772
+transform,_ff_tx_tab_65536_float,22113616,16385,4,65540
+transform,_ff_tx_tab_131072_float,22179168,32769,4,131076
+transform,_ff_tx_tab_8_double,22310400,3,8,24
+transform,_ff_tx_tab_16_double,22310432,5,8,40
+transform,_ff_tx_tab_32_double,22310480,9,8,72
+transform,_ff_tx_tab_64_double,22310560,17,8,136
+transform,_ff_tx_tab_128_double,22310704,33,8,264
+transform,_ff_tx_tab_256_double,22310976,65,8,520
+transform,_ff_tx_tab_512_double,22311504,129,8,1032
+transform,_ff_tx_tab_1024_double,22312544,257,8,2056
+transform,_ff_tx_tab_2048_double,22314608,513,8,4104
+transform,_ff_tx_tab_4096_double,22318720,1025,8,8200
+transform,_ff_tx_tab_8192_double,22326928,2049,8,16392
+transform,_ff_tx_tab_16384_double,22343328,4097,8,32776
+transform,_ff_tx_tab_32768_double,22376112,8193,8,65544
+transform,_ff_tx_tab_65536_double,22441664,16385,8,131080
+transform,_ff_tx_tab_131072_double,22572752,32769,8,262152
+transform,_ff_tx_tab_8_int32,22835152,3,4,12
+transform,_ff_tx_tab_16_int32,22835168,5,4,20
+transform,_ff_tx_tab_32_int32,22835200,9,4,36
+transform,_ff_tx_tab_64_int32,22835248,17,4,68
+transform,_ff_tx_tab_128_int32,22835328,33,4,132
+transform,_ff_tx_tab_256_int32,22835472,65,4,260
+transform,_ff_tx_tab_512_int32,22835744,129,4,516
+transform,_ff_tx_tab_1024_int32,22836272,257,4,1028
+transform,_ff_tx_tab_2048_int32,22837312,513,4,2052
+transform,_ff_tx_tab_4096_int32,22839376,1025,4,4100
+transform,_ff_tx_tab_8192_int32,22843488,2049,4,8196
+transform,_ff_tx_tab_16384_int32,22851696,4097,4,16388
+transform,_ff_tx_tab_32768_int32,22868096,8193,4,32772
+transform,_ff_tx_tab_65536_int32,22900880,16385,4,65540
+transform,_ff_tx_tab_131072_int32,22966432,32769,4,131076

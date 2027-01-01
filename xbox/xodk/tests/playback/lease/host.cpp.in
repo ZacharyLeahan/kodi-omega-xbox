@@ -1,0 +1,354 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// The fixture supplies a simulated command stream and GL object registry.
+// The adapter, binder policy, ring, buffer implementation and decision path
+// are extracted by host.py. No GPU instructions run in this test.
+// Generated SDK routines copyright 2026 XODK contributors, MIT license.
+#include <algorithm>
+#include <unordered_map>
+#include <memory>
+#include <string>
+#include <deque>
+#include <iostream>
+#include <limits>
+@BUFFER_STUB@
+@SURFACE@
+using GLuint = unsigned;
+constexpr unsigned GL_TEXTURE_2D=1, GL_LUMINANCE8=2, GL_NO_ERROR=0;
+namespace xodk::graphics::gpu {
+// Record the two-method command without completing it. The fixture specifies
+// when the semaphore changed, independently of InsertFence and swap order.
+uint32_t completed{};
+struct Driver{
+ uint32_t lastFence{};
+ void* dmaBuffer8=&completed;
+ unsigned ownerCount=1;
+ bool running=true;
+} driver;
+auto& issued=driver.lastFence;
+auto& acquired=driver.ownerCount;
+enum {FENCE_WORDS=4,NV097_SET_SEMAPHORE_OFFSET=1,NV097_BACK_END_WRITE_SEMAPHORE_RELEASE=2};
+struct PushBuffer{
+ unsigned methods{};
+ PushBuffer& Method(unsigned m,uint32_t value){
+  assert(++methods==m);
+  assert(m==1? value==0 : value!=0 && value==(issued==UINT32_MAX ? 1 : issued+1));
+  return *this;
+ }
+};
+PushBuffer Reserve(unsigned n){assert(n==4 && acquired && driver.running);return {};}
+void EndPush(PushBuffer& p){assert(p.methods==2);}
+void FreeMemory(void*){assert(false);}
+void FreeMemoryAfter(void*,uint32_t){assert(false);}
+@DRIVER@
+}
+namespace xodk::runtime::memory {
+uintptr_t GetPhysicalAddress(const void* p) {return 0x100000u+(reinterpret_cast<uintptr_t>(p)&4095);}
+}
+namespace xodk::graphics::gl {
+enum class Storage{L8,OTHER,INDEX8};
+enum class BaseFormat{LUMINANCE};
+struct TextureLevel{
+ bool defined=false; int width=0,height=0,depth=0,border=0; unsigned internalFormat=0;
+ BaseFormat base{}; Storage storage{}; bool compressed=false;
+};
+struct TextureStorage{
+ uint8_t* memory{}; bool borrowed=false; Storage format{}; bool swizzled=true;
+ unsigned width=0,height=0,depth=0,levelCount=0,faces=1,pitch=0;
+ size_t bytes=0,faceBytes=0;
+};
+struct GpuUse{bool pending{};uint32_t fence{};};
+struct Palette{void* memory{};};
+struct TextureObject {
+ GLuint name=0,target=GL_TEXTURE_2D;
+ TextureStorage storage{}; GpuUse use{},paletteUse{}; Palette palette{};
+ TextureLevel levels[1][1]; bool drawnInto{};
+ struct CompletenessMemo{const uint8_t* memory{};} completeness;
+ struct StageMemo{const uint8_t* memory{};} stage;
+};
+constexpr unsigned GL_TEXTURE=3;
+struct Attachment{TextureObject* texture{};unsigned type=GL_TEXTURE;};
+struct FB{Attachment attachments[3];};
+struct FBO{std::unordered_map<unsigned,std::unique_ptr<FB>> framebuffers;FB* bound{};};
+struct TextureUnit{TextureObject* bound[5]{};};
+using FramebufferObject=FB;
+enum class Dirty {TEXTURE_UNITS,TEXTURE_MATRICES};
+unsigned frees{},flushes{},dirty{};
+struct Context{
+ void MarkDirty(Dirty){++dirty;}
+ unsigned error{};
+ struct Objects {
+  std::unordered_map<GLuint,std::unique_ptr<TextureObject>> textures;
+  TextureObject* stageTextures[4]{};
+  std::vector<GpuUse*> pendingUses;
+  std::vector<TextureObject*> backBufferTextures;
+  Palette sharedPalette{};
+  GpuUse sharedPaletteUse{};
+ } objects;
+ struct State{struct S{TextureUnit units[4]; bool sharedPalette{};} texture;} state;
+ std::unique_ptr<FBO> framebuffers;
+} context;
+bool haveGL=true;
+Context* CurrentContext(){return haveGL ? &context : nullptr;}
+namespace debug::output{void Print(const char*){assert(false);}}
+void InvalidateCombinerSetups(Context&){}
+void SurfaceChanged(Context&){assert(false);}
+uint32_t textureLevelGeneration=0;
+@FREE@
+}
+using namespace xodk::graphics::gl;
+namespace gpu=xodk::graphics::gpu;
+@BINDER@
+@ADAPTER@
+@PICTURE@
+unsigned nextName=0;
+bool failAttach=false,failDraw=false;
+struct CXboxPlanarVideo {
+ GLuint m_planes[3]{};
+ bool ordinary{};
+ bool Allocated() const{return m_planes[0]!=0;}
+ bool Attach(const XboxPlanarPicture& p) {
+  if(!Allocated()){
+   for(auto& name:m_planes){
+    name=++nextName;
+    auto t=std::make_unique<TextureObject>();t->name=name;
+    context.objects.textures[name]=std::move(t);
+   }
+  }
+  if(failAttach)return false;
+  return XboxBindVideoPlanes(m_planes,p.data,p.linesize,p.width,p.height);
+ }
+ @METHOD@
+ bool Draw(const XboxPlanarPicture* p,float,float,float,float,unsigned) {
+  auto& o=context.objects;
+  std::fill_n(o.stageTextures,4,nullptr);
+  if(p){ordinary=true;return true;}
+  if(ordinary)return true;
+  assert(Allocated());
+  for(int i=0;i<3;++i){
+   auto& t=*o.textures.at(m_planes[i]);assert(t.storage.memory && t.storage.borrowed);
+   t.completeness.memory=t.stage.memory=t.storage.memory;
+   o.stageTextures[i]=&t;
+  }
+  MarkTexturesUsed(context);
+  return !failDraw;
+ }
+};
+@RING@
+namespace ma { enum {DETOUR,MICROS};unsigned data[2]{}; }
+XboxPlanarPicture Pic(AVFrame* f){
+ XboxPlanarPicture p{};
+ if(f){p.width=f->width;p.height=f->height;
+  std::copy_n(f->data,3,p.data);std::copy_n(f->linesize,3,p.linesize);}
+ return p;
+}
+constexpr bool retiring=@RETIRING@;
+struct Player {
+ AVCodecContext c{};
+ XboxSurfaceBank bank{};
+ XboxSurfaceBank* m_bank=&bank;
+ XboxVideoRing m_ring{};
+ CXboxPlanarVideo m_planar{};
+ bool m_displayDirect=false;
+ Player(){
+  c.codec_id=AV_CODEC_ID_MPEG4;c.pix_fmt=AV_PIX_FMT_YUV420P;c.opaque=&bank;
+  context=Context{};nextName=0;frees=0;flushes=0;gpu::completed=gpu::issued=0;
+  ma::data[0]=ma::data[1]=0;
+ }
+ ~Player(){
+  // Model the existing shutdown drain, never unref a live in-flight reader.
+  gpu::completed=gpu::issued;
+  context=Context{};
+  for(auto& v:m_ring.sets)av_buffer_unref(&v.held);
+ }
+ AVFrame* Decode(){
+  auto* f=new AVFrame{};f->format=AV_PIX_FMT_YUV420P;f->width=1280;f->height=720;
+  assert(!XboxGetSurface(&c,f,0));
+  // No outstanding mapping may be overwritten by a recycled surface.
+  if(bank.Match(f))for(auto& v:m_ring.sets)if(v.held)assert(v.held->data!=f->buf[0]->data);
+  return f;
+ }
+ bool Draw(AVFrame* m_pending){
+  float x=0,y=0,width=1280,height=720;unsigned alpha=255;
+  XboxPlanarPicture picture=Pic(m_pending);
+  std::array<bool,3> live{};
+  for(unsigned i=0;i<3;++i) live[i]=m_ring.sets[i].held!=nullptr;
+@CORE@
+  for(unsigned i=0;i<3;++i)if(live[i] && !m_ring.sets[i].held)frees+=3;
+  if(direct){
+   auto& current=m_ring.sets[m_ring.current];
+   const auto before=current.fence;
+   const auto next=FenceUses(context); // SDK context.cpp inserts one on swap
+   assert(next!=before);
+   for(auto n:current.texture.m_planes) {
+    auto& use=context.objects.textures.at(n)->use;
+    assert(!use.pending && use.fence==before && before);
+   }
+  }
+  assert(ok);
+  if(m_pending){av_buffer_unref(&m_pending->buf[0]);delete m_pending;}
+  for(auto& v:m_ring.sets){
+   if(!v.texture.Allocated())continue;
+   for(auto n:v.texture.m_planes){
+    const auto& t=*context.objects.textures.at(n);const auto& s=t.storage;
+    if(v.held){
+      assert(s.memory>=v.held->data && s.memory+s.bytes<=v.held->data+v.held->size);
+      assert(s.borrowed && t.levels[0][0].defined);
+    } else{
+      assert(!s.memory && !s.borrowed && !t.stage.memory && !t.completeness.memory);
+      assert(!t.levels[0][0].defined);
+    }
+   }
+  }
+  return direct;
+ }
+};
+void guards(){
+ Player m;
+ auto* f=m.Decode();auto* keep=av_buffer_ref(f->buf[0]);assert(keep);
+ assert(m.Draw(f));
+ auto& a=m.m_ring.sets[0];
+ auto& o=context.objects;
+ auto& t=*o.textures.at(a.texture.m_planes[2]);
+ const auto fence=a.fence;
+ auto reject=[&](uint32_t id){
+  const bool expected=t.storage.borrowed;
+  assert(!XboxRetireVideoPlanes(a.texture.m_planes,a.held->data,a.held->size,id));
+  assert(frees==0);
+  for(auto n:a.texture.m_planes){
+   auto& obj=*o.textures.at(n);
+   assert((obj.storage.borrowed==(&obj==&t?expected:true)) && obj.storage.memory && obj.stage.memory && obj.completeness.memory);
+  }
+ };
+ reject(fence);
+ gpu::completed=fence;
+ reject(fence); // still the active emitted stage
+ std::fill_n(o.stageTextures,4,nullptr);
+ reject(0);reject(fence+1);
+ haveGL=false;reject(fence);haveGL=true;
+ gpu::acquired=false;reject(fence);gpu::acquired=true;
+ t.use.pending=true;reject(fence);t.use.pending=false;
+ t.use.fence=fence+1;reject(fence);t.use.fence=fence;
+ o.pendingUses.push_back(&t.use);reject(fence);o.pendingUses.clear();
+ o.backBufferTextures.push_back(&t);reject(fence);o.backBufferTextures.clear();
+ context.state.texture.units[3].bound[4]=&t;reject(fence);context.state.texture.units[3].bound[4]=nullptr;
+ t.storage.borrowed=false;reject(fence);t.storage.borrowed=true;
+ t.storage.bytes--;reject(fence);t.storage.bytes++;
+ auto* mem=t.storage.memory;t.storage.memory=a.held->data;reject(fence);t.storage.memory=mem;
+ auto& fb=context.framebuffers;fb=std::make_unique<FBO>();
+ fb->framebuffers[4]=std::make_unique<FB>();fb->framebuffers[4]->attachments[2].texture=&t;
+ reject(fence);fb->framebuffers.clear();
+ FB bound;bound.attachments[0].texture=&t;fb->bound=&bound;reject(fence);fb->bound=nullptr;
+ t.palette.memory=&t;reject(fence);t.palette.memory=nullptr;
+ // The actual decision path must retain the current reader even if the
+ // active stage was flushed between redraws. A pause extends its fence.
+ for(int i=0;i<11;++i){
+  auto prev=a.fence;
+  gpu::completed=prev;
+  assert(m.Draw(nullptr));assert(a.fence>prev && a.held && frees==0);
+ }
+ // New draw while prior redraw unconfirmed. Holding another reference
+ // prevents recycling even after its GL storage has been detached.
+ auto* slot=static_cast<XboxDmaSlot*>(av_buffer_get_opaque(keep));
+ assert(m.Draw(m.Decode()));assert(a.held && !frees);
+ gpu::completed=a.fence;
+ assert(m.Draw(m.Decode()));
+ if(retiring){
+  assert(!a.held && a.fence==0 && frees==3);
+  assert(slot->refs.load()==2 && !slot->TryAcquire());
+  av_buffer_unref(&keep);
+  assert(slot->refs.load()==1);
+  auto* again=m.Decode();
+  assert(m.bank.Match(again)==slot);
+  assert(m.Draw(again));
+  assert(nextName==9 && a.held && a.fence && a.held->data==slot->raw);
+ }else av_buffer_unref(&keep);
+ puts("PASS unpassed and zero fence, pending, stage, binding, FBO, alias, all-or-none detach, pause, clone and rebind");
+}
+
+void failures(){
+ Player m;
+ for(int i=0;i<3;++i)assert(m.Draw(m.Decode()));
+ assert(!m.Draw(m.Decode())); // saturated ring, CPU upload
+ assert((ma::data[ma::DETOUR]>>16)==1 && !m.m_displayDirect);
+ assert(!m.Draw(nullptr)); // paused CPU path
+ for(auto& v:m.m_ring.sets)assert(v.held);
+ gpu::completed=gpu::issued;
+ auto& current=m.m_ring.sets[m.m_ring.current];auto* hold=current.held;
+ failAttach=true;
+ assert(!m.Draw(m.Decode()));
+ failAttach=false;
+ assert(current.held==hold && !m.Draw(nullptr));
+ if(retiring) assert(frees==6); // two idle inactive sets, never the current one
+ failDraw=true;assert(!m.Draw(m.Decode()));failDraw=false;
+ assert(!m.Draw(nullptr));
+ auto* pending=m.Decode();
+ auto* saved=pending->buf[0];pending->buf[0]=av_buffer_allocz(saved->size+127);
+ assert(pending->buf[0]); // force ordinary fallback, no stale borrow
+ av_buffer_unref(&saved);
+ for(int i=0;i<3;++i) pending->data[i]=pending->buf[0]->data;
+ assert(!m.Draw(pending) && (ma::data[ma::DETOUR]&65535)==1);
+ assert(!m.Draw(nullptr));
+ gpu::completed=gpu::issued;
+ assert(m.Draw(m.Decode()));
+ assert(m.m_displayDirect);
+ puts("PASS busy, CPU allocation, attachment and draw fallback, paused copy, subsequent direct");
+}
+void aliases(){
+ Player m;
+ auto* frame=m.Decode();auto* alias=new AVFrame(*frame);
+ alias->buf[0]=av_buffer_ref(frame->buf[0]);assert(alias->buf[0]);
+ auto* ptr=frame->buf[0]->data;
+ assert(m.Draw(frame));
+ gpu::completed=gpu::issued;
+ assert(m.Draw(alias));
+ assert(m.m_ring.sets[m.m_ring.current].held->data==ptr);
+ assert(m.Draw(nullptr));
+ assert(m.m_ring.sets[m.m_ring.current].held->data==ptr);
+ auto* pending=m.Decode(); // discard a seek picture without drawing it
+ av_buffer_unref(&pending->buf[0]);delete pending;
+ assert(m.m_ring.sets[m.m_ring.current].held->data==ptr && m.Draw(nullptr));
+ puts("PASS duplicate frame and seek discard retain the visible set");
+}
+void wrap(){
+ Player m;
+ gpu::completed=gpu::issued=UINT32_MAX-1;
+ assert(m.Draw(m.Decode()));
+ auto& view=m.m_ring.sets[m.m_ring.current];
+ assert(view.fence==UINT32_MAX && gpu::issued==1);
+ assert(!gpu::HasPassed(view.fence));
+ assert(m.Draw(m.Decode()) && view.held);
+ assert(!gpu::HasPassed(view.fence));
+ gpu::completed=1;
+ assert(gpu::HasPassed(view.fence));
+ assert(m.Draw(m.Decode()));
+ if(retiring)assert(!view.held && !view.fence);
+ puts("PASS XODK MarkTexturesUsed, FenceUses and swap, delayed semaphore across wrap, FreeTexture");
+}
+
+void model(int ahead){
+ Player m;std::deque<AVFrame*> q;
+ constexpr int count=1400;
+ std::string pattern;int direct=0;
+ for(int i=0;i<ahead-1;++i)q.push_back(m.Decode());
+ for(int i=0;i<count;++i){
+  q.push_back(m.Decode());
+  gpu::completed=gpu::issued;
+  bool ok=m.Draw(q.front());q.pop_front();
+  direct+=ok;
+  if(i<64)pattern.push_back(ok?'D':'c');
+ }
+ assert(nextName==9 && (ma::data[ma::DETOUR]>>16)==0);
+ assert(unsigned(count-direct)==(ma::data[ma::DETOUR]&65535));
+ assert(m.bank.count.load()<=13 && m.bank.committed<=20u*1024*1024);
+ std::cout<<"MODEL mode="<<(retiring?"retire":"control")<<" lead="<<ahead<<" direct="<<direct
+          <<" copies="<<count-direct<<" slots="<<m.bank.count.load()<<" retired="<<(ma::data[ma::MICROS]&65535)
+          <<" first="<<pattern<<"\n";
+ for(auto* f:q){av_buffer_unref(&f->buf[0]);delete f;}
+}
+int main(){
+ guards();assert(!slotsLive);
+ failures();assert(!slotsLive);
+ aliases();assert(!slotsLive);
+ wrap();assert(!slotsLive);
+ for(int ahead:{9,10,11,12,13,14,15,17}){model(ahead);assert(!slotsLive);}
+}

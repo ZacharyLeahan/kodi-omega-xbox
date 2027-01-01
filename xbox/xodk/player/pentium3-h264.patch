@@ -1,0 +1,318 @@
+--- /dev/null
++++ b/libavcodec/xbox_h264_mmx.h
+@@ -0,0 +1,193 @@
++// SPDX-License-Identifier: LGPL-2.1-or-later
++// 8-bit H.264 prediction on Pentium III. LLVM 21's MMX intrinsics require
++// SSE2; use explicit MMX instructions. Each entry restores the x87 state.
++#ifndef XBOX_H264_MMX_H
++#define XBOX_H264_MMX_H
++#include <stddef.h>
++#include <stdint.h>
++
++#define XBOX_PUT_put_ 1
++#define XBOX_PUT_avg_ 0
++
++#define MM_STORE "packuswb %%mm0, %%mm0\n\t" \
++    "movd %%mm0, (%[dst])\n\t"
++#define MM_LOAD6(op, expand, a, b) \
++    op " (%[lo]), %%mm0\n\t" op " (%[hi],%[s],2), %%mm1\n\t" \
++    op " (%[lo],%[s]), %%mm2\n\t" op " (%[hi],%[s]), %%mm3\n\t" \
++    op " (%[lo],%[s],2), %%mm4\n\t" op " (%[hi]), %%mm5\n\t" \
++    expand \
++    "paddw %%mm1, %%mm0\n\tpaddw %%mm3, %%mm2\n\tpaddw %%mm5, %%mm4\n\t" a b
++#define MM_EXTEND "pxor %%mm7, %%mm7\n\t" \
++    "punpcklbw %%mm7, %%mm0\n\tpunpcklbw %%mm7, %%mm1\n\t" \
++    "punpcklbw %%mm7, %%mm2\n\tpunpcklbw %%mm7, %%mm3\n\t" \
++    "punpcklbw %%mm7, %%mm4\n\tpunpcklbw %%mm7, %%mm5\n\t"
++#define MM_FIRST "psllw $2, %%mm4\n\tpsubw %%mm2, %%mm4\n\t" \
++    "paddw %%mm4, %%mm0\n\tpsllw $2, %%mm4\n\tpaddw %%mm4, %%mm0\n\t"
++#define MM_ROUND "paddw %[bias], %%mm0\n\tpsraw $5, %%mm0\n\t"
++// For the second pass, A,B,C are symmetric pairs of signed first-pass
++// results. Factor (A - 5B + 20C) / 16 into two floor divisions. Saturation
++// of the intermediate sum can only occur when the output clips to white.
++#define MM_SECOND "psubw %%mm2, %%mm0\n\tpsraw $2, %%mm0\n\t" \
++    "psubw %%mm2, %%mm0\n\tpaddsw %%mm4, %%mm0\n\tpsraw $2, %%mm0\n\t" \
++    "paddw %%mm4, %%mm0\n\tpaddw %[bias], %%mm0\n\tpsraw $6, %%mm0\n\t"
++#define MM_REGS "mm0","mm1","mm2","mm3","mm4","mm5","mm6","mm7","memory"
++#define MM_TAPS(p,step) [lo]"r"((p)-2*(step)), [hi]"r"((p)+(step)), [s]"r"((ptrdiff_t)(step))
++// MOVLPS and MOVUPS work with unaligned 8-bit rows on SSE1.
++static inline void xbox_copy_pixels(uint8_t *dst, const uint8_t *src, ptrdiff_t ds, ptrdiff_t ss, int w, int h)
++{
++    for (int i=0; i<h; ++i) {
++        if (w==16)
++            __asm__ volatile("movups %1, %%xmm0\n\tmovups %%xmm0, %0"
++                : "=m"(*(uint8_t (*)[16])(dst+i*ds)) : "m"(*(const uint8_t (*)[16])(src+i*ss)) : "xmm0");
++        else
++            __asm__ volatile("movlps %1, %%xmm0\n\tmovlps %%xmm0, %0"
++                : "=m"(*(uint8_t (*)[8])(dst+i*ds)) : "m"(*(const uint8_t (*)[8])(src+i*ss)) : "xmm0");
++    }
++}
++
++static inline void xbox_luma(uint8_t *dst, const uint8_t *src, ptrdiff_t ds, ptrdiff_t ss, ptrdiff_t step)
++{
++    static const uint64_t bias = UINT64_C(0x0010001000100010);
++    for (int y=0; y<8; ++y, dst+=ds, src+=ss)
++        for (int x=0; x<8; x+=4)
++            __asm__ volatile(MM_LOAD6("movd", MM_EXTEND, MM_FIRST, MM_ROUND) MM_STORE
++                : : MM_TAPS(src+x,step), [dst]"r"(dst+x), [bias]"m"(bias) : MM_REGS);
++    __asm__ volatile("emms" ::: "memory");
++}
++
++static inline void xbox_luma_hv(uint8_t *dst, const uint8_t *src, ptrdiff_t ds, ptrdiff_t ss)
++{
++    static const uint64_t bias = UINT64_C(0x0020002000200020);
++    int16_t tmp[13*8] __attribute__((aligned(8)));
++    src-=2*ss;
++    for (int y=0; y<13; ++y, src+=ss)
++        for (int x=0; x<8; x+=4)
++            __asm__ volatile(MM_LOAD6("movd", MM_EXTEND, MM_FIRST, "") "movq %%mm0, (%[dst])"
++                : : MM_TAPS(src+x,1), [dst]"r"(tmp+8*y+x) : MM_REGS);
++    for (int y=0; y<8; ++y, dst+=ds)
++        for (int x=0; x<8; x+=4) {
++            const uint8_t *p=(const uint8_t *)(tmp+(y+2)*8+x);
++            __asm__ volatile(MM_LOAD6("movq", "", MM_SECOND, "") MM_STORE
++                : : MM_TAPS(p,16), [dst]"r"(dst+x), [bias]"m"(bias) : MM_REGS);
++        }
++    __asm__ volatile("emms" ::: "memory");
++}
++
++static inline uint64_t xbox_splat(int x)
++{
++    return (uint16_t)x * UINT64_C(0x0001000100010001);
++}
++
++// Keep both halves of the horizontal result for the next output row.
++// The single-axis case must not fetch the unused row or right-hand pixel.
++#define MM_ROW \
++    "movq (%[src]), %%mm0\n\tmovq (%[src],%[step]), %%mm2\n\t" \
++    "movq %%mm0, %%mm1\n\tmovq %%mm2, %%mm3\n\t" \
++    "punpcklbw %%mm6, %%mm0\n\tpunpckhbw %%mm6, %%mm1\n\t" \
++    "punpcklbw %%mm6, %%mm2\n\tpunpckhbw %%mm6, %%mm3\n\t" \
++    "psubw %%mm0, %%mm2\n\tpsubw %%mm1, %%mm3\n\t" \
++    "pmullw %%mm7, %%mm2\n\tpmullw %%mm7, %%mm3\n\t" \
++    "psllw $3, %%mm0\n\tpsllw $3, %%mm1\n\t" \
++    "paddw %%mm2, %%mm0\n\tpaddw %%mm3, %%mm1\n\t"
++static inline void xbox_chroma(uint8_t *dst, const uint8_t *src, ptrdiff_t stride, int h, int x, int y)
++{
++    static const uint64_t bias = UINT64_C(0x0020002000200020);
++    static const uint64_t half = UINT64_C(0x0004000400040004);
++    if (!x && !y) {
++        xbox_copy_pixels(dst,src,stride,stride,8,h);
++        return;
++    }
++    if ((x==4 && !y) || (y==4 && !x)) {
++        const ptrdiff_t delta=x?1:stride;
++        for (int i=0;i<h;i++)
++            __asm__ volatile("movq (%0), %%mm0\n\tpavgb (%1), %%mm0\n\tmovq %%mm0, (%2)"
++                : : "r"(src+i*stride), "r"(src+i*stride+delta), "r"(dst+i*stride) : "mm0","memory");
++        __asm__ volatile("emms" ::: "memory");
++        return;
++    }
++    const uint64_t wx=xbox_splat(x?x:y), wy=xbox_splat(y);
++    const ptrdiff_t step=x?1:(y?stride:0);
++    if (h<=0) return;
++    if (!x || !y) {
++        __asm__ volatile(
++            "pxor %%mm6, %%mm6\n\tmovq %[wx], %%mm7\n\t"
++            "1:\n\t" MM_ROW
++            "paddw %[half], %%mm0\n\tpaddw %[half], %%mm1\n\t"
++            "psraw $3, %%mm0\n\tpsraw $3, %%mm1\n\t"
++            "packuswb %%mm1, %%mm0\n\tmovq %%mm0, (%[dst])\n\t"
++            "add %[s], %[src]\n\tadd %[s], %[dst]\n\tdec %[h]\n\tjnz 1b\n\temms"
++            : [src]"+&r"(src), [dst]"+&r"(dst), [h]"+&r"(h)
++            : [s]"r"(stride), [step]"r"(step), [wx]"m"(wx), [half]"m"(half) : "cc", MM_REGS);
++        return;
++    }
++    __asm__ volatile(
++        "pxor %%mm6, %%mm6\n\tmovq %[wx], %%mm7\n\t" MM_ROW
++        "1:\n\tmovq %%mm0, %%mm4\n\tmovq %%mm1, %%mm5\n\t"
++        "add %[s], %[src]\n\t" MM_ROW
++        "movq %%mm0, %%mm2\n\tmovq %%mm1, %%mm3\n\t"
++        "psubw %%mm4, %%mm2\n\tpsubw %%mm5, %%mm3\n\t"
++        "pmullw %[wy], %%mm2\n\tpmullw %[wy], %%mm3\n\t"
++        "psllw $3, %%mm4\n\tpsllw $3, %%mm5\n\t"
++        "paddw %%mm2, %%mm4\n\tpaddw %%mm3, %%mm5\n\t"
++        "paddw %[bias], %%mm4\n\tpaddw %[bias], %%mm5\n\t"
++        "psraw $6, %%mm4\n\tpsraw $6, %%mm5\n\t"
++        "packuswb %%mm5, %%mm4\n\tmovq %%mm4, (%[dst])\n\t"
++        "add %[s], %[dst]\n\tdec %[h]\n\tjnz 1b\n\temms"
++        : [src]"+&r"(src), [dst]"+&r"(dst), [h]"+&r"(h)
++        : [s]"r"(stride), [step]"r"(step), [wx]"m"(wx), [wy]"m"(wy), [bias]"m"(bias) : "cc", MM_REGS);
++}
++#undef MM_ROW
++
++
++// Unidirectional prediction has a shift of at most seven. Saturating after
++// adding the bias is exact because results outside int16 already clip.
++static inline void xbox_weight(uint8_t *dst, ptrdiff_t stride, int w, int h, int denom, int weight, int offset)
++{
++    const uint64_t mul=xbox_splat(weight);
++    const uint64_t add=xbox_splat(offset);
++    const uint64_t shift=denom;
++    for (int y=0; y<h; ++y, dst+=stride)
++        for (int j=0; j<w; j+=8)
++            __asm__ volatile(
++                "movq (%[dst]), %%mm0\n\tpxor %%mm7, %%mm7\n\tmovq %%mm0, %%mm1\n\t"
++                "punpcklbw %%mm7, %%mm0\n\tpunpckhbw %%mm7, %%mm1\n\t"
++                "pmullw %[mul], %%mm0\n\tpmullw %[mul], %%mm1\n\t"
++                "paddsw %[add], %%mm0\n\tpaddsw %[add], %%mm1\n\t"
++                "psraw %[shift], %%mm0\n\tpsraw %[shift], %%mm1\n\t"
++                "packuswb %%mm1, %%mm0\n\tmovq %%mm0, (%[dst])"
++                : : [dst]"r"(dst+j), [mul]"m"(mul), [add]"m"(add), [shift]"m"(shift) : MM_REGS);
++    __asm__ volatile("emms" ::: "memory");
++}
++
++// Accumulate products in 32 bits. The two weighted inputs may exceed int16.
++static inline void xbox_biweight(uint8_t *dst, const uint8_t *src, ptrdiff_t stride, int w, int h,
++                                 int denom, int wd, int ws, int offset)
++{
++    const uint64_t mul=((uint16_t)wd | ((uint32_t)ws<<16))*UINT64_C(0x100000001);
++    const uint64_t add=(uint32_t)offset*UINT64_C(0x100000001);
++    const uint64_t shift=denom+1;
++    for (int y=0; y<h; ++y, dst+=stride, src+=stride)
++        for (int j=0; j<w; j+=4)
++            __asm__ volatile(
++                "movd (%[dst]), %%mm0\n\tmovd (%[src]), %%mm2\n\tpxor %%mm7, %%mm7\n\t"
++                "punpcklbw %%mm2, %%mm0\n\tmovq %%mm0, %%mm1\n\t"
++                "punpcklbw %%mm7, %%mm0\n\tpunpckhbw %%mm7, %%mm1\n\t"
++                "pmaddwd %[mul], %%mm0\n\tpmaddwd %[mul], %%mm1\n\t"
++                "paddd %[add], %%mm0\n\tpaddd %[add], %%mm1\n\t"
++                "psrad %[shift], %%mm0\n\tpsrad %[shift], %%mm1\n\t"
++                "packssdw %%mm1, %%mm0\n\t" MM_STORE
++                : : [dst]"r"(dst+j), [src]"r"(src+j), [mul]"m"(mul),
++                    [add]"m"(add), [shift]"m"(shift) : MM_REGS);
++    __asm__ volatile("emms" ::: "memory");
++}
++
++
++#undef MM_TAPS
++#undef MM_LOAD6
++#undef MM_FIRST
++#undef MM_SECOND
++#undef MM_EXTEND
++#undef MM_ROUND
++#undef MM_STORE
++#undef MM_REGS
++#endif
+--- a/libavcodec/h264qpel_template.c
++++ b/libavcodec/h264qpel_template.c
+@@ -19,6 +19,7 @@
+  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+  */
+ 
++#include "xbox_h264_mmx.h"
+ #include "libavutil/common.h"
+ #include "libavutil/intreadwrite.h"
+ 
+@@ -50,6 +51,10 @@
+ 
+ static inline void FUNC(copy_block8)(uint8_t *dst, const uint8_t *restrict src, ptrdiff_t dstStride, ptrdiff_t srcStride, int h)
+ {
++    if (BIT_DEPTH == 8) {
++        xbox_copy_pixels(dst, src, dstStride, srcStride, 8, h);
++        return;
++    }
+     int i;
+     for(i=0; i<h; i++)
+     {
+@@ -62,6 +67,10 @@
+ 
+ static inline void FUNC(copy_block16)(uint8_t *dst, const uint8_t *restrict src, ptrdiff_t dstStride, ptrdiff_t srcStride, int h)
+ {
++    if (BIT_DEPTH == 8) {
++        xbox_copy_pixels(dst, src, dstStride, srcStride, 16, h);
++        return;
++    }
+     int i;
+     for(i=0; i<h; i++)
+     {
+@@ -165,6 +174,9 @@
+ \
+ static void FUNC(OPNAME ## h264_qpel8_h_lowpass)(uint8_t *_dst, const uint8_t *restrict _src, ptrdiff_t dstStride, ptrdiff_t srcStride)\
+ {\
++    if (BIT_DEPTH == 8 && XBOX_PUT_ ## OPNAME) { \
++        xbox_luma(_dst, _src, dstStride, srcStride, 1); return; \
++    } \
+     const int h=8;\
+     int i;\
+     pixel *dst = (pixel*)_dst;\
+@@ -188,6 +200,9 @@
+ \
+ static void FUNC(OPNAME ## h264_qpel8_v_lowpass)(uint8_t *_dst, const uint8_t *restrict _src, ptrdiff_t dstStride, ptrdiff_t srcStride)\
+ {\
++    if (BIT_DEPTH == 8 && XBOX_PUT_ ## OPNAME) { \
++        xbox_luma(_dst, _src, dstStride, srcStride, srcStride); return; \
++    } \
+     const int w=8;\
+     int i;\
+     pixel *dst = (pixel*)_dst;\
+@@ -224,6 +239,9 @@
+ \
+ static void FUNC(OPNAME ## h264_qpel8_hv_lowpass)(uint8_t *_dst, pixeltmp *tmp, const uint8_t *restrict _src, ptrdiff_t dstStride, ptrdiff_t tmpStride, ptrdiff_t srcStride)\
+ {\
++    if (BIT_DEPTH == 8 && XBOX_PUT_ ## OPNAME) { \
++        xbox_luma_hv(_dst, _src, dstStride, srcStride); return; \
++    } \
+     const int h=8;\
+     const int w=8;\
+     const int pad = (BIT_DEPTH == 10) ? (-10 * ((1<<BIT_DEPTH)-1)) : 0;\
+@@ -307,6 +325,9 @@
+ #define H264_FPEL(OPNAME, NAME, SIZE) \
+ static void FUNCC2(OPNAME ## NAME ## _qpel ## SIZE ## _mc00)(uint8_t *dst, const uint8_t *restrict src, ptrdiff_t stride)\
+ {\
++    if (BIT_DEPTH == 8 && XBOX_PUT_ ## OPNAME && SIZE >= 8) { \
++        xbox_copy_pixels(dst, src, stride, stride, SIZE, SIZE); return; \
++    } \
+     FUNCC(OPNAME ## pixels ## SIZE)(dst, src, stride, SIZE);\
+ }
+ 
+--- a/libavcodec/h264chroma_template.c
++++ b/libavcodec/h264chroma_template.c
+@@ -20,6 +20,7 @@
+  */
+ 
+ 
++#include "xbox_h264_mmx.h"
+ #include <stddef.h>
+ 
+ #include "libavutil/avassert.h"
+@@ -112,6 +113,9 @@
+ \
+ static void FUNCC(OPNAME ## h264_chroma_mc8)(uint8_t *_dst, const uint8_t *_src, ptrdiff_t stride, int h, int x, int y)\
+ {\
++    if (BIT_DEPTH == 8 && XBOX_PUT_ ## OPNAME) { \
++        xbox_chroma(_dst, _src, stride, h, x, y); return; \
++    } \
+     pixel *dst = (pixel*)_dst;\
+     const pixel *src = (const pixel*)_src;\
+     const int A=(8-x)*(8-y);\
+--- a/libavcodec/h264dsp_template.c
++++ b/libavcodec/h264dsp_template.c
+@@ -25,6 +25,7 @@
+  * @author Michael Niedermayer <michaelni@gmx.at>
+  */
+ 
++#include "xbox_h264_mmx.h"
+ #include "bit_depth_template.c"
+ 
+ #define op_scale1(x)  block[x] = av_clip_pixel( (block[x]*weight + offset) >> log2_denom )
+@@ -33,6 +34,9 @@
+ static void FUNCC(weight_h264_pixels ## W)(uint8_t *_block, ptrdiff_t stride, int height, \
+                                            int log2_denom, int weight, int offset) \
+ { \
++    if (BIT_DEPTH == 8 && W >= 8 && (unsigned)log2_denom <= 7 && (unsigned)(weight + 128) <= 256 && (unsigned)(offset + 128) < 256) { \
++        xbox_weight(_block, stride, W, height, log2_denom, weight, offset * (1 << log2_denom) + ((1 << log2_denom) >> 1)); return; \
++    } \
+     int y; \
+     pixel *block = (pixel*)_block; \
+     stride >>= sizeof(pixel)-1; \
+@@ -63,6 +67,9 @@
+ static void FUNCC(biweight_h264_pixels ## W)(uint8_t *_dst, uint8_t *_src, ptrdiff_t stride, int height, \
+                                              int log2_denom, int weightd, int weights, int offset) \
+ { \
++    if (BIT_DEPTH == 8 && W >= 8 && (unsigned)log2_denom <= 7 && (unsigned)(weightd + 128) <= 256 && (unsigned)(weights + 128) <= 256 && (unsigned)(offset + 256) <= 512) { \
++        xbox_biweight(_dst, _src, stride, W, height, log2_denom, weightd, weights, ((offset + 1) | 1) * (1 << log2_denom)); return; \
++    } \
+     int y; \
+     pixel *dst = (pixel*)_dst; \
+     pixel *src = (pixel*)_src; \

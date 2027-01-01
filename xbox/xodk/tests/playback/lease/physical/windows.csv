@@ -1,0 +1,5 @@
+arm,source,span,first_s,last_s,pictures,missing,pts_anomalies,presented_fps,speed,busy_pct,normal_hold_pct,median_ms,p95_ms,p99_ms,worst_ms,holds_ge100
+leaseAc,Lh2420,shown,0.0,19.958333,480,0,0,22.4356,0.934817,98.64,94.363,50.0,66.67,83.33,100.0,1
+leaseBc,Lh2420,shown,0.0,19.958333,480,0,0,22.6121,0.942172,98.83,94.781,50.0,50.0,83.33,100.0,2
+leaseAb,LB3,shown,0.0,25.366667,762,0,0,30.0197,1.000657,73.31,99.869,33.33,33.33,33.33,33.33,0
+leaseBb,LB3,shown,0.0,25.2,757,0,0,30.0,1.0,68.43,100.0,33.33,33.33,33.33,33.33,0

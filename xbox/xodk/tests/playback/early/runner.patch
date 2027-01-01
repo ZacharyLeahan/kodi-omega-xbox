@@ -1,0 +1,236 @@
+diff --git a/xbmc/cores/XboxMP4.cpp b/xbmc/cores/XboxMP4.cpp
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -113,6 +113,36 @@
+ }
+ #endif
+ 
++namespace {
++constexpr unsigned RefPitch = 1408;
++constexpr unsigned YSpan = ((RefPitch*752 + 4351) & ~4095u) + 1024;
++constexpr unsigned CSpan = ((RefPitch/2*376 + 4351) & ~4095u) + 1024;
++constexpr unsigned RefSpan = YSpan + 2*CSpan + 8192;
++unsigned refsServed, refsFallback;
++int GetRefSurface(AVCodecContext* c,AVFrame* f,int flags)
++{
++  int w=f->width,h=f->height,align[AV_NUM_DATA_POINTERS]{};
++  avcodec_align_dimensions2(c,&w,&h,align);
++  if (f->format!=AV_PIX_FMT_YUV420P || f->width!=1280 || f->height!=720 ||
++      w>1280 || h>752 || align[0]>64 || align[1]>32 || align[2]>32)
++  {
++    ++refsFallback;
++    return avcodec_default_get_buffer2(c,f,flags);
++  }
++  AVBufferRef* b=av_buffer_pool_get(static_cast<AVBufferPool*>(c->opaque));
++  if (!b) return AVERROR(ENOMEM);
++  const unsigned shift=(-reinterpret_cast<uintptr_t>(b->data))&4095u;
++  const unsigned skew=(((refsServed++ * 11u)&127u)*32u);
++  f->buf[0]=b;
++  f->data[0]=b->data+shift+skew;
++  f->data[1]=f->data[0]+YSpan;
++  f->data[2]=f->data[1]+CSpan;
++  f->linesize[0]=RefPitch;
++  f->linesize[1]=f->linesize[2]=RefPitch/2;
++  f->extended_data=f->data;
++  return 0;
++}
++}
+ void CXboxMP4::ClearPictures()
+ {
+   for (auto* frame : m_pictures) av_frame_free(&frame);
+@@ -136,6 +166,7 @@
+   av_packet_free(&m_packet);
+   av_frame_free(&m_frame);
+   avcodec_free_context(&m_video);
++  av_buffer_pool_uninit(&m_refPool);
+   avcodec_free_context(&m_audio);
+   avformat_close_input(&m_format);
+   if (m_io) av_freep(&m_io->buffer);
+@@ -235,6 +266,18 @@
+ #ifdef OMEGA_YOUTUBE_TRACE
+   if (m_stream)
+   {
++    refsServed=refsFallback=0;
++    if (videoCodec==AV_CODEC_ID_H264 && m_video->width==1280 && m_video->height==720 &&
++        (m_video->codec->capabilities & AV_CODEC_CAP_DR1) && !m_video->opaque &&
++        !m_video->active_thread_type)
++    {
++      m_refPool=av_buffer_pool_init(RefSpan,nullptr);
++      if (m_refPool)
++      {
++        m_video->opaque=m_refPool;
++        m_video->get_buffer2=GetRefSurface;
++      }
++    }
+     maxWidth = 1920;
+     maxHeight = 1080;
+     if (m_stream->decodeMode != KODI::Xbox::YouTube::DecodeMode::Normal)
+@@ -316,7 +359,7 @@
+   unsigned startMs,endMs,cycles,queue;
+ };
+ struct FrameLog {
+-  Marker packets[3600],draws[3600];
++  Marker packets[14400],draws[1];
+   unsigned count, drawn;
+   int lastPts,lastType;
+   unsigned long long start;
+@@ -539,7 +582,7 @@
+   }
+   if (ok && m_pending)
+   {
+-    if(markers.drawn<3600)
++    if(markers.drawn<1)
+       markers.draws[markers.drawn++]={int(m_pending->best_effort_timestamp),m_pending->linesize[0],0,int(m_pending->pict_type),drawMs,TickMs(),unsigned(ticksP3()-drawStamp),unsigned(m_timed.size())};
+     if (!m_stream && filmCount<5000)
+       filmEvents[filmCount++]={int(m_pending->best_effort_timestamp),TickMs()};
+@@ -560,6 +603,23 @@
+ 
+ #endif
+ 
++
++#include <xodk/crypto/hash.h>
++extern "C" unsigned p3_mask,p3_selected;
++static unsigned p3_mix(AVFrame *f, unsigned v)
++{
++  // Full visible Y, U and V bytes, deterministic order, no pitch padding.
++  for(int i=0;i<3;++i)for(int y=0;y<(f->height>>!!i);++y){
++    const auto* line=f->data[i]+y*f->linesize[i];
++    for(int x=0;x<(f->width>>!!i);x+=4){
++      unsigned w;
++      __builtin_memcpy(&w,line+x,4);
++      v=(v<<7|v>>25)+0x9e3779b9u;
++      v^=w;
++    }
++  }
++  return v;
++}
+ bool CXboxMP4::Run(CXboxPlaybackHost& p)
+ {
+   using Clock = std::chrono::steady_clock;
+@@ -577,6 +637,15 @@
+   // Diagnostic only. No player clock, audio, texture upload or frame discard.
+   // Retain a bounded prefix of compressed video packets with CPU RAM.
+   {
++    unsigned limit=0,signature=0;
++    char order[17]{};
++    if(auto* file=std::fopen("Q:\\run.txt","r")){
++      char stamp[24]{};
++      const int n=std::fscanf(file,"%23s %u %u %16s",stamp,&limit,&signature,order);
++      std::fclose(file);
++      if(n!=4 || !limit || limit>1100 || (limit+1)*std::strlen(order)>14400u) return false;
++    }else return false;
++    if(signature>1)return false;
+     struct Prefix {
+       AVPacket* data[1100]{};
+       unsigned size{};
+@@ -584,7 +653,7 @@
+     };
+     auto prefix=std::make_unique<Prefix>();
+     unsigned bytes=0;
+-    while (!p.m_bStop && prefix->size<1100 && bytes<14*1024*1024) {
++    while (!p.m_bStop && prefix->size<limit && bytes<14*1024*1024) {
+       const int rc=m_stream ? m_stream->Read(m_packet) : av_read_frame(m_format,m_packet);
+       if (rc<0) {if(rc!=AVERROR_EOF)return false; break;}
+       if (m_packet->stream_index==m_videoIndex) {
+@@ -598,10 +667,44 @@
+     if (p.m_bStop || !prefix->size) return false;
+     // Give the two finite look-ahead reads a chance to finish.
+     SDL_Delay(1300);
++    if(prefix->size!=limit)return false;
++    auto* digest=xodk_hash_sha256_create();
++    if(!digest)return false;
++    const auto* params=m_format->streams[m_videoIndex]->codecpar;
++    xodk_hash_sha256_add_bytes(digest,&params->extradata_size,4);
++    if(params->extradata_size)
++      xodk_hash_sha256_add_bytes(digest,params->extradata,params->extradata_size);
++    for(unsigned k=0;k<prefix->size;++k){
++      const auto *q=prefix->data[k];
++      xodk_hash_sha256_add_bytes(digest,&q->pts,8);
++      xodk_hash_sha256_add_bytes(digest,&q->size,4);
++      xodk_hash_sha256_add_bytes(digest,q->data,q->size);
++    }
++    unsigned h[8]{};
++    xodk_hash_sha256_finish_digest(digest,reinterpret_cast<uint8_t*>(h));
++    xodk_hash_sha256_destroy(digest);
++    if(!m_refPool) m_refPool=av_buffer_pool_init(RefSpan,nullptr);
++    const auto flags=m_video->flags2;
++    const auto filter=m_video->skip_loop_filter;
++    for(const char *key=order; *key; ++key){
++    if (*key>='0' && *key<='9') p3_mask=*key-'0';
++    else if(*key>='a' && *key<='f') p3_mask=*key-'a'+10;
++    else return false;
++    if (p3_mask>5)return false;
++    avcodec_free_context(&m_video);
++    refsServed=refsFallback=0;
++    p3_selected=0;
++    if(!OpenDecoder(m_format->streams[m_videoIndex],AV_CODEC_ID_H264,m_video))return false;
++    if(m_video->active_thread_type || m_video->opaque || !m_refPool)return false;
++    m_video->flags2=flags;
++    m_video->skip_loop_filter=filter;
++    m_video->opaque=m_refPool;
++    m_video->get_buffer2=GetRefSurface;
++    unsigned hash=0x31415926;
+     const auto cpuBefore=xodk::console::system::GetProcessorTimes();
+     unsigned n=0;
+     auto start=TickMs();
+-    markers.start=ticksP3();
++
+     for(unsigned k=0;k<=prefix->size && !p.m_bStop;++k) {
+       const auto* q=k==prefix->size ? nullptr : prefix->data[k];
+       unsigned ms=TickMs();
+@@ -613,6 +716,7 @@
+         ++n;
+         pts=int(m_frame->best_effort_timestamp);
+         kind=int(m_frame->pict_type);
++        if(signature)hash=p3_mix(m_frame,hash);
+         av_frame_unref(m_frame);
+       }
+       unsigned delta=unsigned(ticksP3()-t);
+@@ -622,12 +726,13 @@
+     const auto cpuEnd=xodk::console::system::GetProcessorTimes();
+     const auto wall=TickMs()-start;
+     if(auto* f=std::fopen("Q:\\yt-res.log","a")) {
+-      std::fprintf(f,"%ux%u wall=%u decoded=%u packets=%u bytes=%u ticks=%u idle=%u free=%u done=%u\n",
++      std::fprintf(f,"%ux%u wall=%u decoded=%u packets=%u bytes=%u ticks=%u idle=%u free=%u done=%u mask=%u selected=%u sig=%u refs=%u fallback=%u mode=%u h0=%u h1=%u h2=%u h3=%u h4=%u h5=%u h6=%u h7=%u\n",
+        unsigned(p.m_width),unsigned(p.m_height),wall,n,prefix->size,bytes,
+        unsigned(cpuEnd.elapsedMilliseconds-cpuBefore.elapsedMilliseconds),
+        unsigned(cpuEnd.idleMilliseconds-cpuBefore.idleMilliseconds),
+-       unsigned(xodk::runtime::memory::GetAvailableMemoryBytes()/1024),unsigned(n==prefix->size));
++       unsigned(xodk::runtime::memory::GetAvailableMemoryBytes()/1024),unsigned(n==prefix->size),p3_mask,p3_selected,hash,refsServed,refsFallback,unsigned(filter),h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7]);
+       std::fclose(f);
++    }
+     }
+     return true;
+   }
+@@ -956,10 +1061,10 @@
+         {
+           if (auto* file=std::fopen("Q:\\yt-res.log","a"))
+           {
+-            std::fprintf(file,"%dx%d wall=%lld media=%lld decoded=%u presented=%u late=%u drops=%u underruns=%u ticks=%u idle=%u free=%u vend=%u aend=%u done=%u events=%u startms=%u\n",
++            std::fprintf(file,"%dx%d wall=%lld media=%lld decoded=%u presented=%u late=%u drops=%u underruns=%u ticks=%u idle=%u free=%u vend=%u aend=%u done=%u events=%u startms=%u ref=%u fallback=%u\n",
+              p.m_width,p.m_height,(long long)elapsed,(long long)(now*1000),unsigned(p.m_decodedFrames),unsigned(p.m_presentedFrames.load()),unsigned(m_latePictures),unsigned(m_overflowPictures),underruns,
+              unsigned(cpu.elapsedMilliseconds-cpuZero.elapsedMilliseconds),unsigned(cpu.idleMilliseconds-cpuZero.idleMilliseconds),lowMem,
+-             unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(videoTime).count()),unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(audioTime).count()),unsigned(finished),filmCount,filmZero);
++             unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(videoTime).count()),unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(audioTime).count()),unsigned(finished),filmCount,filmZero,refsServed,refsFallback);
+             std::fclose(file);
+           }
+           if (!m_stream && finished)
+diff --git a/xbmc/cores/XboxMP4.h b/xbmc/cores/XboxMP4.h
+--- a/xbmc/cores/XboxMP4.h
++++ b/xbmc/cores/XboxMP4.h
+@@ -13,6 +13,7 @@
+ struct AVIOContext;
+ struct AVPacket;
+ struct AVFrame;
++struct AVBufferPool;
+ struct SwsContext;
+ #if defined(XODK) && !defined(KODI_XODK_APPLICATION)
+ #define KODI_XODK_PLAYER_PROBE
+@@ -71,6 +72,7 @@
+   int m_previousSwapInterval{-1};
+   unsigned m_pitch{}, m_width{}, m_height{};
+   AVFrame* m_pending{};
++  AVBufferPool* m_refPool{};
+   unsigned m_busyHandoffs{}, m_latePictures{}, m_overflowPictures{};
+   unsigned m_pictureLimit{12};
+   double m_frameRate{};

@@ -1,0 +1,370 @@
+group,member,offset,op,width,x,y,variant,address,selected,ordinary,path,removal,historical,observed_ops,emms_sites,leaf,immediate_caller,pct_of_worker,match24,match25,base,bunny,bunnyfast,filmA,filmB,filmP,filmQ,high,highfast,part2,qpel,sub8
+h264qpel,put_h264_qpel_pixels_tab[0][0],0,put,16,0,0,,0x33400,_uput_h264_qpel16_mc00_mmxext,0x33400,private n4.4 and Omega,4011a764,put_h264_qpel16_mc00_mmxext,SSE1,0,514,0,3.9848,,,1268852,1236736,1236736,1932366,534089,,,1338798,1338798,,,56215
+h264qpel,put_h264_qpel_pixels_tab[0][1],4,put,16,1,0,,0x33550,_uput_h264_qpel16_mc10_mmxext,0x33550,private n4.4 and Omega,4011a764,put_h264_qpel16_mc10_mmxext,MMXEXT,1,306,0,2.3723,8318,32272,6678,99193,99193,270023,190831,,,9473,9473,,,284
+h264qpel,put_h264_qpel_pixels_tab[0][2],8,put,16,2,0,,0x336a0,_uput_h264_qpel16_mc20_mmxext,0x336a0,private n4.4 and Omega,4011a764,put_h264_qpel16_mc20_mmxext,MMX,1,229,0,1.7753,3397,35323,1620,105611,105611,220202,105476,,,2138,2138,,,140
+h264qpel,put_h264_qpel_pixels_tab[0][3],12,put,16,3,0,,0x337f0,_uput_h264_qpel16_mc30_mmxext,0x337f0,private n4.4 and Omega,4011a764,put_h264_qpel16_mc30_mmxext,MMXEXT,1,272,0,2.1087,3957,41210,5182,97672,97672,227988,232935,,,7170,7170,,,286
+h264qpel,put_h264_qpel_pixels_tab[0][4],16,put,16,0,1,,0x33940,_uput_h264_qpel16_mc01_mmxext,0x33940,private n4.4 and Omega,4011a764,put_h264_qpel16_mc01_mmxext,MMXEXT,1,4,0,0.031,35097,23134,10207,76071,76071,192207,217963,,,17064,17064,,,747
+h264qpel,put_h264_qpel_pixels_tab[0][5],20,put,16,1,1,,0x33da0,_uput_h264_qpel16_mc11_mmxext,0x33da0,private n4.4 and Omega,4011a764,put_h264_qpel16_mc11_mmxext,MMXEXT,1,5,0,0.0388,4243,11410,1667,27257,27257,108583,240338,,,4560,4560,,,147
+h264qpel,put_h264_qpel_pixels_tab[0][6],24,put,16,2,1,,0x33e40,_uput_h264_qpel16_mc21_mmxext,0x33e40,private n4.4 and Omega,4011a764,put_h264_qpel16_mc21_mmxext,MMXEXT,1,2,0,0.0155,1201,11413,600,77353,77353,93934,171162,,,1746,1746,,,15
+h264qpel,put_h264_qpel_pixels_tab[0][7],28,put,16,3,1,,0x33f40,_uput_h264_qpel16_mc31_mmxext,0x33f40,private n4.4 and Omega,4011a764,put_h264_qpel16_mc31_mmxext,MMXEXT,1,3,0,0.0233,1620,13871,1110,27863,27863,94558,248622,,,4185,4185,,,28
+h264qpel,put_h264_qpel_pixels_tab[0][8],32,put,16,0,2,,0x33ff0,_uput_h264_qpel16_mc02_mmxext,0x33ff0,private n4.4 and Omega,4011a764,put_h264_qpel16_mc02_mmxext,MMX,1,2,0,0.0155,27504,18224,3473,82128,82128,140988,104964,,,7087,7087,,,136
+h264qpel,put_h264_qpel_pixels_tab[0][9],36,put,16,1,2,,0x34070,_uput_h264_qpel16_mc12_mmxext,0x34070,private n4.4 and Omega,4011a764,put_h264_qpel16_mc12_mmxext,MMXEXT,1,5,0,0.0388,4601,11563,736,66033,66033,98491,166692,,,1808,1808,,,52
+h264qpel,put_h264_qpel_pixels_tab[0][10],40,put,16,2,2,,0x34220,_uput_h264_qpel16_mc22_mmxext,0x34220,private n4.4 and Omega,4011a764,put_h264_qpel16_mc22_mmxext,MMX,1,4,0,0.031,2179,12789,76,67456,67456,93529,102533,,,152,152,,,2
+h264qpel,put_h264_qpel_pixels_tab[0][11],44,put,16,3,2,,0x342f0,_uput_h264_qpel16_mc32_mmxext,0x342f0,private n4.4 and Omega,4011a764,put_h264_qpel16_mc32_mmxext,MMXEXT,1,2,0,0.0155,1499,13608,490,80992,80992,85685,175391,,,1737,1737,,,21
+h264qpel,put_h264_qpel_pixels_tab[0][12],48,put,16,0,3,,0x344a0,_uput_h264_qpel16_mc03_mmxext,0x344a0,private n4.4 and Omega,4011a764,put_h264_qpel16_mc03_mmxext,MMXEXT,1,4,5,0.0698,25754,20295,9381,101370,101370,185463,176549,,,22167,22167,,,582
+h264qpel,put_h264_qpel_pixels_tab[0][13],52,put,16,1,3,,0x34900,_uput_h264_qpel16_mc13_mmxext,0x34900,private n4.4 and Omega,4011a764,put_h264_qpel16_mc13_mmxext,MMXEXT,1,2,0,0.0155,4692,11422,1494,36849,36849,119562,196920,,,4821,4821,,,57
+h264qpel,put_h264_qpel_pixels_tab[0][14],56,put,16,2,3,,0x349b0,_uput_h264_qpel16_mc23_mmxext,0x349b0,private n4.4 and Omega,4011a764,put_h264_qpel16_mc23_mmxext,MMXEXT,1,0,0,0.0,1482,12669,687,81140,81140,108665,143549,,,1658,1658,,,17
+h264qpel,put_h264_qpel_pixels_tab[0][15],60,put,16,3,3,,0x34ab0,_uput_h264_qpel16_mc33_mmxext,0x34ab0,private n4.4 and Omega,4011a764,put_h264_qpel16_mc33_mmxext,MMXEXT,1,1,0,0.0078,2068,13836,939,40411,40411,99996,229693,,,3913,3913,,,14
+h264qpel,put_h264_qpel_pixels_tab[1][0],64,put,8,0,0,,0x34b60,_uput_h264_qpel8_mc00_mmxext,0x34b60,private n4.4 and Omega,4011a764,put_h264_qpel8_mc00_mmxext,SSE1,0,2,1,0.0233,,,119020,97589,97589,642820,320056,,,146065,146065,,,17141
+h264qpel,put_h264_qpel_pixels_tab[1][1],68,put,8,1,0,,0x34bc0,_uput_h264_qpel8_mc10_mmxext,0x34bc0,private n4.4 and Omega,4011a764,put_h264_qpel8_mc10_mmxext,MMXEXT,1,6,0,0.0465,6343,2059,19983,43133,43133,427101,432809,,,29563,29563,,,1915
+h264qpel,put_h264_qpel_pixels_tab[1][2],72,put,8,2,0,,0x34c90,_uput_h264_qpel8_mc20_mmxext,0x34c90,private n4.4 and Omega,4011a764,put_h264_qpel8_mc20_mmxext,MMX,1,10,0,0.0775,1118,1821,4451,33868,33868,263232,191900,,,6206,6206,,,929
+h264qpel,put_h264_qpel_pixels_tab[1][3],76,put,8,3,0,,0x34d60,_uput_h264_qpel8_mc30_mmxext,0x34d60,private n4.4 and Omega,4011a764,put_h264_qpel8_mc30_mmxext,MMXEXT,1,4,0,0.031,859,2542,18886,41851,41851,399309,459846,,,30450,30450,,,2027
+h264qpel,put_h264_qpel_pixels_tab[1][4],80,put,8,0,1,,0x34e30,_uput_h264_qpel8_mc01_mmxext,0x34e30,private n4.4 and Omega,4011a764,put_h264_qpel8_mc01_mmxext,MMXEXT,1,0,0,0.0,7033,2116,22559,42346,42346,388245,438668,,,36546,36546,,,1038
+h264qpel,put_h264_qpel_pixels_tab[1][5],84,put,8,1,1,,0x35090,_uput_h264_qpel8_mc11_mmxext,0x35090,private n4.4 and Omega,4011a764,put_h264_qpel8_mc11_mmxext,MMXEXT,1,0,0,0.0,6614,1854,3873,19600,19600,186231,425047,,,14057,14057,,,716
+h264qpel,put_h264_qpel_pixels_tab[1][6],88,put,8,2,1,,0x35100,_uput_h264_qpel8_mc21_mmxext,0x35100,private n4.4 and Omega,4011a764,put_h264_qpel8_mc21_mmxext,MMXEXT,1,2,0,0.0155,889,1525,7820,30178,30178,211560,349132,,,15302,15302,,,506
+h264qpel,put_h264_qpel_pixels_tab[1][7],92,put,8,3,1,,0x351a0,_uput_h264_qpel8_mc31_mmxext,0x351a0,private n4.4 and Omega,4011a764,put_h264_qpel8_mc31_mmxext,MMXEXT,1,1,0,0.0078,646,1934,3572,19507,19507,167467,429998,,,13709,13709,,,644
+h264qpel,put_h264_qpel_pixels_tab[1][8],96,put,8,0,2,,0x35210,_uput_h264_qpel8_mc02_mmxext,0x35210,private n4.4 and Omega,4011a764,put_h264_qpel8_mc02_mmxext,MMX,1,0,0,0.0,5801,1594,5238,34703,34703,225810,181380,,,8086,8086,,,356
+h264qpel,put_h264_qpel_pixels_tab[1][9],100,put,8,1,2,,0x35260,_uput_h264_qpel8_mc12_mmxext,0x35260,private n4.4 and Omega,4011a764,put_h264_qpel8_mc12_mmxext,MMXEXT,1,1,0,0.0078,7049,1522,8075,26408,26408,219363,357790,,,14401,14401,,,267
+h264qpel,put_h264_qpel_pixels_tab[1][10],104,put,8,2,2,,0x35370,_uput_h264_qpel8_mc22_mmxext,0x35370,private n4.4 and Omega,4011a764,put_h264_qpel8_mc22_mmxext,MMX,1,2,0,0.0155,858,1621,539,24141,24141,136685,183921,,,1256,1256,,,161
+h264qpel,put_h264_qpel_pixels_tab[1][11],108,put,8,3,2,,0x35400,_uput_h264_qpel8_mc32_mmxext,0x35400,private n4.4 and Omega,4011a764,put_h264_qpel8_mc32_mmxext,MMXEXT,1,1,1,0.0155,572,1627,7075,28310,28310,203300,367679,,,15019,15019,,,289
+h264qpel,put_h264_qpel_pixels_tab[1][12],112,put,8,0,3,,0x35510,_uput_h264_qpel8_mc03_mmxext,0x35510,private n4.4 and Omega,4011a764,put_h264_qpel8_mc03_mmxext,MMXEXT,1,0,0,0.0,5840,1991,22897,42487,42487,385510,401443,,,36331,36331,,,962
+h264qpel,put_h264_qpel_pixels_tab[1][13],116,put,8,1,3,,0x35770,_uput_h264_qpel8_mc13_mmxext,0x35770,private n4.4 and Omega,4011a764,put_h264_qpel8_mc13_mmxext,MMXEXT,1,1,0,0.0078,6948,1823,4042,18780,18780,194161,385140,,,13889,13889,,,628
+h264qpel,put_h264_qpel_pixels_tab[1][14],120,put,8,2,3,,0x357e0,_uput_h264_qpel8_mc23_mmxext,0x357e0,private n4.4 and Omega,4011a764,put_h264_qpel8_mc23_mmxext,MMXEXT,1,0,0,0.0,1085,1599,8154,29924,29924,221326,334195,,,16088,16088,,,465
+h264qpel,put_h264_qpel_pixels_tab[1][15],124,put,8,3,3,,0x35890,_uput_h264_qpel8_mc33_mmxext,0x35890,private n4.4 and Omega,4011a764,put_h264_qpel8_mc33_mmxext,MMXEXT,1,2,0,0.0155,569,1867,3888,20325,20325,171292,412580,,,14065,14065,,,716
+h264qpel,put_h264_qpel_pixels_tab[2][0],128,put,4,0,0,,0x35900,_uput_h264_qpel4_mc00_mmxext,0x35900,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc00_mmxext,MMX,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,4244
+h264qpel,put_h264_qpel_pixels_tab[2][1],132,put,4,1,0,,0x35930,_uput_h264_qpel4_mc10_mmxext,0x35930,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc10_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,701
+h264qpel,put_h264_qpel_pixels_tab[2][2],136,put,4,2,0,,0x35960,_uput_h264_qpel4_mc20_mmxext,0x35960,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc20_mmxext,MMX,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,427
+h264qpel,put_h264_qpel_pixels_tab[2][3],140,put,4,3,0,,0x35990,_uput_h264_qpel4_mc30_mmxext,0x35990,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc30_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,852
+h264qpel,put_h264_qpel_pixels_tab[2][4],144,put,4,0,1,,0x359c0,_uput_h264_qpel4_mc01_mmxext,0x359c0,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc01_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,390
+h264qpel,put_h264_qpel_pixels_tab[2][5],148,put,4,1,1,,0x35a40,_uput_h264_qpel4_mc11_mmxext,0x35a40,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc11_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,429
+h264qpel,put_h264_qpel_pixels_tab[2][6],152,put,4,2,1,,0x35a80,_uput_h264_qpel4_mc21_mmxext,0x35a80,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc21_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,291
+h264qpel,put_h264_qpel_pixels_tab[2][7],156,put,4,3,1,,0x35b10,_uput_h264_qpel4_mc31_mmxext,0x35b10,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc31_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,415
+h264qpel,put_h264_qpel_pixels_tab[2][8],160,put,4,0,2,,0x35b50,_uput_h264_qpel4_mc02_mmxext,0x35b50,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc02_mmxext,MMX,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,191
+h264qpel,put_h264_qpel_pixels_tab[2][9],164,put,4,1,2,,0x35b80,_uput_h264_qpel4_mc12_mmxext,0x35b80,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc12_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,238
+h264qpel,put_h264_qpel_pixels_tab[2][10],168,put,4,2,2,,0x35c10,_uput_h264_qpel4_mc22_mmxext,0x35c10,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc22_mmxext,MMX,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,93
+h264qpel,put_h264_qpel_pixels_tab[2][11],172,put,4,3,2,,0x35c80,_uput_h264_qpel4_mc32_mmxext,0x35c80,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc32_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,238
+h264qpel,put_h264_qpel_pixels_tab[2][12],176,put,4,0,3,,0x35d10,_uput_h264_qpel4_mc03_mmxext,0x35d10,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc03_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,399
+h264qpel,put_h264_qpel_pixels_tab[2][13],180,put,4,1,3,,0x35d90,_uput_h264_qpel4_mc13_mmxext,0x35d90,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc13_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,360
+h264qpel,put_h264_qpel_pixels_tab[2][14],184,put,4,2,3,,0x35de0,_uput_h264_qpel4_mc23_mmxext,0x35de0,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc23_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,207
+h264qpel,put_h264_qpel_pixels_tab[2][15],188,put,4,3,3,,0x35e80,_uput_h264_qpel4_mc33_mmxext,0x35e80,private n4.4 and Omega,c7161bef,put_h264_qpel4_mc33_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,365
+h264qpel,avg_h264_qpel_pixels_tab[0][0],192,avg,16,0,0,,0x35ed0,_uavg_h264_qpel16_mc00_mmxext,0x35ed0,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc00_mmxext,MMXEXT,1,3,4,0.0543,,,0,193118,193118,0,0,,,558257,558257,,,19293
+h264qpel,avg_h264_qpel_pixels_tab[0][1],196,avg,16,1,0,,0x35f70,_uavg_h264_qpel16_mc10_mmxext,0x35f70,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc10_mmxext,MMXEXT,1,18,0,0.1395,363,827,0,16390,16390,0,0,,,2626,2626,,,37
+h264qpel,avg_h264_qpel_pixels_tab[0][2],200,avg,16,2,0,,0x360c0,_uavg_h264_qpel16_mc20_mmxext,0x360c0,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc20_mmxext,MMXEXT,1,22,0,0.1706,1203,480,0,19097,19097,0,0,,,738,738,,,43
+h264qpel,avg_h264_qpel_pixels_tab[0][3],204,avg,16,3,0,,0x36210,_uavg_h264_qpel16_mc30_mmxext,0x36210,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc30_mmxext,MMXEXT,1,11,0,0.0853,997,1721,0,11476,11476,0,0,,,3073,3073,,,44
+h264qpel,avg_h264_qpel_pixels_tab[0][4],208,avg,16,0,1,,0x36370,_uavg_h264_qpel16_mc01_mmxext,0x36370,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc01_mmxext,MMXEXT,1,0,0,0.0,6724,867,0,8852,8852,0,0,,,4940,4940,,,46
+h264qpel,avg_h264_qpel_pixels_tab[0][5],212,avg,16,1,1,,0x36830,_uavg_h264_qpel16_mc11_mmxext,0x36830,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc11_mmxext,MMXEXT,1,0,0,0.0,85,267,0,4126,4126,0,0,,,2017,2017,,,3
+h264qpel,avg_h264_qpel_pixels_tab[0][6],216,avg,16,2,1,,0x368d0,_uavg_h264_qpel16_mc21_mmxext,0x368d0,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc21_mmxext,MMXEXT,1,0,0,0.0,368,252,0,15619,15619,0,0,,,910,910,,,3
+h264qpel,avg_h264_qpel_pixels_tab[0][7],220,avg,16,3,1,,0x369d0,_uavg_h264_qpel16_mc31_mmxext,0x369d0,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc31_mmxext,MMXEXT,1,0,0,0.0,383,60,0,3156,3156,0,0,,,2402,2402,,,12
+h264qpel,avg_h264_qpel_pixels_tab[0][8],224,avg,16,0,2,,0x36a80,_uavg_h264_qpel16_mc02_mmxext,0x36a80,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc02_mmxext,MMXEXT,1,0,0,0.0,12917,481,0,5870,5870,0,0,,,795,795,,,41
+h264qpel,avg_h264_qpel_pixels_tab[0][9],228,avg,16,1,2,,0x36b00,_uavg_h264_qpel16_mc12_mmxext,0x36b00,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc12_mmxext,MMXEXT,1,0,0,0.0,251,248,0,21504,21504,0,0,,,822,822,,,9
+h264qpel,avg_h264_qpel_pixels_tab[0][10],232,avg,16,2,2,,0x36cb0,_uavg_h264_qpel16_mc22_mmxext,0x36cb0,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc22_mmxext,MMXEXT,1,1,0,0.0078,1047,174,0,21291,21291,0,0,,,167,167,,,1
+h264qpel,avg_h264_qpel_pixels_tab[0][11],236,avg,16,3,2,,0x36d80,_uavg_h264_qpel16_mc32_mmxext,0x36d80,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc32_mmxext,MMXEXT,1,1,0,0.0078,715,119,0,7310,7310,0,0,,,1147,1147,,,0
+h264qpel,avg_h264_qpel_pixels_tab[0][12],240,avg,16,0,3,,0x36f30,_uavg_h264_qpel16_mc03_mmxext,0x36f30,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc03_mmxext,MMXEXT,1,0,0,0.0,6525,537,0,9486,9486,0,0,,,5922,5922,,,15
+h264qpel,avg_h264_qpel_pixels_tab[0][13],244,avg,16,1,3,,0x373f0,_uavg_h264_qpel16_mc13_mmxext,0x373f0,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc13_mmxext,MMXEXT,1,0,0,0.0,215,179,0,5323,5323,0,0,,,1929,1929,,,4
+h264qpel,avg_h264_qpel_pixels_tab[0][14],248,avg,16,2,3,,0x374a0,_uavg_h264_qpel16_mc23_mmxext,0x374a0,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc23_mmxext,MMXEXT,1,1,0,0.0078,553,128,0,16281,16281,0,0,,,855,855,,,33
+h264qpel,avg_h264_qpel_pixels_tab[0][15],252,avg,16,3,3,,0x375a0,_uavg_h264_qpel16_mc33_mmxext,0x375a0,private n4.4 and Omega,4011a764,avg_h264_qpel16_mc33_mmxext,MMXEXT,1,0,0,0.0,409,200,0,3857,3857,0,0,,,1884,1884,,,1
+h264qpel,avg_h264_qpel_pixels_tab[1][0],256,avg,8,0,0,,0x37650,_uavg_h264_qpel8_mc00_mmxext,0x37650,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc00_mmxext,MMXEXT,1,0,0,0.0,,,0,4463,4463,0,0,,,14862,14862,,,2028
+h264qpel,avg_h264_qpel_pixels_tab[1][1],260,avg,8,1,0,,0x376d0,_uavg_h264_qpel8_mc10_mmxext,0x376d0,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc10_mmxext,MMXEXT,1,0,0,0.0,121,9,0,1007,1007,0,0,,,7521,7521,,,242
+h264qpel,avg_h264_qpel_pixels_tab[1][2],264,avg,8,2,0,,0x377a0,_uavg_h264_qpel8_mc20_mmxext,0x377a0,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc20_mmxext,MMXEXT,1,0,0,0.0,151,2,0,635,635,0,0,,,766,766,,,136
+h264qpel,avg_h264_qpel_pixels_tab[1][3],268,avg,8,3,0,,0x37870,_uavg_h264_qpel8_mc30_mmxext,0x37870,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc30_mmxext,MMXEXT,1,0,0,0.0,245,5,0,935,935,0,0,,,8308,8308,,,191
+h264qpel,avg_h264_qpel_pixels_tab[1][4],272,avg,8,0,1,,0x37940,_uavg_h264_qpel8_mc01_mmxext,0x37940,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc01_mmxext,MMXEXT,1,0,0,0.0,2191,0,0,735,735,0,0,,,10191,10191,,,94
+h264qpel,avg_h264_qpel_pixels_tab[1][5],276,avg,8,1,1,,0x37bd0,_uavg_h264_qpel8_mc11_mmxext,0x37bd0,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc11_mmxext,MMXEXT,1,0,0,0.0,75,2,0,308,308,0,0,,,4155,4155,,,61
+h264qpel,avg_h264_qpel_pixels_tab[1][6],280,avg,8,2,1,,0x37c40,_uavg_h264_qpel8_mc21_mmxext,0x37c40,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc21_mmxext,MMXEXT,1,0,0,0.0,59,0,0,658,658,0,0,,,4949,4949,,,65
+h264qpel,avg_h264_qpel_pixels_tab[1][7],284,avg,8,3,1,,0x37ce0,_uavg_h264_qpel8_mc31_mmxext,0x37ce0,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc31_mmxext,MMXEXT,1,0,0,0.0,467,2,0,258,258,0,0,,,4551,4551,,,73
+h264qpel,avg_h264_qpel_pixels_tab[1][8],288,avg,8,0,2,,0x37d50,_uavg_h264_qpel8_mc02_mmxext,0x37d50,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc02_mmxext,MMXEXT,1,0,0,0.0,2562,2,0,385,385,0,0,,,1277,1277,,,50
+h264qpel,avg_h264_qpel_pixels_tab[1][9],292,avg,8,1,2,,0x37da0,_uavg_h264_qpel8_mc12_mmxext,0x37da0,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc12_mmxext,MMXEXT,1,0,0,0.0,86,2,0,551,551,0,0,,,4520,4520,,,33
+h264qpel,avg_h264_qpel_pixels_tab[1][10],296,avg,8,2,2,,0x37eb0,_uavg_h264_qpel8_mc22_mmxext,0x37eb0,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc22_mmxext,MMXEXT,1,0,0,0.0,113,0,0,554,554,0,0,,,367,367,,,26
+h264qpel,avg_h264_qpel_pixels_tab[1][11],300,avg,8,3,2,,0x37f40,_uavg_h264_qpel8_mc32_mmxext,0x37f40,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc32_mmxext,MMXEXT,1,0,0,0.0,299,0,0,529,529,0,0,,,5298,5298,,,30
+h264qpel,avg_h264_qpel_pixels_tab[1][12],304,avg,8,0,3,,0x38050,_uavg_h264_qpel8_mc03_mmxext,0x38050,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc03_mmxext,MMXEXT,1,0,0,0.0,3023,5,0,957,957,0,0,,,10642,10642,,,98
+h264qpel,avg_h264_qpel_pixels_tab[1][13],308,avg,8,1,3,,0x382e0,_uavg_h264_qpel8_mc13_mmxext,0x382e0,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc13_mmxext,MMXEXT,1,0,0,0.0,130,2,0,261,261,0,0,,,4331,4331,,,67
+h264qpel,avg_h264_qpel_pixels_tab[1][14],312,avg,8,2,3,,0x38350,_uavg_h264_qpel8_mc23_mmxext,0x38350,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc23_mmxext,MMXEXT,1,0,0,0.0,80,4,0,694,694,0,0,,,5260,5260,,,63
+h264qpel,avg_h264_qpel_pixels_tab[1][15],316,avg,8,3,3,,0x38400,_uavg_h264_qpel8_mc33_mmxext,0x38400,private n4.4 and Omega,4011a764,avg_h264_qpel8_mc33_mmxext,MMXEXT,1,0,0,0.0,188,3,0,300,300,0,0,,,4604,4604,,,59
+h264qpel,avg_h264_qpel_pixels_tab[2][0],320,avg,4,0,0,,0x38470,_uavg_h264_qpel4_mc00_mmxext,0x38470,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc00_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][1],324,avg,4,1,0,,0x384a0,_uavg_h264_qpel4_mc10_mmxext,0x384a0,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc10_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][2],328,avg,4,2,0,,0x384d0,_uavg_h264_qpel4_mc20_mmxext,0x384d0,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc20_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][3],332,avg,4,3,0,,0x38500,_uavg_h264_qpel4_mc30_mmxext,0x38500,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc30_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][4],336,avg,4,0,1,,0x38530,_uavg_h264_qpel4_mc01_mmxext,0x38530,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc01_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][5],340,avg,4,1,1,,0x385d0,_uavg_h264_qpel4_mc11_mmxext,0x385d0,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc11_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][6],344,avg,4,2,1,,0x38610,_uavg_h264_qpel4_mc21_mmxext,0x38610,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc21_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][7],348,avg,4,3,1,,0x386a0,_uavg_h264_qpel4_mc31_mmxext,0x386a0,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc31_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][8],352,avg,4,0,2,,0x386e0,_uavg_h264_qpel4_mc02_mmxext,0x386e0,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc02_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][9],356,avg,4,1,2,,0x38710,_uavg_h264_qpel4_mc12_mmxext,0x38710,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc12_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][10],360,avg,4,2,2,,0x387a0,_uavg_h264_qpel4_mc22_mmxext,0x387a0,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc22_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][11],364,avg,4,3,2,,0x38810,_uavg_h264_qpel4_mc32_mmxext,0x38810,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc32_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][12],368,avg,4,0,3,,0x388a0,_uavg_h264_qpel4_mc03_mmxext,0x388a0,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc03_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][13],372,avg,4,1,3,,0x38940,_uavg_h264_qpel4_mc13_mmxext,0x38940,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc13_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][14],376,avg,4,2,3,,0x38990,_uavg_h264_qpel4_mc23_mmxext,0x38990,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc23_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264qpel,avg_h264_qpel_pixels_tab[2][15],380,avg,4,3,3,,0x38a30,_uavg_h264_qpel4_mc33_mmxext,0x38a30,private n4.4 and Omega,c7161bef,avg_h264_qpel4_mc33_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264chroma,put_h264_chroma_pixels_tab[0],0,put,8,,,,0x38ac0,_uult_put_h264_chroma_mc8_rnd_mmx,0x38ac0,Omega 8-wide and n4.4 fallback,b03b45cf,ff_put_h264_chroma_mc8_rnd_mmx,MMXEXT+SSE1,9,134,1477,12.4893,,,2708224,4834902,4834902,9778952,8532674,,,2980314,2980314,,,123734
+h264chroma,put_h264_chroma_pixels_tab[1],4,put,4,,,,0x39180,_uult_put_h264_chroma_mc4_mmx,0x39180,private n4.4,b03b45cf,ff_put_h264_chroma_mc4_mmx,MMX,1,3,60,0.4884,,,262828,493566,493566,4204312,5599812,,,435632,435632,,,38224
+h264chroma,put_h264_chroma_pixels_tab[2],8,put,2,,,,0x391b0,_uult_put_h264_chroma_mc2_mmxext,0x391b0,private n4.4,b03b45cf,ff_put_h264_chroma_mc2_mmxext,MMXEXT,1,0,5,0.0388,,,0,0,0,0,0,,,0,0,,,10436
+h264chroma,put_h264_chroma_pixels_tab[3],12,put,1,,,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+h264chroma,avg_h264_chroma_pixels_tab[0],16,avg,8,,,,0x391e0,_uult_avg_h264_chroma_mc8_rnd_mmxext,0x391e0,Omega 8-wide and n4.4 fallback,b03b45cf,ff_avg_h264_chroma_mc8_rnd_mmxext,MMXEXT,10,7,60,0.5194,,,0,730720,730720,0,0,,,1202492,1202492,,,39646
+h264chroma,avg_h264_chroma_pixels_tab[1],20,avg,4,,,,0x39a10,_uult_avg_h264_chroma_mc4_mmxext,0x39a10,private n4.4,b03b45cf,ff_avg_h264_chroma_mc4_mmxext,MMXEXT,1,0,0,0.0,,,0,12486,12486,0,0,,,102046,102046,,,4388
+h264chroma,avg_h264_chroma_pixels_tab[2],24,avg,2,,,,0x39a40,_uult_avg_h264_chroma_mc2_mmxext,0x39a40,private n4.4,b03b45cf,ff_avg_h264_chroma_mc2_mmxext,MMXEXT,1,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264chroma,avg_h264_chroma_pixels_tab[3],28,avg,1,,,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+h264dsp,weight_pixels_tab[0],0,weight,16,,,,0x5b8e0,_weight_h264_pixels16_8_c,0x5b8e0,Omega,4618f36a,ff_h264_weight_16_mmxext,MMXEXT,1,22,16,0.2946,,,0,0,0,0,0,,,0,0,,,23578
+h264dsp,weight_pixels_tab[1],4,weight,8,,,,0x5bc50,_weight_h264_pixels8_8_c,0x5bc50,Omega,4618f36a,ff_h264_weight_8_mmxext,MMXEXT,1,2,1,0.0233,,,0,0,0,0,0,,,0,0,,,8664
+h264dsp,weight_pixels_tab[2],8,weight,4,,,,0x5bfd0,_weight_h264_pixels4_8_c,0x5bfd0,C,4618f36a,ff_h264_weight_4_mmxext,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,4936
+h264dsp,weight_pixels_tab[3],12,weight,2,,,,0x5c170,_weight_h264_pixels2_8_c,0x5c170,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264dsp,biweight_pixels_tab[0],16,biweight,16,,,,0x5c280,_biweight_h264_pixels16_8_c,0x5c280,Omega,4618f36a,ff_h264_biweight_16_mmxext,MMXEXT,4,33,321,2.7444,,,0,740009,740009,0,0,,,37229,37229,,,5413
+h264dsp,biweight_pixels_tab[1],20,biweight,8,,,,0x5c940,_biweight_h264_pixels8_8_c,0x5c940,Omega,4618f36a,ff_h264_biweight_8_mmxext,MMXEXT,4,49,180,1.7753,,,0,1491631,1491631,0,0,,,78452,78452,,,12052
+h264dsp,biweight_pixels_tab[2],24,biweight,4,,,,0x5cf40,_biweight_h264_pixels4_8_c,0x5cf40,C,4618f36a,ff_h264_biweight_4_mmxext,integer,0,0,1,0.0078,,,0,23226,23226,0,0,,,7988,7988,,,2452
+h264dsp,biweight_pixels_tab[3],28,biweight,2,,,,0x5d1a0,_biweight_h264_pixels2_8_c,0x5d1a0,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264dsp,v_loop_filter_luma,32,,,,,,0x5fc60,_uult_deblock_v8_luma_8_mmxext,0x5fc60,private n4.4 split,4618f36a,deblock_v_luma_8_mmxext,MMXEXT,1,0,0,0.0,,,0,982166,0,0,0,,,650239,0,,,27268
+h264dsp,h_loop_filter_luma,36,,,,,,0x5fcf0,_uult_deblock_h_luma_8_mmxext,0x5fcf0,private n4.4,4618f36a,ff_deblock_h_luma_8_mmxext,MMXEXT,1,0,0,0.0,,,0,978745,0,0,0,,,663852,0,,,32308
+h264dsp,h_loop_filter_luma_mbaff,40,,,,,,0x5d7a0,_h264_h_loop_filter_luma_mbaff_8_c,0x5d7a0,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264dsp,v_loop_filter_luma_intra,44,,,,,,0x5fcb0,_uult_deblock_v8_luma_intra_8_mmxext,0x5fcb0,private n4.4 split,4618f36a,deblock_v_luma_intra_8_mmxext,MMXEXT,1,0,0,0.0,,,0,27720,0,0,0,,,79945,0,,,327
+h264dsp,h_loop_filter_luma_intra,48,,,,,,0x5fd20,_uult_deblock_h_luma_intra_8_mmxext,0x5fd20,private n4.4,4618f36a,ff_deblock_h_luma_intra_8_mmxext,MMXEXT,1,0,0,0.0,,,0,26953,0,0,0,,,68174,0,,,387
+h264dsp,h_loop_filter_luma_mbaff_intra,52,,,,,,0x5df00,_h264_h_loop_filter_luma_mbaff_intra_8_c,0x5df00,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264dsp,v_loop_filter_chroma,56,,,,,,0x5fd50,_uult_deblock_v_chroma_8_mmxext,0x5fd50,private n4.4,4618f36a,ff_deblock_v_chroma_8_mmxext,MMXEXT,1,0,0,0.0,,,0,1449802,0,0,0,,,726070,0,,,35044
+h264dsp,h_loop_filter_chroma,60,,,,,,0x5fdb0,_uult_deblock_h_chroma_8_mmxext,0x5fdb0,private n4.4,4618f36a,ff_deblock_h_chroma_8_mmxext,MMXEXT,1,0,0,0.0,,,0,1438378,0,0,0,,,755176,0,,,39648
+h264dsp,h_loop_filter_chroma_mbaff,64,,,,,,0x5e7d0,_h264_h_loop_filter_chroma_mbaff_8_c,0x5e7d0,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264dsp,v_loop_filter_chroma_intra,68,,,,,,0x5fd80,_uult_deblock_v_chroma_intra_8_mmxext,0x5fd80,private n4.4,4618f36a,ff_deblock_v_chroma_intra_8_mmxext,MMXEXT,1,0,0,0.0,,,0,55440,0,0,0,,,159796,0,,,550
+h264dsp,h_loop_filter_chroma_intra,72,,,,,,0x5fde0,_uult_deblock_h_chroma_intra_8_mmxext,0x5fde0,private n4.4,4618f36a,ff_deblock_h_chroma_intra_8_mmxext,MMXEXT,1,0,0,0.0,,,0,53906,0,0,0,,,136314,0,,,648
+h264dsp,h_loop_filter_chroma_mbaff_intra,76,,,,,,0x5f4c0,_h264_h_loop_filter_chroma_mbaff_intra_8_c,0x5f4c0,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264dsp,loop_filter_strength,80,,,,,,0x5fae0,_strength,0x5fae0,private n4.4,,ff_h264_loop_filter_strength_mmxext,MMXEXT,1,0,0,0.0,,,,,,,,,,,,,,
+h264dsp,idct_add,84,,,,,,0x5fb20,_uult_h264_idct_add_8_mmx,0x5fb20,private n4.4,4618f36a,ff_h264_idct_add_8_mmx,MMX,1,0,2,0.0155,,,712775,155590,155590,3196331,7896742,,,108428,108428,,,1569
+h264dsp,idct8_add,88,,,,,,0x5fb40,_uult_h264_idct8_add_8_mmx,0x5fb40,private n4.4,4618f36a,ff_h264_idct8_add_8_mmx,MMX,1,0,0,0.0,,,0,21803,21803,0,0,,,10785,10785,,,0
+h264dsp,idct_dc_add,92,,,,,,0x5fb60,_uult_h264_idct_dc_add_8_mmxext,0x5fb60,private n4.4,4618f36a,ff_h264_idct_dc_add_8_mmxext,MMXEXT,1,1,2,0.0233,,,25457,15772,15772,783013,588980,,,11216,11216,,,206
+h264dsp,idct8_dc_add,96,,,,,,0x5fb80,_uult_h264_idct8_dc_add_8_mmxext,0x5fb80,private n4.4,4618f36a,ff_h264_idct8_dc_add_8_mmxext,MMXEXT,1,0,0,0.0,,,0,3967,3967,0,0,,,2837,2837,,,0
+h264dsp,idct_add16,100,,,,,,0x5fba0,_uult_h264_idct_add16_8_mmxext,0x5fba0,private n4.4,4618f36a,ff_h264_idct_add16_8_mmxext,MMXEXT,1,7,55,0.4807,,,188035,278888,302325,2986268,4245280,,,173762,202300,,,10385
+h264dsp,idct8_add4,104,,,,,,0x5fbd0,_uult_h264_idct8_add4_8_mmxext,0x5fbd0,private n4.4,4618f36a,ff_h264_idct8_add4_8_mmxext,MMXEXT,1,0,0,0.0,,,0,103044,103044,0,0,,,3683,3683,,,0
+h264dsp,idct_add8,108,,,,,,0x5fc00,_uult_h264_idct_add8_8_mmxext,0x5fc00,private n4.4,4618f36a,ff_h264_idct_add8_8_mmxext,MMXEXT,1,5,5,0.0775,,,433098,231289,313355,2448919,3251996,,,317142,405794,,,11987
+h264dsp,idct_add16intra,112,,,,,,0x5fc30,_uult_h264_idct_add16intra_8_mmxext,0x5fc30,private n4.4,4618f36a,ff_h264_idct_add16intra_8_mmxext,MMXEXT,1,3,17,0.1551,,,269929,4621,4621,311350,1620027,,,207821,207821,,,2289
+h264dsp,luma_dc_dequant_idct,116,,,,,,0x93f0a0,_ff_h264_luma_dc_dequant_idct_8_c,0x9386a0,C,4618f36a,ff_h264_luma_dc_dequant_idct_mmx,integer,0,19,0,0.1473,,,5343,2640,2640,279559,1528086,,,4706,4706,,,14
+h264dsp,chroma_dc_dequant_idct,120,,,,,,0x93f490,_ff_h264_chroma_dc_dequant_idct_8_c,0x938a90,C,,C,integer,0,5,0,0.0388,,,548769,264565,351658,2826639,3746306,,,419545,493483,,,16496
+h264dsp,add_pixels8_clear,124,,,,,,0x4cbf0,_ff_h264_add_pixels8_8_c,0x4cbf0,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264dsp,add_pixels4_clear,128,,,,,,0x4cb20,_ff_h264_add_pixels4_8_c,0x4cb20,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264dsp,startcode_find_candidate,132,,,,,,0x954140,_ff_startcode_find_candidate_c,0x94d740,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred4x4[0],0,4x4,4,,,,0xea4740,_pred4x4_vertical_8_c,0xe9aab0,C,,C,integer,0,1,0,0.0078,,,337146,39887,39887,1561203,1246450,,,119144,119144,,,1510
+h264pred,pred4x4[1],4,4x4,4,,,,0xea4770,_pred4x4_horizontal_8_c,0xe9aae0,C,,C,integer,0,0,0,0.0,,,246977,32154,32154,965625,1578477,,,80193,80193,,,727
+h264pred,pred4x4[2],8,4x4,4,,,,0xea47c0,_pred4x4_dc_8_c,0xe9ab30,C,,ff_pred4x4_dc_8_mmxext,integer,0,3,0,0.0233,,,328551,20463,20463,693409,2228371,,,81991,81991,,,833
+h264pred,pred4x4[3],12,4x4,4,,,,0xea4830,_pred4x4_down_left_8_c,0xe9aba0,C,,ff_pred4x4_down_left_8_mmxext,integer,0,0,0,0.0,,,78966,15869,15869,397376,878037,,,9577,9577,,,162
+h264pred,pred4x4[4],16,4x4,4,,,,0xea4920,_pred4x4_down_right_8_c,0xe9ac90,C,,ff_pred4x4_down_right_8_mmxext,integer,0,1,0,0.0078,,,48645,20105,20105,534045,842988,,,5975,5975,,,101
+h264pred,pred4x4[5],20,4x4,4,,,,0xea4a20,_pred4x4_vertical_right_8_c,0xe9ad90,C,,ff_pred4x4_vertical_right_8_mmxext,integer,0,1,0,0.0078,,,51540,21755,21755,554538,699606,,,6475,6475,,,130
+h264pred,pred4x4[6],24,4x4,4,,,,0xea4b40,_pred4x4_horizontal_down_8_c,0xe9aeb0,C,,ff_pred4x4_horizontal_down_8_mmxext,integer,0,2,0,0.0155,,,57882,17912,17912,455238,891071,,,9895,9895,,,140
+h264pred,pred4x4[7],28,4x4,4,,,,0xea4c70,_pred4x4_vertical_left_8_c,0xe9afe0,C,,ff_pred4x4_vertical_left_8_mmxext,integer,0,1,0,0.0078,,,59472,21894,21894,461702,708107,,,7375,7375,,,250
+h264pred,pred4x4[8],32,4x4,4,,,,0xea4d80,_pred4x4_horizontal_up_8_c,0xe9b0f0,C,,ff_pred4x4_horizontal_up_8_mmxext,integer,0,0,0,0.0,,,65323,19485,19485,367223,954628,,,10721,10721,,,440
+h264pred,pred4x4[9],36,4x4,4,,,,0xea4e30,_pred4x4_left_dc_8_c,0xe9b1a0,C,,C,integer,0,0,0,0.0,,,2847,674,674,2221,30851,,,1886,1886,,,23
+h264pred,pred4x4[10],40,4x4,4,,,,0xea4e80,_pred4x4_top_dc_8_c,0xe9b1f0,C,,C,integer,0,0,0,0.0,,,383,375,375,12342,20682,,,532,532,,,3
+h264pred,pred4x4[11],44,4x4,4,,,,0xea4ed0,_pred4x4_128_dc_8_c,0xe9b240,C,,C,integer,0,0,0,0.0,,,44,3,3,150,252,,,28,28,,,1
+h264pred,pred4x4[12],48,4x4,4,,,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+h264pred,pred4x4[13],52,4x4,4,,,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+h264pred,pred4x4[14],56,4x4,4,,,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+h264pred,pred8x8l[0],60,8x8l,8,,,,0xea4f00,_pred8x8l_vertical_8_c,0xe9b270,C,,ff_pred8x8l_vertical_8_mmxext,integer,0,0,0,0.0,,,0,7639,7639,0,0,,,4344,4344,,,0
+h264pred,pred8x8l[1],64,8x8l,8,,,,0xea5050,_pred8x8l_horizontal_8_c,0xe9b3c0,C,,ff_pred8x8l_horizontal_8_mmxext,integer,0,0,0,0.0,,,0,6850,6850,0,0,,,5198,5198,,,0
+h264pred,pred8x8l[2],68,8x8l,8,,,,0xea51c0,_pred8x8l_dc_8_c,0xe9b530,C,,ff_pred8x8l_dc_8_mmxext,integer,0,0,0,0.0,,,0,5132,5132,0,0,,,9523,9523,,,0
+h264pred,pred8x8l[3],72,8x8l,8,,,,0xea5410,_pred8x8l_down_left_8_c,0xe9b780,C,9bc52712,ff_pred8x8l_down_left_8_mmxext,integer,0,0,0,0.0,,,0,2213,2213,0,0,,,1399,1399,,,0
+h264pred,pred8x8l[4],76,8x8l,8,,,,0xea5800,_pred8x8l_down_right_8_c,0xe9bb70,C,9bc52712,ff_pred8x8l_down_right_8_mmxext,integer,0,0,0,0.0,,,0,2518,2518,0,0,,,358,358,,,0
+h264pred,pred8x8l[5],80,8x8l,8,,,,0xea5c50,_pred8x8l_vertical_right_8_c,0xe9bfc0,C,9bc52712,ff_pred8x8l_vertical_right_8_mmxext,integer,0,0,0,0.0,,,0,2719,2719,0,0,,,300,300,,,0
+h264pred,pred8x8l[6],84,8x8l,8,,,,0xea60e0,_pred8x8l_horizontal_down_8_c,0xe9c450,C,9bc52712,ff_pred8x8l_horizontal_down_8_mmxext,integer,0,0,0,0.0,,,0,2694,2694,0,0,,,606,606,,,0
+h264pred,pred8x8l[7],88,8x8l,8,,,,0xea64d0,_pred8x8l_vertical_left_8_c,0xe9c840,C,,C,integer,0,0,0,0.0,,,0,2753,2753,0,0,,,401,401,,,0
+h264pred,pred8x8l[8],92,8x8l,8,,,,0xea6890,_pred8x8l_horizontal_up_8_c,0xe9cc00,C,,ff_pred8x8l_horizontal_up_8_mmxext,integer,0,0,0,0.0,,,0,2819,2819,0,0,,,1948,1948,,,0
+h264pred,pred8x8l[9],96,8x8l,8,,,,0xea6b40,_pred8x8l_left_dc_8_c,0xe9ceb0,C,,C,integer,0,0,0,0.0,,,0,77,77,0,0,,,321,321,,,0
+h264pred,pred8x8l[10],100,8x8l,8,,,,0xea6c70,_pred8x8l_top_dc_8_c,0xe9cfe0,C,,ff_pred8x8l_top_dc_8_mmxext,integer,0,0,0,0.0,,,0,30,30,0,0,,,80,80,,,0
+h264pred,pred8x8l[11],104,8x8l,8,,,,0xea6dd0,_pred8x8l_128_dc_8_c,0xe9d140,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,2,2,,,0
+h264pred,pred8x8[0],108,8x8,8,,,,0xea7700,_pred8x8_dc_8_c,0xe9da70,C,,ff_pred8x8_dc_8_mmxext,integer,0,10,0,0.0775,,,487084,21528,21528,662854,2370770,,,329708,329708,,,3492
+h264pred,pred8x8[1],112,8x8,8,,,,0xea6ed0,_pred8x8_horizontal_8_c,0xe9d240,C,,ff_pred8x8_horizontal_8_mmxext,integer,0,1,0,0.0078,,,45426,13172,13172,241568,846308,,,38964,38964,,,470
+h264pred,pred8x8[2],116,8x8,8,,,,0xea6e70,_pred8x8_vertical_8_c,0xe9d1e0,C,,C,integer,0,5,0,0.0388,,,150976,10482,10482,317116,876502,,,87270,87270,,,952
+h264pred,pred8x8[3],120,8x8,8,,,,0xea6f80,_pred8x8_plane_8_c,0xe9d2f0,C,9bc52712,ff_pred8x8_plane_8_mmxext,integer,0,6,0,0.0465,,,5188,7106,7106,110644,235952,,,3594,3594,,,10
+h264pred,pred8x8[4],124,8x8,8,,,,0xea7860,_pred8x8_left_dc_8_c,0xe9dbd0,C,,C,integer,0,0,0,0.0,,,5570,642,642,27488,121084,,,5658,5658,,,92
+h264pred,pred8x8[5],128,8x8,8,,,,0xea7950,_pred8x8_top_dc_8_c,0xe9dcc0,C,,ff_pred8x8_top_dc_8_mmxext,integer,0,0,0,0.0,,,5248,350,350,13364,48874,,,4352,4352,,,100
+h264pred,pred8x8[6],132,8x8,8,,,,0xea8ae0,_pred8x8_128_dc_8_c,0xe9ee50,C,,C,integer,0,0,0,0.0,,,88,6,6,300,504,,,60,60,,,2
+h264pred,pred8x8[7],136,8x8,8,,,,0xea79f0,_pred8x8_mad_cow_dc_l0t_8,0xe9dd60,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred8x8[8],140,8x8,8,,,,0xea7ae0,_pred8x8_mad_cow_dc_0lt_8,0xe9de50,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred8x8[9],144,8x8,8,,,,0xea7c60,_pred8x8_mad_cow_dc_l00_8,0xe9dfd0,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred8x8[10],148,8x8,8,,,,0xea7d00,_pred8x8_mad_cow_dc_0l0_8,0xe9e070,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred16x16[0],152,16x16,16,,,,0xea8ca0,_pred16x16_dc_8_c,0xe9f010,C,9bc52712,ff_pred16x16_dc_8_mmxext,integer,0,10,0,0.0775,,,828,600,600,50507,748679,,,946,946,,,3
+h264pred,pred16x16[1],156,16x16,16,,,,0xea90c0,_pred16x16_horizontal_8_c,0xe9f430,C,,ff_pred16x16_horizontal_8_mmxext,integer,0,6,0,0.0465,,,9988,1509,1509,66293,195034,,,11218,11218,,,145
+h264pred,pred16x16[2],160,16x16,16,,,,0x106c6c0,_ff_pred16x16_vertical_8_sse,0x1069da0,FFmpeg SSE,,ff_pred16x16_vertical_8_sse,SSE1,0,6,0,0.0465,,,256850,1874,1874,133223,333678,,,193302,193302,,,2100
+h264pred,pred16x16[3],164,16x16,16,,,,0xea9290,_pred16x16_plane_8_c,0xe9f600,C,9bc52712,ff_pred16x16_plane_h264_8_mmxext,integer,0,0,34,0.2636,,,76,594,594,60046,296767,,,61,61,,,0
+h264pred,pred16x16[4],168,16x16,16,,,,0xea92c0,_pred16x16_left_dc_8_c,0xe9f630,C,,C,integer,0,0,0,0.0,,,2175,43,43,483,38657,,,2273,2273,,,41
+h264pred,pred16x16[5],172,16x16,16,,,,0xea94a0,_pred16x16_top_dc_8_c,0xe9f810,C,,C,integer,0,1,0,0.0078,,,12,1,1,798,7212,,,21,21,,,0
+h264pred,pred16x16[6],176,16x16,16,,,,0xea9640,_pred16x16_128_dc_8_c,0xe9f9b0,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred16x16[7],180,16x16,16,,,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+h264pred,pred16x16[8],184,16x16,16,,,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+h264pred,pred4x4_add[0],188,4x4_add,4,,,,0xea9870,_pred4x4_vertical_add_8_c,0xe9fbe0,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred4x4_add[1],192,4x4_add,4,,,,0xea9940,_pred4x4_horizontal_add_8_c,0xe9fcb0,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred8x8l_add[0],196,8x8l_add,8,,,,0xea9a10,_pred8x8l_vertical_add_8_c,0xe9fd80,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred8x8l_add[1],200,8x8l_add,8,,,,0xea9ca0,_pred8x8l_horizontal_add_8_c,0xea0010,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred8x8l_filter_add[0],204,8x8l_filter_add,8,,,,0xea9ec0,_pred8x8l_vertical_filter_add_8_c,0xea0230,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred8x8l_filter_add[1],208,8x8l_filter_add,8,,,,0xeaa240,_pred8x8l_horizontal_filter_add_8_c,0xea05b0,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred8x8_add[0],212,8x8_add,8,,,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+h264pred,pred8x8_add[1],216,8x8_add,8,,,,0xeaa830,_pred8x8_horizontal_add_8_c,0xea0ba0,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred8x8_add[2],220,8x8_add,8,,,,0xeaa500,_pred8x8_vertical_add_8_c,0xea0870,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred16x16_add[0],224,16x16_add,16,,,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+h264pred,pred16x16_add[1],228,16x16_add,16,,,,0xeabbb0,_pred16x16_horizontal_add_8_c,0xea1f20,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+h264pred,pred16x16_add[2],232,16x16_add,16,,,,0xeaba00,_pred16x16_vertical_add_8_c,0xea1d70,C,,C,integer,0,0,0,0.0,,,0,0,0,0,0,,,0,0,,,0
+videodsp,emulated_edge_mc,0,,,,,,0xbaf210,_emulated_edge_mc_8,0xb928f0,C,19abc4c0,emulated_edge_mc_sse,integer,0,66,202,2.0777,,,58284,273483,273483,546651,783993,184224,194361,65238,65238,7557,832,8727
+videodsp,prefetch,4,,,,,,0xfa1780,_ff_prefetch_mmxext,0xf9d810,FFmpeg and separate Omega hints,,ff_prefetch_mmxext,SSE1,0,0,0,0.0,,,6212420,9071858,9071858,22105706,23122406,10724010,12715470,7739590,7739590,3260020,134242,300874
+hpeldsp,put_pixels_tab[0][0],0,put,16,0,0,,0x46540,_p3_put16,0x46540,Omega,a51279bb,MMX,SSE1,0,,,,,,,,,,,1774361,1913039,,,720620,0,
+hpeldsp,put_pixels_tab[0][1],4,put,16,1,0,,0x46620,_xbox_put16_x,0x46620,Omega,,MMXEXT,MMXEXT,1,,,,,,,,,,,226387,287806,,,10852,0,
+hpeldsp,put_pixels_tab[0][2],8,put,16,0,1,,0x466f0,_p3_ry16,0x466f0,Omega,,MMXEXT,MMXEXT,1,,,,,,,,,,,210960,309145,,,9011,0,
+hpeldsp,put_pixels_tab[0][3],12,put,16,1,1,,0x467d0,_xbox_put16_xy,0x467d0,Omega,a51279bb,MMX,MMXEXT,1,,,,,,,,,,,357950,540470,,,38948,0,
+hpeldsp,put_pixels_tab[1][0],16,put,8,0,0,,0x465b0,_p3_put8,0x465b0,Omega,a51279bb,MMX,SSE1,0,,,,,,,,,,,2502974,2385728,,,1421450,87354,
+hpeldsp,put_pixels_tab[1][1],20,put,8,1,0,,0x46950,_xbox_put8_x,0x46950,Omega,,MMXEXT,MMXEXT,1,,,,,,,,,,,768908,970260,,,32710,2318,
+hpeldsp,put_pixels_tab[1][2],24,put,8,0,1,,0x469f0,_p3_ry8,0x469f0,Omega,,MMXEXT,MMXEXT,1,,,,,,,,,,,631160,879960,,,25416,1660,
+hpeldsp,put_pixels_tab[1][3],28,put,8,1,1,,0x46aa0,_xbox_put8_xy,0x46aa0,Omega,a51279bb,MMX,MMXEXT,1,,,,,,,,,,,1236274,1864972,,,79286,742,
+hpeldsp,put_pixels_tab[2][0],32,put,4,0,0,,0xbad5e0,_put_pixels4_8_c,0xb90cc0,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,put_pixels_tab[2][1],36,put,4,1,0,,0xbad620,_put_pixels4_x2_8_c,0xb90d00,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,put_pixels_tab[2][2],40,put,4,0,1,,0xbad670,_put_pixels4_y2_8_c,0xb90d50,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,put_pixels_tab[2][3],44,put,4,1,1,,0xbad6c0,_put_pixels4_xy2_8_c,0xb90da0,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,put_pixels_tab[3][0],48,put,2,0,0,,0xbad800,_put_pixels2_8_c,0xb90ee0,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,put_pixels_tab[3][1],52,put,2,1,0,,0xbad840,_put_pixels2_x2_8_c,0xb90f20,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,put_pixels_tab[3][2],56,put,2,0,1,,0xbad890,_put_pixels2_y2_8_c,0xb90f70,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,put_pixels_tab[3][3],60,put,2,1,1,,0xbad8e0,_put_pixels2_xy2_8_c,0xb90fc0,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[0][0],64,avg,16,0,0,,0xbadf50,_avg_pixels16_8_c,0xb91630,C,,MMXEXT,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[0][1],68,avg,16,1,0,,0xbae010,_avg_pixels16_x2_8_c,0xb916f0,C,,MMXEXT,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[0][2],72,avg,16,0,1,,0xbae130,_avg_pixels16_y2_8_c,0xb91810,C,,MMXEXT,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[0][3],76,avg,16,1,1,,0xbae270,_avg_pixels16_xy2_8_c,0xb91950,C,,MMXEXT approximate if not BITEXACT,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[1][0],80,avg,8,0,0,,0xbae2b0,_avg_pixels8_8_c,0xb91990,C,,MMXEXT,integer,0,,,,,,,,,,,0,0,,,0,20308,
+hpeldsp,avg_pixels_tab[1][1],84,avg,8,1,0,,0xbae320,_avg_pixels8_x2_8_c,0xb91a00,C,,MMXEXT,integer,0,,,,,,,,,,,0,0,,,0,1360,
+hpeldsp,avg_pixels_tab[1][2],88,avg,8,0,1,,0xbae3c0,_avg_pixels8_y2_8_c,0xb91aa0,C,,MMXEXT,integer,0,,,,,,,,,,,0,0,,,0,1176,
+hpeldsp,avg_pixels_tab[1][3],92,avg,8,1,1,,0xbae480,_avg_pixels8_xy2_8_c,0xb91b60,C,,MMXEXT approximate if not BITEXACT,integer,0,,,,,,,,,,,0,0,,,0,536,
+hpeldsp,avg_pixels_tab[2][0],96,avg,4,0,0,,0xbae760,_avg_pixels4_8_c,0xb91e40,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[2][1],100,avg,4,1,0,,0xbae7b0,_avg_pixels4_x2_8_c,0xb91e90,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[2][2],104,avg,4,0,1,,0xbae810,_avg_pixels4_y2_8_c,0xb91ef0,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[2][3],108,avg,4,1,1,,0xbae890,_avg_pixels4_xy2_8_c,0xb91f70,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[3][0],112,avg,2,0,0,,0xbae9f0,_avg_pixels2_8_c,0xb920d0,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[3][1],116,avg,2,1,0,,0xbaea40,_avg_pixels2_x2_8_c,0xb92120,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[3][2],120,avg,2,0,1,,0xbaeab0,_avg_pixels2_y2_8_c,0xb92190,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_pixels_tab[3][3],124,avg,2,1,1,,0xbaeb30,_avg_pixels2_xy2_8_c,0xb92210,C,,C,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,put_no_rnd_pixels_tab[0][0],128,put_no_rnd,16,0,0,,0x46540,_p3_put16,0x46540,Omega,a51279bb,MMX,SSE1,0,,,,,,,,,,,1919252,2061475,,,786833,0,
+hpeldsp,put_no_rnd_pixels_tab[0][1],132,put_no_rnd,16,1,0,,0x46670,_xbox_floor16_x,0x46670,Omega,,MMXEXT,MMXEXT,1,,,,,,,,,,,239814,298400,,,11459,0,
+hpeldsp,put_no_rnd_pixels_tab[0][2],136,put_no_rnd,16,0,1,,0x46750,_p3_fy16,0x46750,Omega,,MMXEXT,MMXEXT,1,,,,,,,,,,,226480,330966,,,9714,0,
+hpeldsp,put_no_rnd_pixels_tab[0][3],140,put_no_rnd,16,1,1,,0x46890,_xbox_floor16_xy,0x46890,Omega,a51279bb,MMX,MMXEXT,1,,,,,,,,,,,406801,616434,,,42573,0,
+hpeldsp,put_no_rnd_pixels_tab[1][0],144,put_no_rnd,8,0,0,,0x465b0,_p3_put8,0x465b0,Omega,a51279bb,MMX,SSE1,0,,,,,,,,,,,2722018,2584998,,,1553000,18212,
+hpeldsp,put_no_rnd_pixels_tab[1][1],148,put_no_rnd,8,1,0,,0x46990,_xbox_floor8_x,0x46990,Omega,,MMXEXT,MMXEXT,1,,,,,,,,,,,816916,1012294,,,33580,246,
+hpeldsp,put_no_rnd_pixels_tab[1][2],152,put_no_rnd,8,0,1,,0x46a40,_p3_fy8,0x46a40,Omega,,MMXEXT,MMXEXT,1,,,,,,,,,,,672756,945680,,,27830,226,
+hpeldsp,put_no_rnd_pixels_tab[1][3],156,put_no_rnd,8,1,1,,0x46b20,_xbox_floor8_xy,0x46b20,Omega,a51279bb,MMX,MMXEXT,1,,,,,,,,,,,1373004,2071578,,,86748,104,
+hpeldsp,put_no_rnd_pixels_tab[2][0],160,put_no_rnd,4,0,0,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+hpeldsp,put_no_rnd_pixels_tab[2][1],164,put_no_rnd,4,1,0,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+hpeldsp,put_no_rnd_pixels_tab[2][2],168,put_no_rnd,4,0,1,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+hpeldsp,put_no_rnd_pixels_tab[2][3],172,put_no_rnd,4,1,1,,,,,empty,,unused,,,,,,,,,,,,,,,,,,,
+hpeldsp,avg_no_rnd_pixels_tab[0],176,avg_no_rnd,16,0,0,,0xbadf50,_avg_pixels16_8_c,0xb91630,C,a51279bb,MMX,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_no_rnd_pixels_tab[1],180,avg_no_rnd,16,1,0,,0xbaec10,_avg_no_rnd_pixels16_x2_8_c,0xb922f0,C,a51279bb,MMX,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_no_rnd_pixels_tab[2],184,avg_no_rnd,16,0,1,,0xbaed30,_avg_no_rnd_pixels16_y2_8_c,0xb92410,C,a51279bb,MMX,integer,0,,,,,,,,,,,0,0,,,0,0,
+hpeldsp,avg_no_rnd_pixels_tab[3],188,avg_no_rnd,16,1,1,,0xbaee70,_avg_no_rnd_pixels16_xy2_8_c,0xb92550,C,a51279bb,MMX,integer,0,,,,,,,,,,,0,0,,,0,0,
+qpeldsp,put_qpel_pixels_tab[0][0],0,put,16,0,0,,0x91c230,_ff_put_pixels16x16_c,0x915830,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,34189,
+qpeldsp,put_qpel_pixels_tab[0][1],4,put,16,1,0,,0x91cfd0,_put_qpel16_mc10_c,0x9165d0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,338,
+qpeldsp,put_qpel_pixels_tab[0][2],8,put,16,2,0,,0x91d0d0,_put_qpel16_mc20_c,0x9166d0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,190,
+qpeldsp,put_qpel_pixels_tab[0][3],12,put,16,3,0,,0x91d100,_put_qpel16_mc30_c,0x916700,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,346,
+qpeldsp,put_qpel_pixels_tab[0][4],16,put,16,0,1,,0x91d200,_put_qpel16_mc01_c,0x916800,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,239,
+qpeldsp,put_qpel_pixels_tab[0][5],20,put,16,1,1,,0x91d5d0,_put_qpel16_mc11_c,0x916bd0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,135,
+qpeldsp,put_qpel_pixels_tab[0][6],24,put,16,2,1,,0x91db10,_put_qpel16_mc21_c,0x917110,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,65,
+qpeldsp,put_qpel_pixels_tab[0][7],28,put,16,3,1,,0x91dc10,_put_qpel16_mc31_c,0x917210,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,126,
+qpeldsp,put_qpel_pixels_tab[0][8],32,put,16,0,2,,0x91e150,_put_qpel16_mc02_c,0x917750,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,103,
+qpeldsp,put_qpel_pixels_tab[0][9],36,put,16,1,2,,0x91e450,_put_qpel16_mc12_c,0x917a50,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,31,
+qpeldsp,put_qpel_pixels_tab[0][10],40,put,16,2,2,,0x91e8c0,_put_qpel16_mc22_c,0x917ec0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,28,
+qpeldsp,put_qpel_pixels_tab[0][11],44,put,16,3,2,,0x91e910,_put_qpel16_mc32_c,0x917f10,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,29,
+qpeldsp,put_qpel_pixels_tab[0][12],48,put,16,0,3,,0x91ed80,_put_qpel16_mc03_c,0x918380,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,278,
+qpeldsp,put_qpel_pixels_tab[0][13],52,put,16,1,3,,0x91f150,_put_qpel16_mc13_c,0x918750,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,127,
+qpeldsp,put_qpel_pixels_tab[0][14],56,put,16,2,3,,0x91f690,_put_qpel16_mc23_c,0x918c90,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,45,
+qpeldsp,put_qpel_pixels_tab[0][15],60,put,16,3,3,,0x91f790,_put_qpel16_mc33_c,0x918d90,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,146,
+qpeldsp,put_qpel_pixels_tab[1][0],64,put,8,0,0,,0x91bfa0,_ff_put_pixels8x8_c,0x9155a0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,33197,
+qpeldsp,put_qpel_pixels_tab[1][1],68,put,8,1,0,,0x91fcd0,_put_qpel8_mc10_c,0x9192d0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,378,
+qpeldsp,put_qpel_pixels_tab[1][2],72,put,8,2,0,,0x91fef0,_put_qpel8_mc20_c,0x9194f0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,192,
+qpeldsp,put_qpel_pixels_tab[1][3],76,put,8,3,0,,0x91ff20,_put_qpel8_mc30_c,0x919520,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,395,
+qpeldsp,put_qpel_pixels_tab[1][4],80,put,8,0,1,,0x920140,_put_qpel8_mc01_c,0x919740,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,435,
+qpeldsp,put_qpel_pixels_tab[1][5],84,put,8,1,1,,0x920430,_put_qpel8_mc11_c,0x919a30,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,691,
+qpeldsp,put_qpel_pixels_tab[1][6],88,put,8,2,1,,0x9209c0,_put_qpel8_mc21_c,0x919fc0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,130,
+qpeldsp,put_qpel_pixels_tab[1][7],92,put,8,3,1,,0x920be0,_put_qpel8_mc31_c,0x91a1e0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,458,
+qpeldsp,put_qpel_pixels_tab[1][8],96,put,8,0,2,,0x921190,_put_qpel8_mc02_c,0x91a790,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,479,
+qpeldsp,put_qpel_pixels_tab[1][9],100,put,8,1,2,,0x921260,_put_qpel8_mc12_c,0x91a860,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,295,
+qpeldsp,put_qpel_pixels_tab[1][10],104,put,8,2,2,,0x9215f0,_put_qpel8_mc22_c,0x91abf0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,90,
+qpeldsp,put_qpel_pixels_tab[1][11],108,put,8,3,2,,0x921640,_put_qpel8_mc32_c,0x91ac40,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,54,
+qpeldsp,put_qpel_pixels_tab[1][12],112,put,8,0,3,,0x9219f0,_put_qpel8_mc03_c,0x91aff0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,978,
+qpeldsp,put_qpel_pixels_tab[1][13],116,put,8,1,3,,0x921cd0,_put_qpel8_mc13_c,0x91b2d0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,270,
+qpeldsp,put_qpel_pixels_tab[1][14],120,put,8,2,3,,0x922260,_put_qpel8_mc23_c,0x91b860,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,169,
+qpeldsp,put_qpel_pixels_tab[1][15],124,put,8,3,3,,0x922480,_put_qpel8_mc33_c,0x91ba80,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,277,
+qpeldsp,avg_qpel_pixels_tab[0][0],128,avg,16,0,0,,0x91c4b0,_ff_avg_pixels16x16_c,0x915ab0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,973,
+qpeldsp,avg_qpel_pixels_tab[0][1],132,avg,16,1,0,,0x928480,_avg_qpel16_mc10_c,0x921a80,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,151,
+qpeldsp,avg_qpel_pixels_tab[0][2],136,avg,16,2,0,,0x9285d0,_avg_qpel16_mc20_c,0x921bd0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,107,
+qpeldsp,avg_qpel_pixels_tab[0][3],140,avg,16,3,0,,0x928c90,_avg_qpel16_mc30_c,0x922290,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,191,
+qpeldsp,avg_qpel_pixels_tab[0][4],144,avg,16,0,1,,0x928df0,_avg_qpel16_mc01_c,0x9223f0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,98,
+qpeldsp,avg_qpel_pixels_tab[0][5],148,avg,16,1,1,,0x929210,_avg_qpel16_mc11_c,0x922810,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,104,
+qpeldsp,avg_qpel_pixels_tab[0][6],152,avg,16,2,1,,0x929790,_avg_qpel16_mc21_c,0x922d90,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,32,
+qpeldsp,avg_qpel_pixels_tab[0][7],156,avg,16,3,1,,0x9298e0,_avg_qpel16_mc31_c,0x922ee0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,97,
+qpeldsp,avg_qpel_pixels_tab[0][8],160,avg,16,0,2,,0x929e60,_avg_qpel16_mc02_c,0x923460,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,51,
+qpeldsp,avg_qpel_pixels_tab[0][9],164,avg,16,1,2,,0x92a160,_avg_qpel16_mc12_c,0x923760,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,27,
+qpeldsp,avg_qpel_pixels_tab[0][10],168,avg,16,2,2,,0x92a5d0,_avg_qpel16_mc22_c,0x923bd0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,9,
+qpeldsp,avg_qpel_pixels_tab[0][11],172,avg,16,3,2,,0x92a620,_avg_qpel16_mc32_c,0x923c20,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,11,
+qpeldsp,avg_qpel_pixels_tab[0][12],176,avg,16,0,3,,0x92aa90,_avg_qpel16_mc03_c,0x924090,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,115,
+qpeldsp,avg_qpel_pixels_tab[0][13],180,avg,16,1,3,,0x92aeb0,_avg_qpel16_mc13_c,0x9244b0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,75,
+qpeldsp,avg_qpel_pixels_tab[0][14],184,avg,16,2,3,,0x92b430,_avg_qpel16_mc23_c,0x924a30,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,27,
+qpeldsp,avg_qpel_pixels_tab[0][15],188,avg,16,3,3,,0x92b580,_avg_qpel16_mc33_c,0x924b80,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,81,
+qpeldsp,avg_qpel_pixels_tab[1][0],192,avg,8,0,0,,0x91c050,_ff_avg_pixels8x8_c,0x915650,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,33013,
+qpeldsp,avg_qpel_pixels_tab[1][1],196,avg,8,1,0,,0x92bb00,_avg_qpel8_mc10_c,0x925100,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,385,
+qpeldsp,avg_qpel_pixels_tab[1][2],200,avg,8,2,0,,0x92be50,_avg_qpel8_mc20_c,0x925450,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,153,
+qpeldsp,avg_qpel_pixels_tab[1][3],204,avg,8,3,0,,0x92c1c0,_avg_qpel8_mc30_c,0x9257c0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,428,
+qpeldsp,avg_qpel_pixels_tab[1][4],208,avg,8,0,1,,0x92c510,_avg_qpel8_mc01_c,0x925b10,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,586,
+qpeldsp,avg_qpel_pixels_tab[1][5],212,avg,8,1,1,,0x92c940,_avg_qpel8_mc11_c,0x925f40,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,714,
+qpeldsp,avg_qpel_pixels_tab[1][6],216,avg,8,2,1,,0x92d010,_avg_qpel8_mc21_c,0x926610,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,285,
+qpeldsp,avg_qpel_pixels_tab[1][7],220,avg,8,3,1,,0x92d360,_avg_qpel8_mc31_c,0x926960,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,504,
+qpeldsp,avg_qpel_pixels_tab[1][8],224,avg,8,0,2,,0x92da50,_avg_qpel8_mc02_c,0x927050,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,514,
+qpeldsp,avg_qpel_pixels_tab[1][9],228,avg,8,1,2,,0x92db20,_avg_qpel8_mc12_c,0x927120,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,59,
+qpeldsp,avg_qpel_pixels_tab[1][10],232,avg,8,2,2,,0x92deb0,_avg_qpel8_mc22_c,0x9274b0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,140,
+qpeldsp,avg_qpel_pixels_tab[1][11],236,avg,8,3,2,,0x92df00,_avg_qpel8_mc32_c,0x927500,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,163,
+qpeldsp,avg_qpel_pixels_tab[1][12],240,avg,8,0,3,,0x92e2b0,_avg_qpel8_mc03_c,0x9278b0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,703,
+qpeldsp,avg_qpel_pixels_tab[1][13],244,avg,8,1,3,,0x92e6e0,_avg_qpel8_mc13_c,0x927ce0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,236,
+qpeldsp,avg_qpel_pixels_tab[1][14],248,avg,8,2,3,,0x92edb0,_avg_qpel8_mc23_c,0x9283b0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,80,
+qpeldsp,avg_qpel_pixels_tab[1][15],252,avg,8,3,3,,0x92f110,_avg_qpel8_mc33_c,0x928710,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,201,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][0],256,put_no_rnd,16,0,0,,0x91c230,_ff_put_pixels16x16_c,0x915830,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,9046,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][1],260,put_no_rnd,16,1,0,,0x922a30,_put_no_rnd_qpel16_mc10_c,0x91c030,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,41,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][2],264,put_no_rnd,16,2,0,,0x922b30,_put_no_rnd_qpel16_mc20_c,0x91c130,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,8,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][3],268,put_no_rnd,16,3,0,,0x922b60,_put_no_rnd_qpel16_mc30_c,0x91c160,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,24,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][4],272,put_no_rnd,16,0,1,,0x922c60,_put_no_rnd_qpel16_mc01_c,0x91c260,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,19,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][5],276,put_no_rnd,16,1,1,,0x923030,_put_no_rnd_qpel16_mc11_c,0x91c630,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,7,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][6],280,put_no_rnd,16,2,1,,0x923570,_put_no_rnd_qpel16_mc21_c,0x91cb70,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,5,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][7],284,put_no_rnd,16,3,1,,0x923670,_put_no_rnd_qpel16_mc31_c,0x91cc70,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,7,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][8],288,put_no_rnd,16,0,2,,0x923bb0,_put_no_rnd_qpel16_mc02_c,0x91d1b0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,14,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][9],292,put_no_rnd,16,1,2,,0x923eb0,_put_no_rnd_qpel16_mc12_c,0x91d4b0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,5,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][10],296,put_no_rnd,16,2,2,,0x924320,_put_no_rnd_qpel16_mc22_c,0x91d920,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,1,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][11],300,put_no_rnd,16,3,2,,0x924370,_put_no_rnd_qpel16_mc32_c,0x91d970,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,1,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][12],304,put_no_rnd,16,0,3,,0x9247e0,_put_no_rnd_qpel16_mc03_c,0x91dde0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,28,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][13],308,put_no_rnd,16,1,3,,0x924bb0,_put_no_rnd_qpel16_mc13_c,0x91e1b0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,2,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][14],312,put_no_rnd,16,2,3,,0x9250f0,_put_no_rnd_qpel16_mc23_c,0x91e6f0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,7,
+qpeldsp,put_no_rnd_qpel_pixels_tab[0][15],316,put_no_rnd,16,3,3,,0x9251f0,_put_no_rnd_qpel16_mc33_c,0x91e7f0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,4,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][0],320,put_no_rnd,8,0,0,,0x91bfa0,_ff_put_pixels8x8_c,0x9155a0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,486,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][1],324,put_no_rnd,8,1,0,,0x925730,_put_no_rnd_qpel8_mc10_c,0x91ed30,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,30,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][2],328,put_no_rnd,8,2,0,,0x925950,_put_no_rnd_qpel8_mc20_c,0x91ef50,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,11,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][3],332,put_no_rnd,8,3,0,,0x925980,_put_no_rnd_qpel8_mc30_c,0x91ef80,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,20,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][4],336,put_no_rnd,8,0,1,,0x925ba0,_put_no_rnd_qpel8_mc01_c,0x91f1a0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,30,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][5],340,put_no_rnd,8,1,1,,0x925e80,_put_no_rnd_qpel8_mc11_c,0x91f480,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,12,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][6],344,put_no_rnd,8,2,1,,0x926410,_put_no_rnd_qpel8_mc21_c,0x91fa10,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,10,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][7],348,put_no_rnd,8,3,1,,0x926630,_put_no_rnd_qpel8_mc31_c,0x91fc30,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,15,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][8],352,put_no_rnd,8,0,2,,0x926be0,_put_no_rnd_qpel8_mc02_c,0x9201e0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,11,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][9],356,put_no_rnd,8,1,2,,0x926cb0,_put_no_rnd_qpel8_mc12_c,0x9202b0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,11,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][10],360,put_no_rnd,8,2,2,,0x927040,_put_no_rnd_qpel8_mc22_c,0x920640,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,4,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][11],364,put_no_rnd,8,3,2,,0x927090,_put_no_rnd_qpel8_mc32_c,0x920690,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,7,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][12],368,put_no_rnd,8,0,3,,0x927440,_put_no_rnd_qpel8_mc03_c,0x920a40,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,26,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][13],372,put_no_rnd,8,1,3,,0x927720,_put_no_rnd_qpel8_mc13_c,0x920d20,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,14,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][14],376,put_no_rnd,8,2,3,,0x927cb0,_put_no_rnd_qpel8_mc23_c,0x9212b0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,5,
+qpeldsp,put_no_rnd_qpel_pixels_tab[1][15],380,put_no_rnd,8,3,3,,0x927ed0,_put_no_rnd_qpel8_mc33_c,0x9214d0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,8,
+idctdsp,put_pixels_clamped,0,,,,,mpeg4,0x953240,_ff_put_pixels_clamped_c,0x94c840,C,bfb28b5c,ff_put_pixels_clamped_mmx,integer,0,,,,,,,,,,,0,0,,,0,0,
+idctdsp,put_signed_pixels_clamped,4,,,,,mpeg4,0x953d40,_put_signed_pixels_clamped_c,0x94d340,C,bfb28b5c,ff_put_signed_pixels_clamped_mmx,integer,0,,,,,,,,,,,0,0,,,0,0,
+idctdsp,add_pixels_clamped,8,,,,,mpeg4,0x953370,_ff_add_pixels_clamped_c,0x94c970,C,bfb28b5c,ff_add_pixels_clamped_mmx,integer,0,,,,,,,,,,,0,0,,,0,0,
+idctdsp,idct,12,,,,,mpeg4,0xeb5560,_ff_simple_idct_mmx,0xeab8d0,Omega MMX,,ff_simple_idct_mmx,MMX,1,,,,,,,,,,,0,0,,,0,0,
+idctdsp,idct_put,16,,,,,mpeg4,0xeb77e0,_ff_simple_idct_put_mmx,0xeadb50,Omega MMX,bfb28b5c,ff_simple_idct_put_mmx,MMX,1,,,,,,,,,,,3046530,3287190,,,587940,47574,
+idctdsp,idct_add,20,,,,,mpeg4,0xeb9ad0,_ff_simple_idct_add_mmx,0xeafe40,Omega MMX,bfb28b5c,ff_simple_idct_add_mmx,MMX,1,,,,,,,,,,,5295494,9815047,,,840070,24957,
+idctdsp,put_pixels_clamped,0,,,,,mpeg2,0x953240,_ff_put_pixels_clamped_c,0x94c840,C,bfb28b5c,ff_put_pixels_clamped_mmx,integer,0,,,,,,,,,,,,,,,,,
+idctdsp,put_signed_pixels_clamped,4,,,,,mpeg2,0x953d40,_put_signed_pixels_clamped_c,0x94d340,C,bfb28b5c,ff_put_signed_pixels_clamped_mmx,integer,0,,,,,,,,,,,,,,,,,
+idctdsp,add_pixels_clamped,8,,,,,mpeg2,0x953370,_ff_add_pixels_clamped_c,0x94c970,C,bfb28b5c,ff_add_pixels_clamped_mmx,integer,0,,,,,,,,,,,,,,,,,
+idctdsp,idct,12,,,,,mpeg2,0xbd61c0,_ff_simple_idct_int16_8bit,0xbb98a0,C,,ff_simple_idct_mmx,integer,0,,,,,,,,,,,,,,,,,
+idctdsp,idct_put,16,,,,,mpeg2,0xbd5860,_ff_simple_idct_put_int16_8bit,0xbb8f40,C,bfb28b5c,ff_simple_idct_put_mmx,integer,0,,,,,,,,,,,,,,,,,
+idctdsp,idct_add,20,,,,,mpeg2,0xbd5dd0,_ff_simple_idct_add_int16_8bit,0xbb94b0,C,bfb28b5c,ff_simple_idct_add_mmx,integer,0,,,,,,,,,,,,,,,,,
+idctdsp,put_pixels_clamped,0,,,,,xvid,0x953240,_ff_put_pixels_clamped_c,0x94c840,C,bfb28b5c,ff_put_pixels_clamped_mmx,integer,0,,,,,,,,,,,,,,,,,
+idctdsp,put_signed_pixels_clamped,4,,,,,xvid,0x953d40,_put_signed_pixels_clamped_c,0x94d340,C,bfb28b5c,ff_put_signed_pixels_clamped_mmx,integer,0,,,,,,,,,,,,,,,,,
+idctdsp,add_pixels_clamped,8,,,,,xvid,0x953370,_ff_add_pixels_clamped_c,0x94c970,C,bfb28b5c,ff_add_pixels_clamped_mmx,integer,0,,,,,,,,,,,,,,,,,
+idctdsp,idct,12,,,,,xvid,0xbd9ff0,_ff_xvid_idct,0xbbd6d0,C,b2437a45,ff_xvid_idct_mmxext,integer,0,,,,,,,,,,,,,,,,,
+idctdsp,idct_put,16,,,,,xvid,0xbda7a0,_xvid_idct_put,0xbbde80,C,b2437a45,xvid_idct_mmxext_put,integer,0,,,,,,,,,,,,,,,,,
+idctdsp,idct_add,20,,,,,xvid,0xbda7e0,_xvid_idct_add,0xbbdec0,C,b2437a45,xvid_idct_mmxext_add,integer,0,,,,,,,,,,,,,,,,,
+blockdsp,clear_block,0,,,,,,0xfa0810,_ff_clear_block_sse,0xf9c8a0,FFmpeg SSE,,outside audit,SSE1,0,,,,,,,,,,,0,0,,,0,0,
+blockdsp,clear_blocks,4,,,,,,0xfa0860,_ff_clear_blocks_sse,0xf9c8f0,FFmpeg SSE,,outside audit,SSE1,0,,,,,,,,,,,3886394,5216788,,,420042,15446,
+blockdsp,fill_block_tab[0],8,,,,,,0xbacdc0,_fill_block16_c,0xb904a0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,0,
+blockdsp,fill_block_tab[1],12,,,,,,0xbace00,_fill_block8_c,0xb904e0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,0,
+h263dsp,h263_h_loop_filter,0,,,,,,0xbb4610,_h263_h_loop_filter_c,0xb97cf0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,0,
+h263dsp,h263_v_loop_filter,4,,,,,,0xbb4860,_h263_v_loop_filter_c,0xb97f40,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,0,
+mpeg4videodsp,gmc1,0,,,,,,0x94e2b0,_gmc1_c,0x9478b0,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,0,
+mpeg4videodsp,gmc,4,,,,,,0x94e090,_ff_gmc_c,0x947690,C,,outside audit,integer,0,,,,,,,,,,,0,0,,,0,0,

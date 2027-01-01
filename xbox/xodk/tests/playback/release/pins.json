@@ -1,0 +1,140 @@
+{
+  "CJSON_SOURCE": "c859b25da02955fef659d658b8f324b5cde87be3",
+  "CJSON_SOURCE/CMakeLists.txt": "cdcb1302634cb81778130e9c30c2e952f80157bb9fee6b3f8489be8c15de9d34",
+  "CROSSGUID": "ca1bf4b810e2d188d04cb6286f957008ee1b7681",
+  "CROSSGUID/CMakeLists.txt": "b1e8ddcb56993b981fa7112291d21907e706fce42dcc265b7c96c481c5c6a8b4",
+  "CROSSGUID/src/guid.cpp": "cfecbcb5316afc4f7df9caa976c4c9711115f767d0b7828735600e32a49b863a",
+  "FFMPEG_PREFIX/include/libavcodec/avcodec.h": "59217cab982643a99d430660ba3765f7d8d5c78d2819ed9adaee11c25385550f",
+  "FFMPEG_PREFIX/include/libavcodec/packet.h": "bd838a64b182d52e6690d594bfa94787017776fac0f1025540a64cd9e9b5d0fa",
+  "FFMPEG_PREFIX/include/libavformat/avformat.h": "862ad366484554ac23e131916083b61daf26cc001d9024a7ae774307b8e45d79",
+  "FFMPEG_PREFIX/include/libavformat/avio.h": "a8ac57107c70f3d96e1180eac12dfc0f7e2d7724c72fcd0fc1c793f715b31572",
+  "FFMPEG_PREFIX/include/libavutil/buffer.h": "f16742d574216434580573a2b09f56fc5b66b7dda1960d4f02ba59e3269ba548",
+  "FFMPEG_PREFIX/include/libavutil/frame.h": "4d2999686293f452f04f193732e65436c090d57a3bcf6712508dbbc56bbb5341",
+  "FFMPEG_PREFIX/lib/libavcodec.a": "2c1d4680962aa93a27bf68de9c3f254be42a901acb512e5ee69b50b75aca220a",
+  "FFMPEG_PREFIX/lib/libavformat.a": "3ab7924987c32ffc5426f1315e29a112720334959f4841c1b2995d8c8067d769",
+  "FFMPEG_PREFIX/lib/libavutil.a": "aab8d6b736551fa3941898d5ede5def7e0c734e822b513169c5473d82ec43610",
+  "FFMPEG_PREFIX/lib/libswscale.a": "083aa96cf8d3c9122b4d3f35ded292d89b3bbcb6677b265b36011018b4c14e77",
+  "FFMPEG_REF/libavcodec/h264_mb.c": "a5efabcf75e6b77ec9eb70467195ed6e7944f5651835bef95d33e6d799511ba7",
+  "FFMPEG_REF/libavcodec/h264_mb_template.c": "355b665e6f7dd47d5586ffbe3e6a8de35a692f523e7a02604e0fd9cace92970a",
+  "FFMPEG_REF/libavcodec/h264chroma_template.c": "7fe0d4c4115a17bcef9cb2a196227c41464768f2e98db0b6890e5d2cdced8791",
+  "FFMPEG_REF/libavcodec/h264dsp.c": "d4481e57e317b149aa2d6a5ba6a37f1a9be241f9cf3a5c2eb45274e4f90b0978",
+  "FFMPEG_REF/libavcodec/h264dsp_template.c": "f4fee93f12b36ec9127c1f6f93b89faeb7461c1404a915f53a2c16dc9fc7c011",
+  "FFMPEG_REF/libavcodec/h264qpel_template.c": "7f35df4de564694ec07048a35381cc2457c52316cd83f28cc03eff9382fba25c",
+  "FFMPEG_REF/libavformat/seek.c": "d6e9cfb3057e11f791d2430237a13d50089138ed281ffa80749090b61c312b35",
+  "FMT": "407c905e45ad75fc29bf0f9bb7c5c2fd3475976f",
+  "FMT/CMakeLists.txt": "a91e5476ddc2eb686564020489a8b828b0d1112a0917e8e47b1f545021016baa",
+  "FMT/include/fmt/chrono.h": "ec39a3c6eb92337c133032fba9914d55e248476b9299e71b5fdbe0ff8b5a4611",
+  "FMT/include/fmt/ostream.h": "e7f5d59636ff1f55bc9f6a26980d39a9699cb1b23640f06a4c9aaa1452d59c06",
+  "FMT/include/fmt/xchar.h": "eff0aabcc064435ae374bc7bf6b6d43eef92fd3f2f62be51b6ad6b0a0a86fd7a",
+  "FREETYPE": "526ec5c47b9ebccc4754c85ac0c0cdf7c85a5e9b",
+  "FREETYPE/CMakeLists.txt": "92547ea2f7999851dd90ec3152738fa013fcdc1d431cd4649257b57390ac80da",
+  "JSON": "55f93686c01528224f448c19128836e7df245f72",
+  "JSON/CMakeLists.txt": "b8e2b0eb6cefff4691460580650ba8506af8d7f8e991d9c18630ea15b959d1c0",
+  "KODI_XBOX_XSSH_PREFIX/libkodi-xssh.a": "8099087a648b4f7a7c8566ca83a25254530bfdbc6e680cb245c9a749450444ba",
+  "KODI_XBOX_XSSH_PREFIX/libssh2.h": "3ab3a65912ddc481efa3f38ff0390c85402704829a0573c8313784673e5dbef4",
+  "LLVM_BIN/clang.exe": "812f6a0e80a5541108c0f4ae31121bcd5b692707041ac83a86e595f4729f5c8a",
+  "LLVM_BIN/lld-link.exe": "89c1209acd8d69b83d7c1a95173c59f036890de4cce713b508270ec4ac71c795",
+  "LLVM_BIN/llvm-objcopy.exe": "bc79f0d7b7215f40a53e727ab1900ac72e62198c3165ed40493a035994c7413b",
+  "LLVM_BIN/llvm-objdump.exe": "a3be577fb4ce2267477af45614d011c4b12a1e968aee4c8651ea22a3dc55091a",
+  "MICROLINK": "ebfd26ac770422f84492756efc298a11363d0f30",
+  "MICROLINK/CMakeLists.txt": "bc9c059358576e73d32fab9aa57cc8bfc552b4fc321576b11eb5c2bc14329e8a",
+  "NASM_EXE": "04ec2385879f7e1c45dbe76c4020970555de48eeb97c23f59620ede061328f51",
+  "PCRE2": "f454e231fe5006dd7ff8f4693fd2b8eb94333429",
+  "PCRE2/CMakeLists.txt": "74f65935e2b1120e7d7aeb4be81755e0f7a875732467ae64a9cc6ee7174fa5ba",
+  "SPNG_STATIC": "fb768002d4288590083a476af628e51c3f1d47cd",
+  "SPNG_STATIC/CMakeLists.txt": "57e7774c13ba67aae0fd5bed4eb720c424e1d9435da4879f884237e5e348d42b",
+  "TINYXML": "b3c39f382075b73cbec7e88687b5762ba11ef65c",
+  "TINYXML/CMakeLists.txt": "bf5577670da4a7c8c20e1265c0454a1f2ae99c9e5d6089f1997a480410c53088",
+  "TINYXML/tinyxml.cpp": "6a53d1290fe120bf039cd36bb2cd918908b8efea8f94035926237ac316051032",
+  "TINYXML/tinyxml.h": "b3adc9b983475ca14626a52a188097f0d1f2856506ec8a651029ffdcdbd4a229",
+  "TINYXML2": "9148bdf719e997d1f474be6bcc7943881046dba1",
+  "TINYXML2/CMakeLists.txt": "b8bc9c01a1a3bd7c621bfd38110c18540be1daafc2cc276d62fc15cccbf2e451",
+  "TINYXML2/tinyxml2.cpp": "48ae41ff576382d628c43dbc06941bf7e05b4e1075204445b088db06cc77b902",
+  "XBOX_PROJECTM/src/libprojectM/PipelineMerger.cpp": "bdf3d48db29027a53842fc83eebfcc2bf41c7ee0e2bb6a231f468eb18514c6ba",
+  "XBOX_PROJECTM/src/libprojectM/PipelineMerger.hpp": "d235b6243d9bab43a000231a64296e890a5fbf23a2589b3819d1d1d0e84602db",
+  "XBOX_PROJECTM/src/libprojectM/Renderer/FBO.cpp": "caf8d102bc4170c202916ae7ab9fa2fd9c4f7337dccbbde463ba88d34becc390",
+  "XBOX_PROJECTM/src/libprojectM/Renderer/TextureManager.cpp": "4dad26c4fa97e04f5a49415d995711cd5953e9a880b75c9266be53e7e98927ff",
+  "XBOX_PROJECTM/src/libprojectM/projectM.cpp": "7024ff9fb0ccc5e1204ad22d1ef79ee71d7d04405659d1623822706830a569cc",
+  "XBOX_WEBP": "4fa21912338357f89e4fd51cf2368325b59e9bd9",
+  "XBOX_WEBP/CMakeLists.txt": "03d5331adeeacdfff75c21eb0511a9bfbbed8c7b6f72b1ac906705177690a96a",
+  "XODK_SDK/bin/check_kernel_imports.py": "dfdb7c029e5bf318832985aad7369ec63b70fb681c34386c06cfe71316e9f30c",
+  "XODK_SDK/bin/compact_unwind_tables.py": "a424ace506990e07a194a31c3ba7d471f9b1007fe0d7e64f52c0976f3d8e90be",
+  "XODK_SDK/bin/cxbe.exe": "b59cca1b9a5564cc004077881710126a0a6e85c1763caf5c91f7d80f79f9551d",
+  "XODK_SDK/lib/libc++.a": "913b2037b5db3cd844633e4bf13920d92a46f60a48c1109717f1b7172a132cb1",
+  "XODK_SDK/lib/libc++abi.a": "b7a7ebe755af5dea9266d965e618f8e372167ae7c784982320eaab14e74df948",
+  "XODK_SDK/lib/libc.a": "95c292662fc11318390278c3eafb0f54ad7ecae182dfd9ed2543f5853c27b5cc",
+  "XODK_SDK/lib/libclang_rt.builtins.a": "8295614ed1ed70a345ecffe77a9b43e2ca5185d4b45528b478c93c58669f8c39",
+  "XODK_SDK/lib/libunwind.a": "4a1c7cb43ab2702df4544949b62de5b6488532805be03a52cdf7d3ab5875ee73",
+  "XODK_SDK/lib/libxodk.a": "53289d2e7bc3aced71d969d1be7cbb7740b08b1fca5da4409aa4cf0ac82450ed",
+  "XODK_SDK/lib/sdl_opengl.o": "b0873933bf5f264f16e50bfe2c9dca677fcd94ab9b5ac6ced9eec45b9f8f4181",
+  "XODK_SOURCE": "95f3df3fa0dda94e9c685883062b5909cacb977c",
+  "code/audio-after.obj": [
+    2629,
+    "e32b6601dd9899b52acbad1e799dd3d0ebc642cfcac251077d7647334a446348"
+  ],
+  "code/bind.o": [
+    1241,
+    "9b53ca5ca2052d727b1223a75c598bdefad56e973bb59047c85bfb77d7a3b2d6"
+  ],
+  "code/cache.o": [
+    97942,
+    "569f9ba8b9db7f57a108b9c189339871e200ad5f12c3295e4185913bacf0753d"
+  ],
+  "code/dsp.o": [
+    963,
+    "8942970d52814e8c908603a4ddb21745e4f161a581f93846084e51dae84ba247"
+  ],
+  "code/fastcache.o": [
+    40898,
+    "f6b956bb723b12b58fb10491f5061530bee963ccecc017f2d75cf7aa13412b4e"
+  ],
+  "code/fpel.o": [
+    1356,
+    "e9724126100bc595143a6fd233b9f248599d6a61eca73425cecf7f8e9e9a80a1"
+  ],
+  "code/fusion.o": [
+    28811,
+    "682e9b6d8f3a18f16c3ab65ac2bf28d9712204afc0105520c01f6bd2c80dfee0"
+  ],
+  "code/h264_chromamc.o": [
+    8290,
+    "eaeffa25d3075d0f764c9116012059bbd7f4a38f15fa2ea60ee205b64c16e393"
+  ],
+  "code/h264_deblock.o": [
+    15293,
+    "0c22cbc8fa587096d45304ed2554cb389c7cae43378810fa4cbf8afd6a98a9ac"
+  ],
+  "code/h264_idct.o": [
+    14304,
+    "56b93dfd10746c26a5beea4ca062e9482e321a3ebe4c616ba770ef7d489184fd"
+  ],
+  "code/h264_qpel_8bit.o": [
+    12375,
+    "6c6a54543b4b4984545f9138f219f7852fe7ad03fbf3b42c0f0b22fbf40e0cba"
+  ],
+  "code/h264dsp.o": [
+    79994,
+    "dc2500788d6fa46638085db0d901e42db2ba8fc640ca3aa275a00285c3d070ae"
+  ],
+  "code/interrupts.o": [
+    3680,
+    "ed25d12998107273a7977e2bf169b6a5f1a1b44bc302ffbf766e39aa09742ae6"
+  ],
+  "code/seek.o": [
+    13408,
+    "5277275ffe6da20e91de4e43739cb3ee4b6c6e7b8e24e8caff84b05a8bcc8fc5"
+  ],
+  "code/stream-after.obj": [
+    16276,
+    "2674cbfd7efc463b930b4ce2034f0de0329cc77b448a94cb685a420ded7d7ef6"
+  ],
+  "lwIP": "119e3cb6b86158f6df5ee4ead8fc7043e40f0515",
+  "part2/both.o": "cb93c02bb47085a377ec2b486b11bac202a01f678c987be292491af1357f265b",
+  "part2/generated/hpeldsp_init.c": "ee620666a980a74faa17788ec11f5800fb700eab44c0835b3ed701e1dedac767",
+  "part2/generated/short.c": "224f50ed9e603e5c28950c59b89def46f85dd24a6c71bd6a533953301b5cc2ad",
+  "part2/hpeldsp_init.c": "fafee51dd84f0e65597b4b4e8c580b2d78ed188f2b6bd2a2ff97a1298512f0b0",
+  "part2/mpeg4videodec.c": "5159fd9af46601b724f30cf9fa8f8c9eba4b5ef62bebebc5ea94556945e2e12c",
+  "part2/p3motion.h": "e5b6316be3797fb491e0fc087c11f42f16c68f134d3eafcb8579806015270e9c",
+  "part2/prefix.inc": "ec8cfc24fae6733e6a1365e34c8fb6f2f97fbc8d7a358966ae27138e9aa08d9d",
+  "part2/vlc.o": "4d17526fa95980625f68d9b4bfc847ab27216ea7417f8d6410675980230a2125"
+}

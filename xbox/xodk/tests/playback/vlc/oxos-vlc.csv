@@ -1,0 +1,134 @@
+pc,samples,instruction
+00b598de,212,bswap esi
+00b598f6,181,"movsx ecx, byte ptr [edx + 4*eax + 0x2]"
+00b59bde,92,"mov ebx, edi"
+00b598d2,69,"mov eax, ebx"
+00b598e0,61,"mov ecx, ebx"
+00b5991d,40,"mov esi, ecx"
+00b598fd,39,js 0xb59930
+00b598d0,37,"mov ecx, dword ptr [edx]"
+00b598e7,36,"mov eax, esi"
+00b598e9,36,"shr eax, 0x17"
+00b598ec,33,"mov edi, ebx"
+00b59be4,33,jmp 0xb598d0
+00b598db,31,"mov esi, dword ptr [ecx + eax]"
+00b598ff,31,"shl esi, cl"
+00b59905,28,je 0xb5994d
+00b5991f,26,inc edi
+00b59bc5,26,"cmp esi, 0x3e"
+00b59bd2,26,"movzx eax, byte ptr [eax + esi]"
+00b598fb,24,"test ecx, ecx"
+00b59933,23,"add edi, 0x9"
+00b59916,22,"sar esi, 0x1f"
+00b59bca,22,"mov dword ptr [esp + 0x8], esi"
+00b59910,20,"mov ecx, dword ptr [esp + 0x8]"
+00b59940,19,"movsx ecx, byte ptr [edx + 4*eax + 0x2]"
+00b59bef,19,"cmp esi, 0x40"
+00b59907,18,"mov ecx, dword ptr [esp + 0xc]"
+00b59bd6,17,"mov ecx, dword ptr [esp + 0x28]"
+00b59903,16,"test ebx, ebx"
+00b59951,15,"test esi, esi"
+00b59914,13,"add ecx, eax"
+00b59bce,13,"mov eax, dword ptr [esp + 0x34]"
+00b593b0,11,push ebp
+00b59d61,11,pop edi
+00b59919,10,"xor ebx, esi"
+00b595a1,9,jmp 0xb59d5b
+00b5991b,9,"sub ebx, esi"
+00b59920,9,jmp 0xb59bc5
+00b59d5b,8,"xor eax, eax"
+00b59d62,8,pop ebx
+00b59a04,7,dec ecx
+00b59a0c,7,"imul ebx, dword ptr [esp + 0x20]"
+00b59bf6,7,jae 0xb59ca1
+00b595b9,6,"mov dword ptr [esp + 0x1c], edx"
+00b59945,6,"shl esi, cl"
+00b59a3c,6,bswap ebx
+00b593bc,5,"mov esi, edx"
+00b59469,5,"mov dword ptr [esp + 0x34], eax"
+00b595ac,5,"lea edx, [eax + eax]"
+00b5990b,5,"movzx eax, byte ptr [ecx + 4*eax + 0x3]"
+00b59957,5,"shr ebx, 0x16"
+00b59be9,5,"add esi, 0xffffff40"
+00b59d64,5,ret
+00b5945b,4,"test ebx, ebx"
+00b59891,4,"lea eax, [ecx + 0xbf4]"
+00b5993c,4,"movsx ebx, word ptr [edx + 4*eax]"
+00b59981,4,"mov edi, dword ptr [esp + 0xc]"
+00b599c5,4,bswap esi
+00b59c00,4,"movzx eax, byte ptr [eax + esi]"
+00b59c04,4,"mov word ptr [ecx + 2*eax], bx"
+00b593b1,3,"mov ebp, esp"
+00b593b5,3,push esi
+00b593b6,3,"and esp, -0x10"
+00b593c8,3,"mov edx, dword ptr [ebp + 0x8]"
+00b593d3,3,je 0xb5945b
+00b5945d,3,je 0xb59599
+00b59474,3,je 0xb595a6
+00b5986b,3,"lea eax, [edx + 4*eax + 0x2c]"
+00b59871,3,"mov dword ptr [esp + 0xc], eax"
+00b598b3,3,"mov eax, dword ptr [esp + 0x1c]"
+00b59936,3,"mov eax, esi"
+00b59967,3,"test ecx, ecx"
+00b599b6,3,"add ebx, 0xa"
+00b59a11,3,"add ebx, dword ptr [esp + 0x24]"
+00b59a1e,3,"xor ebx, esi"
+00b59bf2,3,"mov ecx, dword ptr [esp + 0x28]"
+00b59c0c,3,"mov dword ptr [eax], edi"
+00b59c0e,3,"cmp dword ptr [ebp + 0x10], 0x0"
+00b59c12,3,"mov ebx, dword ptr [esp + 0x10]"
+00b59d63,3,pop ebp
+00b593b4,2,push edi
+00b593c1,2,"cmp dword ptr [ebp + 0x10], 0x0"
+00b593c5,2,"mov ebx, dword ptr [ebp + 0xc]"
+00b5946d,2,"cmp dword ptr [ecx + 0x105c], 0x0"
+00b5957f,2,"mov ecx, dword ptr [esp + 0x28]"
+00b595b3,2,"lea edx, [eax - 0x1]"
+00b595bf,2,je 0xb59865
+00b596c4,2,"mov dword ptr [esp + 0xc], eax"
+00b5986f,2,"mov eax, dword ptr [eax]"
+00b598a7,2,"mov dword ptr [esp + 0x14], eax"
+00b59901,2,"add edi, ecx"
+00b59930,2,"shl esi, 0x9"
+00b5993a,2,"add eax, ebx"
+00b5995e,2,"movsx edi, word ptr [eax + 4*ebx]"
+00b599e9,2,"mov dword ptr [esp + 0x18], ecx"
+00b59a15,2,"mov ecx, dword ptr [esp + 0x18]"
+00b59b2c,2,"shr eax, 0x17"
+00b59bbd,2,"mov edi, dword ptr [esp + 0x4]"
+00b59bda,2,"mov word ptr [ecx + 2*eax], bx"
+00b59c08,2,"mov eax, dword ptr [esp + 0x3c]"
+00b59d3b,2,push dword ptr [ebp + 0x8]
+00b59d45,2,"add esp, 0x10"
+00b593cf,1,"mov dword ptr [esp + 0x28], esi"
+00b593dd,1,je 0xb5949f
+00b593ea,1,je 0xb59567
+00b5956f,1,call 0xb567f0
+00b595bd,1,"test edi, edi"
+00b59666,1,"mov eax, dword ptr [0x129c1ac]"
+00b596b5,1,"cmove ecx, esi"
+00b59865,1,"mov edx, dword ptr [0x129c170]"
+00b59875,1,"lea edx, [ecx + 0xbf0]"
+00b5988b,1,neg eax
+00b598ab,1,"mov dword ptr [esp + 0x8], 0xffffffff"
+00b598bb,1,"mov dword ptr [esp + 0x40], edi"
+00b598bf,1,"mov dword ptr [esp + 0x1c], eax"
+00b598d7,1,"mov dword ptr [esp + 0x24], ecx"
+00b598ee,1,"mov edx, dword ptr [esp + 0xc]"
+00b598f2,1,"movsx ebx, word ptr [edx + 4*eax]"
+00b5994d,1,"mov dword ptr [esp + 0x4], edi"
+00b59962,1,"movsx ecx, byte ptr [eax + 4*ebx + 0x2]"
+00b59969,1,"mov dword ptr [esp + 0x18], ecx"
+00b59975,1,"mov dword ptr [esp + 0x24], edi"
+00b5999c,1,"test ecx, ecx"
+00b59a01,1,"mov edx, dword ptr [edi + 4*edx]"
+00b59a22,1,"mov esi, eax"
+00b59a2d,1,"lea ecx, [eax + 0x9]"
+00b59a35,1,"mov edx, dword ptr [esp + 0x24]"
+00b59a3e,1,"and cl, 0x7"
+00b59b3f,1,"mov esi, dword ptr [esp + 0x8]"
+00b59b51,1,jmp 0xb59bc5
+00b59be0,1,"mov edx, dword ptr [esp + 0x48]"
+00b59d37,1,push dword ptr [esp + 0x38]
+00b59d54,1,"mov eax, dword ptr [ebp + 0x8]"
+00b59d60,1,pop esi

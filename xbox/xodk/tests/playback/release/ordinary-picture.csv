@@ -1,0 +1,2 @@
+capture,sha256,trace,samples,accepted,first,last,unique,unreadable_inside,unexpected_ids,complete_intervals,receipt_agreement,video_timing_valid,median_ms,p95_ms,p99_ms,max_ms,capture_min_ms,capture_max_ms,audio_gaps_ms,rate,holds
+cleanLB3,b57f670480ff571b04a870a82e8f51b074ae49943323e485f2630478970aacf2,,39361,38092,0,19036,19037,0,0,19035,,1,33.333,33.333,33.333,33.333,16.667,16.667,none,30.0001,2x19035

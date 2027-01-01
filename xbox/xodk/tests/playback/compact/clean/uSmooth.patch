@@ -1,0 +1,151 @@
+--- a/xbmc/cores/XboxMP4.cpp
++++ b/xbmc/cores/XboxMP4.cpp
+@@ -110,6 +110,9 @@
+ }
+ #endif
+ 
++#include "XboxPageFrames.inc"
++#include "XboxPacketLead.inc"
++
+ void CXboxMP4::ClearPictures()
+ {
+   for (auto* frame : m_pictures) av_frame_free(&frame);
+@@ -132,7 +135,7 @@
+ #endif
+   av_packet_free(&m_packet);
+   av_frame_free(&m_frame);
+-  avcodec_free_context(&m_video);
++  PageFrames::Close(m_video);
+   avcodec_free_context(&m_audio);
+   avformat_close_input(&m_format);
+   if (m_io) av_freep(&m_io->buffer);
+@@ -228,6 +231,8 @@
+   p.m_duration = m_format->duration > 0 ? static_cast<double>(m_format->duration) / AV_TIME_BASE :
+                   video->duration * av_q2d(video->time_base);
+   CLog::Log(LOGINFO, "MP4 header {}x{} fps={} duration={}", p.m_width, p.m_height, fps, p.m_duration);
++  if (!m_stream && path.size() > 2 && path[1] == ':')
++    PageFrames::Install(m_video, memory);
+   int maxWidth = 1280, maxHeight = 720;
+ #ifdef OMEGA_YOUTUBE_TRACE
+   if (m_stream)
+@@ -370,7 +375,8 @@
+     m_media = seconds;
+     m_coverage = coverage;
+     m_sync = std::chrono::steady_clock::now();
+-    while (!m_pictures.empty() && m_timed.size() < (coverage > 0.05 ? 9u : 5u))
++    const bool compact = m_video->get_buffer2 == PageFrames::Get && m_pictureLimit == 3;
++    while (!m_pictures.empty() && m_timed.size() < (compact ? 1u : (coverage > 0.05 ? 9u : 5u)))
+     {
+       m_timed.push_back(m_pictures.front());
+       m_pictures.pop_front();
+@@ -603,6 +609,18 @@
+               m_pictureLimit, prebuffer, highWater);
+   }
+ #endif
++  PacketLead lead;
++  if (m_video->get_buffer2 == PageFrames::Get && m_audio && p.m_width >= 640)
++  {
++    m_pictureLimit = 3;
++    highWater = static_cast<unsigned>(1.5 * p.m_rate / m_frameRate);
++    prebuffer = static_cast<unsigned>(p.m_rate / m_frameRate);
++    if (m_frameRate <= 31 && m_video->has_b_frames <= 2 && lead.Start())
++    {
++      prebuffer = p.m_rate / 4;
++      highWater = p.m_rate / 3;
++    }
++  }
+   auto lastProgress = began;
+   auto lastAudioSubmit = began;
+   unsigned previousQueue = 0;
+@@ -623,19 +641,32 @@
+ #endif
+   if (p.m_start > 0) p.m_seek = static_cast<int64_t>(p.m_start * 1000);
+   bool seekPictureNeeded = false;
+-  const auto readPacket = [&]() {
+-    int rc =
++  const auto readPacket = [&](PacketLead::Step action = PacketLead::Demux, bool stage = false) {
++    int rc = 0;
++    if (action == PacketLead::Decode)
++      lead.Pop(m_packet);
++    else if (action == PacketLead::Drain)
++      rc = AVERROR_EOF;
++    else
++      rc =
+ #ifdef KODI_XODK_APPLICATION
+         m_stream ? m_stream->Read(m_packet) :
+ #endif
+         av_read_frame(m_format, m_packet);
+     if (rc == AVERROR_EOF) {
++      if (stage && action == PacketLead::Demux)
++      {
++        lead.atEnd = true;
++        return true;
++      }
+       rc = Decode(p, true, nullptr, start);
+       if (!rc && m_audio) rc = Decode(p, false, nullptr, start);
+       eof = true;
+     } else if (rc >= 0) {
+       const auto beforeDecode = Clock::now();
+       if (m_packet->stream_index == m_videoIndex) {
++        if (stage && action == PacketLead::Demux)
++          return lead.Push(m_packet);
+ #ifdef OMEGA_YOUTUBE_TRACE
+         // The demuxer supplies one H.264 access unit per packet. Use the
+         // queue level after the read, since a range fetch can drain it.
+@@ -677,6 +708,7 @@
+ #endif
+       if (av_seek_frame(m_format, -1, requested * 1000, AVSEEK_FLAG_BACKWARD) < 0) return false;
+       ClearPictures();
++      lead.Clear();
+       seekPictureNeeded = true;
+       {
+         std::lock_guard<std::mutex> lock(p.m_frameLock);
+@@ -725,7 +757,8 @@
+       // device paused and retain decoded samples for a seamless restart.
+       if (seekPictureNeeded && m_pictures.empty() && !eof)
+       {
+-        if (!readPacket()) return false;
++        if (!readPacket(lead.Empty() ? PacketLead::Demux : PacketLead::Decode))
++          return false;
+         continue;
+       }
+       if (seekPictureNeeded && !m_pictures.empty())
+@@ -750,7 +783,7 @@
+     if (paused && m_audio && running) XboxPauseAudio(p.m_audioDevice, 0);
+     paused = false;
+     const unsigned queued = m_audio ? XboxQueuedBytes(p.m_audioDevice)/8 : 0;
+-    if (!running && (!m_audio || queued >= prebuffer || eof)) {
++    if (!running && (!m_audio || queued >= prebuffer || eof || lead.Blocked())) {
+       if (m_audio) XboxPauseAudio(p.m_audioDevice, 0);
+       running = true;
+       began = Clock::now();
+@@ -775,7 +808,7 @@
+       now += m_audio ? (p.m_audioSamples - queued) / static_cast<double>(p.m_rate)
+                      : std::chrono::duration<double>(Clock::now()-began).count();
+       if (m_audio && !queued && !videoTail &&
+-          (allAudioSubmitted || eof || m_pictures.size() >= m_pictureLimit))
++          (allAudioSubmitted || eof || lead.Blocked() || m_pictures.size() >= m_pictureLimit))
+       {
+         tailPosition = now;
+         tailStart = Clock::now();
+@@ -843,6 +876,20 @@
+       report = Clock::now();
+     }
+     if (finished) break;
++    if (lead.active && !eof)
++    {
++      unsigned held;
++      {
++        std::lock_guard<std::mutex> lock(p.m_frameLock);
++        held = unsigned(m_pictures.size() + m_timed.size() + bool(m_pending));
++      }
++      const auto action = lead.Next(held, queued, highWater);
++      if (action == PacketLead::Wait)
++        SDL_Delay(1);
++      else if (!readPacket(action, true))
++        return false;
++      continue;
++    }
+     if (running && (allAudioSubmitted || videoTail) && m_pictures.size() >= m_pictureLimit)
+     {
+       SDL_Delay(1);
