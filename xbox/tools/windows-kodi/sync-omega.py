@@ -88,7 +88,7 @@ def sync_play(repo):
     print(f"{PLAY}: installed, {len(intros)} console intros")
 
 
-def sync_skin(repo):
+def sync_skin(repo, sidebar_preview=False):
     target = PROFILE / "addons" / "skin.omega"
     files = skin_files(repo)
     changed = 0
@@ -101,6 +101,14 @@ def sync_skin(repo):
         if name.endswith(".xml"):
             for xbox_link, pc_link in PC_LINKS:
                 data = data.replace(xbox_link, pc_link)
+        if sidebar_preview and name == "xml/MyPrograms.xml":
+            anchor = b"<include>MediaMenuMouseOverlay</include>"
+            if data.count(anchor) != 1:
+                raise ValueError("Programs sidebar insertion point changed")
+            tab = Path(__file__).with_name("SidebarPreview.xml").read_bytes()
+            data = data.replace(anchor, tab + anchor)
+            data = data.replace(b'name="info_visible" value="true"', b'name="info_visible" value="false"')
+            data = data.replace(b"<left>230</left><bottom>0", b"<left>60</left><bottom>0")
         if out.is_file() and out.read_bytes() == data:
             continue
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -228,6 +236,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--kodi", type=Path, default=KODI,
                         help="portable Kodi 21 folder (holds kodi.exe)")
+    parser.add_argument("--sidebar-preview", action="store_true",
+                        help="Preview directional Options tabs in Windows Play")
     parser.add_argument("--no-reload", action="store_true",
                         help="only copy files; leave a running Kodi alone")
     args = parser.parse_args()
@@ -236,7 +246,7 @@ def main():
     if not (KODI / "kodi.exe").is_file():
         raise SystemExit(f"{KODI} has no kodi.exe")
     repo = REPO
-    sync_skin(repo)
+    sync_skin(repo, args.sidebar_preview)
     sync_strings(repo)
     convert_keymap(repo / "xbox/port/system/keymaps/xbox-controls.xml",
                    PROFILE / "userdata" / "keymaps" / "omega-controls.xml")
