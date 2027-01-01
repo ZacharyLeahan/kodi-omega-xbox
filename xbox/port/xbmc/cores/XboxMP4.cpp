@@ -53,11 +53,12 @@ int64_t SeekDisk(void* opaque, int64_t offset, int whence)
 {
   auto& disk = *static_cast<Disk*>(opaque);
   whence &= ~AVSEEK_FORCE;
-  if (whence == AVSEEK_SIZE) return disk.Size();
+  if (whence == AVSEEK_SIZE)
+    return disk.Size();
   auto pos = disk.Seek(offset, whence);
   return pos < 0 ? AVERROR(EIO) : pos;
 }
-}
+} // namespace
 #endif
 
 #ifdef KODI_XODK_APPLICATION
@@ -82,9 +83,11 @@ int ReadHeader(void* opaque, uint8_t* data, int size)
 #ifdef KODI_XODK_PLAYBACK
 
 #include "XboxCadence.h"
+
+#include <thread>
+
 #include <xodk/graphics/gpu.hpp>
 #include <xodk/graphics/video.h>
-#include <thread>
 
 namespace
 {
@@ -94,7 +97,10 @@ namespace
 OmegaCadence::Timeline displayClock;
 std::atomic<unsigned> prepareAt{0}, swapAt{0};
 unsigned selectedEdge{};
-unsigned displayBlank() { return xodk::graphics::gpu::GetVerticalBlankCount(); }
+unsigned displayBlank()
+{
+  return xodk::graphics::gpu::GetVerticalBlankCount();
+}
 void clearDisplayClock()
 {
   displayClock = {};
@@ -102,7 +108,7 @@ void clearDisplayClock()
   prepareAt.store(0);
   swapAt.store(0);
 }
-}
+} // namespace
 
 // This runs in PresentRenderImpl, after the picture lock has been released.
 // The draw can start two edges early. Let the GPU submit at the edge before
@@ -110,9 +116,11 @@ void clearDisplayClock()
 extern "C" void OmegaBeforeVideoSwap(bool rendered)
 {
   const auto target = swapAt.exchange(0);
-  if (!rendered || !target) return;
+  if (!rendered || !target)
+    return;
   const unsigned prior = target - 1;
-  if (OmegaCadence::delta(prior, displayBlank()) != 1) return;
+  if (OmegaCadence::delta(prior, displayBlank()) != 1)
+    return;
   using namespace std::chrono;
   const auto until = steady_clock::now() + milliseconds(22);
   do
@@ -130,7 +138,8 @@ std::atomic<unsigned> nextDue{0};
 unsigned TickMs()
 {
   return unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(
-      std::chrono::steady_clock::now().time_since_epoch()).count());
+                      std::chrono::steady_clock::now().time_since_epoch())
+                      .count());
 }
 CEvent& PictureReady()
 {
@@ -159,7 +168,8 @@ bool CXboxMP4::WaitWhileIdle()
   if (edge)
   {
     const auto left = OmegaCadence::delta(edge, displayBlank());
-    if (left <= 0 || left > 6) return false;
+    if (left <= 0 || left > 6)
+      return false;
     PictureReady().Wait(std::chrono::milliseconds(left > 1 ? 10 : 3));
     return prepareAt.load() == edge && OmegaCadence::delta(edge, displayBlank()) > 0;
   }
@@ -167,9 +177,10 @@ bool CXboxMP4::WaitWhileIdle()
   if (deadline)
   {
     const int remaining = int(deadline - TickMs());
-    if (remaining <= 1 || remaining > 45) return false;
+    if (remaining <= 1 || remaining > 45)
+      return false;
     PictureReady().Wait(std::chrono::milliseconds(std::min(remaining, 12)));
-    return int(deadline - TickMs()) > 1 && nextDue.load()==deadline;
+    return int(deadline - TickMs()) > 1 && nextDue.load() == deadline;
   }
   if (!planarIdle.load())
     return false;
@@ -179,10 +190,11 @@ bool CXboxMP4::WaitWhileIdle()
 
 // XODK decoder surfaces. The bank owns memory, each CPU and GPU reader owns a reference.
 // Single decoder owner, one renderer. No dependency on FFmpeg's optional pool locks.
-#include <xodk/runtime/memory.hpp>
-#include <xodk/graphics/gpu.hpp>
-#include <new>
 #include <cstring>
+#include <new>
+
+#include <xodk/graphics/gpu.hpp>
+#include <xodk/runtime/memory.hpp>
 
 struct XboxSurfaceLayout
 {
@@ -190,24 +202,25 @@ struct XboxSurfaceLayout
   size_t offset[3]{}, bytes{};
   bool Init(AVCodecContext* c, const AVFrame* f)
   {
-    if (f->format != AV_PIX_FMT_YUV420P || c->pix_fmt != f->format ||
-        f->width < 1 || f->width > 1280 || f->height < 1 || f->height > 736)
+    if (f->format != AV_PIX_FMT_YUV420P || c->pix_fmt != f->format || f->width < 1 ||
+        f->width > 1280 || f->height < 1 || f->height > 736)
       return false;
-    int w=f->width, h=f->height, required[AV_NUM_DATA_POINTERS]{};
-    avcodec_align_dimensions2(c,&w,&h,required);
+    int w = f->width, h = f->height, required[AV_NUM_DATA_POINTERS]{};
+    avcodec_align_dimensions2(c, &w, &h, required);
     if (w < f->width || h < f->height || w > 1280 || h > 800)
       return false;
     // Both chroma and luma pitches have to be multiples of 64 for NV2A.
     // Use an odd number of 64-byte chroma lines to avoid power-of-two cache aliasing.
-    int chroma = (((w+1)/2 + 63) / 64 | 1) * 64;
-    for (int i=0; i<3; ++i)
+    int chroma = (((w + 1) / 2 + 63) / 64 | 1) * 64;
+    for (int i = 0; i < 3; ++i)
     {
-      pitch[i]=i ? chroma : 2*chroma;
-      rows[i]=i ? (h+1)/2 : h;
-      if (required[i] && pitch[i] % required[i]) return false;
+      pitch[i] = i ? chroma : 2 * chroma;
+      rows[i] = i ? (h + 1) / 2 : h;
+      if (required[i] && pitch[i] % required[i])
+        return false;
       // A guard row on each side in addition to FFmpeg's aligned dimensions.
-      offset[i]=(bytes+pitch[i]+127)&~size_t(127);
-      bytes=offset[i]+size_t(rows[i]+1)*pitch[i];
+      offset[i] = (bytes + pitch[i] + 127) & ~size_t(127);
+      bytes = offset[i] + size_t(rows[i] + 1) * pitch[i];
     }
     return true;
   }
@@ -221,94 +234,95 @@ struct XboxDmaSlot
   size_t bytes{};
   void Release()
   {
-    if (refs.fetch_sub(1, std::memory_order_acq_rel)==1)
+    if (refs.fetch_sub(1, std::memory_order_acq_rel) == 1)
     {
       xodk::runtime::memory::FreeContiguous(raw);
       delete this;
     }
   }
-  static void Retire(void* user, uint8_t*)
-  {
-    static_cast<XboxDmaSlot*>(user)->Release();
-  }
+  static void Retire(void* user, uint8_t*) { static_cast<XboxDmaSlot*>(user)->Release(); }
   AVBufferRef* TryAcquire()
   {
-    unsigned idle=1;
-    if (!refs.compare_exchange_strong(idle,2,std::memory_order_acq_rel))
+    unsigned idle = 1;
+    if (!refs.compare_exchange_strong(idle, 2, std::memory_order_acq_rel))
       return nullptr;
-    auto* b=av_buffer_create(raw,bytes,Retire,this,0);
-    if (!b) Release();
+    auto* b = av_buffer_create(raw, bytes, Retire, this, 0);
+    if (!b)
+      Release();
     return b;
   }
 };
 
 struct XboxSurfaceBank
 {
-  static constexpr unsigned MaxSlots=24;
-  static constexpr size_t DmaBudget=20*1024*1024;
+  static constexpr unsigned MaxSlots = 24;
+  static constexpr size_t DmaBudget = 20 * 1024 * 1024;
   XboxDmaSlot* slots[MaxSlots]{};
   std::atomic<unsigned> count{0};
   size_t committed{};
   bool exhausted{};
   ~XboxSurfaceBank()
   {
-    for (unsigned i=0; i<count.load(); ++i) slots[i]->Release();
+    for (unsigned i = 0; i < count.load(); ++i)
+      slots[i]->Release();
   }
   AVBufferRef* Acquire(size_t bytes)
   {
     using namespace xodk::runtime::memory;
-    const unsigned n=count.load(std::memory_order_relaxed);
-    for (unsigned i=0; i<n; ++i)
-      if (slots[i]->bytes==bytes)
-        if (auto* b=slots[i]->TryAcquire()) return b;
-    const size_t allocation=(bytes+4095)&~size_t(4095);
-    if (exhausted || n>=MaxSlots || committed+allocation>DmaBudget ||
-        GetAvailableMemoryBytes()<allocation+12*1024*1024)
+    const unsigned n = count.load(std::memory_order_relaxed);
+    for (unsigned i = 0; i < n; ++i)
+      if (slots[i]->bytes == bytes)
+        if (auto* b = slots[i]->TryAcquire())
+          return b;
+    const size_t allocation = (bytes + 4095) & ~size_t(4095);
+    if (exhausted || n >= MaxSlots || committed + allocation > DmaBudget ||
+        GetAvailableMemoryBytes() < allocation + 12 * 1024 * 1024)
       return nullptr;
-    auto* slot=new (std::nothrow) XboxDmaSlot;
-    if (!slot) return nullptr;
-    slot->raw=static_cast<uint8_t*>(AllocateContiguous(allocation,CacheMode::CACHED,
-                                                       4096,GPU_ADDRESS_LIMIT));
+    auto* slot = new (std::nothrow) XboxDmaSlot;
+    if (!slot)
+      return nullptr;
+    slot->raw = static_cast<uint8_t*>(
+        AllocateContiguous(allocation, CacheMode::CACHED, 4096, GPU_ADDRESS_LIMIT));
     if (!slot->raw)
     {
       delete slot;
-      exhausted=true;
+      exhausted = true;
       return nullptr;
     }
-    slot->bytes=bytes;
-    std::memset(slot->raw,0,bytes);
-    committed+=allocation;
-    slots[n]=slot;
-    count.store(n+1,std::memory_order_release);
+    slot->bytes = bytes;
+    std::memset(slot->raw, 0, bytes);
+    committed += allocation;
+    slots[n] = slot;
+    count.store(n + 1, std::memory_order_release);
     return slot->TryAcquire();
   }
   // Called only with a live frame reference under the player's frame lock.
   XboxDmaSlot* Match(const AVFrame* f) const
   {
-    if (f->format!=AV_PIX_FMT_YUV420P || !f->buf[0] ||
-        f->width<1 || f->width>1280 || f->height<1 || f->height>720)
+    if (f->format != AV_PIX_FMT_YUV420P || !f->buf[0] || f->width < 1 || f->width > 1280 ||
+        f->height < 1 || f->height > 720)
       return nullptr;
-    auto* opaque=av_buffer_get_opaque(f->buf[0]);
-    const unsigned n=count.load(std::memory_order_acquire);
-    for (unsigned i=0; i<n; ++i)
+    auto* opaque = av_buffer_get_opaque(f->buf[0]);
+    const unsigned n = count.load(std::memory_order_acquire);
+    for (unsigned i = 0; i < n; ++i)
     {
-      auto* slot=slots[i];
-      if (opaque!=slot || f->buf[0]->data!=slot->raw || f->buf[0]->size!=slot->bytes)
+      auto* slot = slots[i];
+      if (opaque != slot || f->buf[0]->data != slot->raw || f->buf[0]->size != slot->bytes)
         continue;
       // Avoid subtracting unrelated pointers. Permit aligned crops only if the
       // actual last DMA row is inside this allocation.
-      const uintptr_t base=reinterpret_cast<uintptr_t>(slot->raw);
-      uintptr_t end=base;
-      for (int p=0; p<3; ++p)
+      const uintptr_t base = reinterpret_cast<uintptr_t>(slot->raw);
+      uintptr_t end = base;
+      for (int p = 0; p < 3; ++p)
       {
-        const uintptr_t addr=reinterpret_cast<uintptr_t>(f->data[p]);
-        const int pitch=f->linesize[p];
-        const int w=p ? (f->width+1)/2 : f->width;
-        const int h=p ? (f->height+1)/2 : f->height;
-        if (addr<end || (addr&127) || addr-base>slot->bytes || pitch<w || pitch>2048 ||
-            (pitch&63) || size_t(pitch)*h>slot->bytes-(addr-base))
+        const uintptr_t addr = reinterpret_cast<uintptr_t>(f->data[p]);
+        const int pitch = f->linesize[p];
+        const int w = p ? (f->width + 1) / 2 : f->width;
+        const int h = p ? (f->height + 1) / 2 : f->height;
+        if (addr < end || (addr & 127) || addr - base > slot->bytes || pitch < w || pitch > 2048 ||
+            (pitch & 63) || size_t(pitch) * h > slot->bytes - (addr - base))
           return nullptr;
-        end=addr+size_t(pitch)*h;
+        end = addr + size_t(pitch) * h;
       }
       return slot;
     }
@@ -319,21 +333,24 @@ struct XboxSurfaceBank
 static int XboxGetSurface(AVCodecContext* c, AVFrame* f, int flags)
 {
   XboxSurfaceLayout layout;
-  if (!layout.Init(c,f)) return avcodec_default_get_buffer2(c,f,flags);
-  auto* bank=static_cast<XboxSurfaceBank*>(c->opaque);
-  auto* b=bank->Acquire(layout.bytes);
+  if (!layout.Init(c, f))
+    return avcodec_default_get_buffer2(c, f, flags);
+  auto* bank = static_cast<XboxSurfaceBank*>(c->opaque);
+  auto* b = bank->Acquire(layout.bytes);
   // Low contiguous RAM can run out well before ordinary RAM. Do not switch
   // reference strides if that happens. This fallback never reaches the binder.
-  if (!b) b=av_buffer_allocz(layout.bytes+127);
-  if (!b) return AVERROR(ENOMEM);
-  const size_t padding=(-reinterpret_cast<uintptr_t>(b->data))&127;
-  f->buf[0]=b;
-  for (int p=0; p<3; ++p)
+  if (!b)
+    b = av_buffer_allocz(layout.bytes + 127);
+  if (!b)
+    return AVERROR(ENOMEM);
+  const size_t padding = (-reinterpret_cast<uintptr_t>(b->data)) & 127;
+  f->buf[0] = b;
+  for (int p = 0; p < 3; ++p)
   {
-    f->data[p]=b->data+padding+layout.offset[p];
-    f->linesize[p]=layout.pitch[p];
+    f->data[p] = b->data + padding + layout.offset[p];
+    f->linesize[p] = layout.pitch[p];
   }
-  f->extended_data=f->data;
+  f->extended_data = f->data;
   return 0;
 }
 
@@ -341,22 +358,21 @@ void CXboxMP4::ReleasePlanarTextures()
 {
   // Fence every pending use before deleting borrowed texture objects, then
   // wait once for the newest fence, not once per set. Keep unconfirmed refs.
-  const auto end=m_ring.Allocated() ? XboxVideoFence() : 0u;
+  const auto end = m_ring.Allocated() ? XboxVideoFence() : 0u;
   for (auto& view : m_ring.sets)
     view.texture.Release();
   m_planar.Release();
-  m_displayDirect=false;
-  const bool drained=end && xodk::graphics::gpu::WaitForFence(end,2000);
+  m_displayDirect = false;
+  const bool drained = end && xodk::graphics::gpu::WaitForFence(end, 2000);
   for (auto& view : m_ring.sets)
   {
-    if (view.held && (drained ||
-        (view.fence && xodk::graphics::gpu::HasPassed(view.fence))))
+    if (view.held && (drained || (view.fence && xodk::graphics::gpu::HasPassed(view.fence))))
     {
       av_buffer_unref(&view.held);
-      view.fence=0;
+      view.fence = 0;
     }
     else if (view.held && end)
-      view.fence=end;
+      view.fence = end;
   }
 }
 #endif
@@ -390,11 +406,12 @@ CXboxMP4::~CXboxMP4()
 #ifdef KODI_XODK_PLAYBACK
   for (auto& view : m_ring.sets)
   {
-    if (!view.held) continue;
+    if (!view.held)
+      continue;
     if (!view.texture.Allocated() && view.fence && xodk::graphics::gpu::HasPassed(view.fence))
       av_buffer_unref(&view.held);
     else
-      CLog::Log(LOGERROR,"MP4 GPU fence unconfirmed, quarantining a decoder surface");
+      CLog::Log(LOGERROR, "MP4 GPU fence unconfirmed, quarantining a decoder surface");
   }
   delete m_bank;
 #endif
@@ -437,13 +454,19 @@ bool CXboxMP4::Open(const std::string& path, CXboxPlaybackHost& p, double& fps, 
   m_expanded = KODI::MEMORY::TitleMemoryBudget(budget) >= 96u * 1024 * 1024;
   const auto bytes = m_stream ? int64_t(-1) : p.m_file.GetLength();
   // Keep HTTP and small or memory-constrained inputs on their existing paths.
-  if (m_expanded && !m_stream && bytes >= 8 * 1024 * 1024 && path.size() > 3 &&
-      path[1] == ':' && (path[2] == '\\' || path[2] == '/') &&
+  if (m_expanded && !m_stream && bytes >= 8 * 1024 * 1024 && path.size() > 3 && path[1] == ':' &&
+      (path[2] == '\\' || path[2] == '/') &&
       xodk::runtime::memory::GetAvailableMemoryBytes() > 40u * 1024 * 1024 &&
       p.m_file.GetPosition() == 0)
   {
-    try { m_disk = std::make_unique<Disk>(p.m_file, bytes); }
-    catch (...) { m_disk.reset(); }
+    try
+    {
+      m_disk = std::make_unique<Disk>(p.m_file, bytes);
+    }
+    catch (...)
+    {
+      m_disk.reset();
+    }
   }
 #else
   const auto bytes = p.m_file.GetLength();
@@ -482,6 +505,8 @@ bool CXboxMP4::Open(const std::string& path, CXboxPlaybackHost& p, double& fps, 
   if (m_videoIndex < 0) { CLog::Log(LOGERROR, "MP4 missing video {}", m_videoIndex); return false; }
   AVStream* video = m_format->streams[m_videoIndex];
 #ifdef KODI_XODK_APPLICATION
+  m_videoTimeNum = video->time_base.num;
+  m_videoTimeDen = video->time_base.den;
   if (m_stream)
   {
     if (m_videoIndex != 0 || m_format->nb_streams != 2 ||
@@ -514,16 +539,17 @@ bool CXboxMP4::Open(const std::string& path, CXboxPlaybackHost& p, double& fps, 
   if (sampleAspect.num > 0 && sampleAspect.den > 0)
     m_pixelAspect = static_cast<float>(av_q2d(sampleAspect));
 #ifdef KODI_XODK_PLAYBACK
-  if (m_expanded && (videoCodec==AV_CODEC_ID_H264 || videoCodec==AV_CODEC_ID_MPEG4) &&
-      m_video->width>0 && m_video->width<=1280 && m_video->height>0 && m_video->height<=720 &&
-      (m_video->codec->capabilities & AV_CODEC_CAP_DR1) && !m_video->active_thread_type &&
-      !m_video->opaque && m_video->get_buffer2==avcodec_default_get_buffer2)
+  if (m_expanded && (videoCodec == AV_CODEC_ID_H264 || videoCodec == AV_CODEC_ID_MPEG4) &&
+      m_video->width > 0 && m_video->width <= 1280 && m_video->height > 0 &&
+      m_video->height <= 720 && (m_video->codec->capabilities & AV_CODEC_CAP_DR1) &&
+      !m_video->active_thread_type && !m_video->opaque &&
+      m_video->get_buffer2 == avcodec_default_get_buffer2)
   {
-    m_bank=new (std::nothrow) XboxSurfaceBank;
+    m_bank = new (std::nothrow) XboxSurfaceBank;
     if (m_bank)
     {
-      m_video->opaque=m_bank;
-      m_video->get_buffer2=XboxGetSurface;
+      m_video->opaque = m_bank;
+      m_video->get_buffer2 = XboxGetSurface;
     }
   }
 #endif
@@ -664,11 +690,13 @@ bool CXboxMP4::Present(CXboxPlaybackHost& p, double seconds, double coverage)
     {
       m_timed.push_back(m_pictures.front());
       m_pictures.pop_front();
-      if (m_timed.size() == 1) WakePresentation();
+      if (m_timed.size() == 1)
+        WakePresentation();
     }
     return true;
   }
-  if (m_pictures.empty() || m_pictures.front()->best_effort_timestamp * unit > seconds + (m_stream ? 0.012 : 0))
+  if (m_pictures.empty() || m_pictures.front()->best_effort_timestamp * unit >
+                                seconds + (m_expanded && m_stream ? 0.012 : 0))
 #else
   if (m_pictures.empty() || m_pictures.front()->best_effort_timestamp * unit > seconds)
 #endif
@@ -750,24 +778,27 @@ bool CXboxMP4::Present(CXboxPlaybackHost& p, double seconds, double coverage)
 #ifdef KODI_XODK_PLAYBACK
 bool CXboxMP4::SelectDue(bool paused)
 {
-  if (!m_expanded) return false;
+  if (!m_expanded)
+    return false;
   if (paused)
   {
     m_sync = std::chrono::steady_clock::now();
     clearDisplayClock();
     return false;
   }
-  if (m_pending || m_timed.empty()) return false;
-  const double unit = av_q2d(m_format->streams[m_videoIndex]->time_base);
-  const auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - m_sync).count();
+  if (m_pending || m_timed.empty())
+    return false;
+  const double unit = double(m_videoTimeNum) / m_videoTimeDen;
+  const auto elapsed =
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - m_sync).count();
   const double now = m_media + std::min(elapsed, m_coverage);
   const auto pts = m_timed.front()->best_effort_timestamp * unit;
   const auto blank = displayBlank();
   if (!displayClock.hz)
     displayClock.begin(now, blank, xodk_video_get_mode().refresh_hz, !!m_audio);
   if (displayClock.hz && m_frameRate > 0 && m_frameRate <= displayClock.hz &&
-      m_timed.front()->best_effort_timestamp != AV_NOPTS_VALUE &&
-      std::isfinite(pts) && std::isfinite(now))
+      m_timed.front()->best_effort_timestamp != AV_NOPTS_VALUE && std::isfinite(pts) &&
+      std::isfinite(now))
   {
     // Keep the original audio coverage limit if the decoder or network stalls.
     if (pts > m_media + m_coverage + 0.008)
@@ -811,13 +842,17 @@ bool CXboxMP4::SelectDue(bool paused)
   const auto wait = m_timed.front()->best_effort_timestamp * unit - now - 0.008;
   if (wait > 0)
   {
-    nextDue.store(TickMs() + unsigned(std::min(0.04,wait)*1000));
+    nextDue.store(TickMs() + unsigned(std::min(0.04, wait) * 1000));
     return false;
   }
   m_pending = m_timed.front();
   m_timed.pop_front();
-  nextDue.store(m_timed.empty() ? 0 : TickMs() + unsigned(std::clamp(
-      m_timed.front()->best_effort_timestamp * unit - now - 0.008, 0., 0.04)*1000));
+  nextDue.store(m_timed.empty()
+                    ? 0
+                    : TickMs() + unsigned(std::clamp(m_timed.front()->best_effort_timestamp * unit -
+                                                         now - 0.008,
+                                                     0., 0.04) *
+                                          1000));
   return true;
 }
 
@@ -835,56 +870,58 @@ bool CXboxMP4::DrawPlanar(float x, float y, float width, float height, unsigned 
     picture.bt709 = m_pending->colorspace == AVCOL_SPC_BT709;
   }
 #ifdef KODI_XODK_PLAYBACK
-  bool direct=!m_pending && m_displayDirect && m_ring.sets[m_ring.current].held;
-  bool ok=false;
+  bool direct = !m_pending && m_displayDirect && m_ring.sets[m_ring.current].held;
+  bool ok = false;
   if (m_pending && m_bank)
   {
     if (m_bank->Match(m_pending))
     {
-      const int selected=m_ring.Pick([](uint32_t f){return xodk::graphics::gpu::HasPassed(f);});
-      if (selected>=0)
+      const int selected =
+          m_ring.Pick([](uint32_t f) { return xodk::graphics::gpu::HasPassed(f); });
+      if (selected >= 0)
       {
-        auto& view=m_ring.sets[selected];
-        auto* hold=av_buffer_ref(m_pending->buf[0]);
+        auto& view = m_ring.sets[selected];
+        auto* hold = av_buffer_ref(m_pending->buf[0]);
         if (hold && view.texture.Attach(picture))
         {
           av_buffer_unref(&view.held);
-          view.held=hold;
-          view.fence=0;
-          m_ring.current=unsigned(selected);
-          direct=true;
+          view.held = hold;
+          view.fence = 0;
+          m_ring.current = unsigned(selected);
+          direct = true;
         }
-        else av_buffer_unref(&hold);
+        else
+          av_buffer_unref(&hold);
       }
     }
   }
   if (direct)
   {
-    auto& view=m_ring.sets[m_ring.current];
-    ok=view.texture.Draw(nullptr,x,y,width,height,alpha);
+    auto& view = m_ring.sets[m_ring.current];
+    ok = view.texture.Draw(nullptr, x, y, width, height, alpha);
     // A paused redraw extends only the current set's lifetime.
-    view.fence=XboxVideoFence();
-    ok=ok && view.fence!=0;
+    view.fence = XboxVideoFence();
+    ok = ok && view.fence != 0;
   }
   if (!direct || (!ok && m_pending))
   {
-    direct=false;
-    ok=m_planar.Draw(m_pending ? &picture : nullptr,x,y,width,height,alpha);
+    direct = false;
+    ok = m_planar.Draw(m_pending ? &picture : nullptr, x, y, width, height, alpha);
   }
   if (m_pending && ok)
   {
-    m_displayDirect=direct;
+    m_displayDirect = direct;
   }
 #else
   const bool ok = m_planar.Draw(m_pending ? &picture : nullptr, x, y, width, height, alpha);
 #endif
   if (ok && m_pending && m_stream)
     m_stream->Presented(av_rescale_q(m_pending->best_effort_timestamp,
-                                    m_format->streams[m_videoIndex]->time_base, AVRational{1, 1000}));
+                                    AVRational{m_videoTimeNum, m_videoTimeDen}, AVRational{1, 1000}));
   if (ok && m_pending && m_firstFrameAfterSeek >= 0)
   {
     const auto pts = av_rescale_q(m_pending->best_effort_timestamp,
-                                  m_format->streams[m_videoIndex]->time_base, AVRational{1, 1000});
+                                  AVRational{m_videoTimeNum, m_videoTimeDen}, AVRational{1, 1000});
     CLog::Log(LOGDEBUG, "Xbox movie seek requested {}ms, first drawn picture {}ms", m_firstFrameAfterSeek, pts);
     m_firstFrameAfterSeek = -1;
   }
@@ -1168,8 +1205,10 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
       // Cover a blocked movie read only while previously submitted audio can
       // keep running. Never extrapolate past the last queued sample.
       const double coverage = !m_stream && m_audio && m_pictureLimit >= 12 && p.m_rate > 0
-          ? std::min(0.25, queued / double(p.m_rate)) : 0.05;
-      if (!Present(p, now, coverage)) return false;
+                                  ? std::min(0.25, queued / double(p.m_rate))
+                                  : 0.05;
+      if (!Present(p, now, coverage))
+        return false;
 #else
       if (!Present(p, now)) return false;
 #endif
@@ -1189,6 +1228,13 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
       std::lock_guard<std::mutex> lock(p.m_frameLock);
 #ifdef KODI_XODK_PLAYBACK
       finished = !m_pending && m_timed.empty();
+      // Sparse streams can have seconds of deliberately future-dated frames.
+      // Start the renderer watchdog only once the next handoff is due.
+      if (!m_pending && !m_timed.empty() &&
+          m_timed.front()->best_effort_timestamp != AV_NOPTS_VALUE &&
+          m_timed.front()->best_effort_timestamp * (double(m_videoTimeNum) / m_videoTimeDen) >
+              m_media)
+        finalHandoff = Clock::time_point{};
 #else
       finished = !m_pending;
 #endif

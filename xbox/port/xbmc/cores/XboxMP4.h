@@ -39,23 +39,25 @@ struct XboxVideoRing
     AVBufferRef* held{};
     uint32_t fence{};
   };
-  static constexpr unsigned Size=3;
+  static constexpr unsigned Size = 3;
   Set sets[Size]{};
-  unsigned current=Size-1;
+  unsigned current = Size - 1;
   bool Allocated() const
   {
     for (const auto& view : sets)
-      if (view.held || view.texture.Allocated()) return true;
+      if (view.held || view.texture.Allocated())
+        return true;
     return false;
   }
   template<class Ready>
   int Pick(Ready ready) const
   {
-    for (unsigned distance=1; distance<=Size; ++distance)
+    for (unsigned distance = 1; distance <= Size; ++distance)
     {
-      const unsigned i=(current+distance)%Size;
-      const auto& view=sets[i];
-      if (!view.held || (view.fence && ready(view.fence))) return int(i);
+      const unsigned i = (current + distance) % Size;
+      const auto& view = sets[i];
+      if (!view.held || (view.fence && ready(view.fence)))
+        return int(i);
     }
     return -1;
   }
@@ -65,7 +67,10 @@ struct XboxVideoRing
 #endif
 #ifdef KODI_XODK_PLAYBACK
 #include "DiskAhead.h"
-namespace XFILE { class CFile; }
+namespace XFILE
+{
+class CFile;
+}
 #endif
 class CXboxMP4
 {
@@ -110,6 +115,8 @@ private:
   double m_media{}, m_coverage{0.05};
   std::chrono::steady_clock::time_point m_sync{};
 #endif
+  // Immutable after Open. The renderer must never walk the worker's demux context.
+  int m_videoTimeNum{}, m_videoTimeDen{1};
   std::shared_ptr<KODI::Xbox::YouTube::Stream> m_stream;
   int64_t m_firstFrameAfterSeek{-1};
 #endif

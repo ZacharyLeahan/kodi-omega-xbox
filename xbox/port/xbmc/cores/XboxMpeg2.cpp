@@ -61,14 +61,19 @@ struct CXboxMpeg2::State
   // display slot while the row is hot. Its prediction references stay private.
   // Two slots are reserved for each Decode call. The previous I/P picture
   // may be waiting inside the decoder while it writes the next reference or B.
+  bool expanded{};
   bool streamToQueue{};
   int firstSlot{-1}, secondSlot{-1};
-  bool ProvideStorage(uint32_t lumaWidth, uint32_t lumaRows, int held,
+  bool ProvideStorage(uint32_t lumaWidth,
+                      uint32_t lumaRows,
+                      int held,
                       video::PictureStorage* storage) override
   {
-    if (lumaWidth != width || lumaRows < height) return false;
+    if (lumaWidth != width || lumaRows < height)
+      return false;
     const int slot = held == firstSlot ? secondSlot : firstSlot;
-    if (slot < 0) return false;
+    if (slot < 0)
+      return false;
     auto* data = pictures[slot].data;
     const unsigned lumaBytes = width * height;
     const unsigned chromaRows = (height + 1) / 2;
@@ -162,10 +167,10 @@ bool CXboxMpeg2::Open(const char* path, CNXDKPlayer& p, double& fps, bool videoO
 #ifdef KODI_XODK_PLAYBACK
   // StreamRows writes whole macroblocks. Only a matching planar stride is
   // safe. Budget one extra slot for the held picture and retain queue depth.
-  const bool expanded = KODI::MEMORY::TitleMemoryBudget(memory) >= 96u * 1024 * 1024;
+  const bool expanded = m->expanded = KODI::MEMORY::TitleMemoryBudget(memory) >= 96u * 1024 * 1024;
   const bool canStream = expanded && !(m->width & 15) && available / bytes >= m->pictures.size();
-  m->pictureCount = static_cast<unsigned>(
-      std::min<uint64_t>(canStream ? m->pictures.size() : (expanded ? State::queueDepth : 4u), available / bytes));
+  m->pictureCount = static_cast<unsigned>(std::min<uint64_t>(
+      canStream ? m->pictures.size() : (expanded ? State::queueDepth : 4u), available / bytes));
 #else
   m->pictureCount = static_cast<unsigned>(std::min<uint64_t>(m->pictures.size(), available / bytes));
 #endif
@@ -242,9 +247,10 @@ bool CXboxMpeg2::SelectPicture()
   }
   const auto now = m->Now();
 #ifdef KODI_XODK_PLAYBACK
-  if (m->pictures[m->ready.front()].pts > now + 0.005)
+  if (m->pictures[m->ready.front()].pts > now + (m->expanded ? 0.005 : 0.))
   {
-    CXboxMP4::WaitForMpeg(m->pictures[m->ready.front()].pts - now);
+    if (m->expanded)
+      CXboxMP4::WaitForMpeg(m->pictures[m->ready.front()].pts - now);
     return false;
   }
 #else
@@ -257,8 +263,8 @@ bool CXboxMpeg2::SelectPicture()
     m->shown = m->ready.front();
     m->ready.pop_front();
 #ifdef KODI_XODK_PLAYBACK
-  } while (!m->ready.empty() && m->pictures[m->ready.front()].pts <= now - 0.090);
-  CXboxMP4::WaitForMpeg(m->ready.empty() ? 0. : m->pictures[m->ready.front()].pts - now);
+  } while (!m->ready.empty() && m->pictures[m->ready.front()].pts <= now - (m->expanded ? 0.090 : 0.));
+  if (m->expanded) CXboxMP4::WaitForMpeg(m->ready.empty() ? 0. : m->pictures[m->ready.front()].pts - now);
 #else
   } while (!m->ready.empty() && m->pictures[m->ready.front()].pts <= now);
 #endif
@@ -414,7 +420,11 @@ bool CXboxMpeg2::Run(CNXDKPlayer& p)
         {
           // Only this worker adds entries. The GUI may release slots while
           // Decode runs, but cannot claim either of the two reserved here.
-          if (m->firstSlot < 0) { m->firstSlot = i; continue; }
+          if (m->firstSlot < 0)
+          {
+            m->firstSlot = i;
+            continue;
+          }
           m->secondSlot = i;
         }
 #endif
@@ -438,13 +448,18 @@ bool CXboxMpeg2::Run(CNXDKPlayer& p)
     video::Frame frame{};
 #ifdef KODI_XODK_PLAYBACK
     int storedSlot = -1;
-    if (!m->decoder->Decode(&frame, &storedSlot)) { videoEnd = true; continue; }
+    if (!m->decoder->Decode(&frame, &storedSlot))
+    {
+      videoEnd = true;
+      continue;
+    }
 #ifdef XODK
     if (m->streamToQueue)
     {
       // Decode returns the slot in presentation order, including its final
       // delayed reference at EOF. The current write slot can differ.
-      if (storedSlot < 0 || storedSlot >= static_cast<int>(m->pictureCount)) return false;
+      if (storedSlot < 0 || storedSlot >= static_cast<int>(m->pictureCount))
+        return false;
       freeSlot = storedSlot;
     }
 #endif
@@ -456,7 +471,7 @@ bool CXboxMpeg2::Run(CNXDKPlayer& p)
     // Reference pictures still need decoding. When behind, save the upload for
     // the next picture, while ensuring we continue to show forward progress.
 #ifdef KODI_XODK_PLAYBACK
-    if (started && !skippedPrevious && frame.time + std::max(0.090, double(framePeriod)) < m->Now()) {
+    if (started && !skippedPrevious && frame.time + (m->expanded ? std::max(0.090, double(framePeriod)) : framePeriod) < m->Now()) {
 #else
     if (started && !skippedPrevious && frame.time + framePeriod < m->Now()) {
 #endif
