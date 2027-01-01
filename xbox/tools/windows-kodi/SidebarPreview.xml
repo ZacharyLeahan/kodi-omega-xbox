@@ -1,14 +1,14 @@
 <control type="group">
     <visible>!System.HasActiveModalDialog</visible>
     <control type="group">
-        <visible>Control.HasFocus(561) | Control.HasFocus(565) | Control.HasFocus(562) | Control.HasFocus(50)</visible>
-        <top>446</top>
-        <animation effect="fade" start="100" end="45" time="130" condition="[Control.HasFocus(561) | Control.HasFocus(562)] + !Container.Column(0)">Conditional</animation>
+        <visible>Control.HasFocus(561) | Control.HasFocus(565) | Control.HasFocus(50) | Control.HasFocus(500) | Control.HasFocus(52) | Control.HasFocus(55)</visible>
+        <top>422</top>
         <control type="image">
-            <width>48</width><height>188</height>
+            <width>48</width><height>236</height>
             <texture colordiffuse="DB092433">colors/white.png</texture>
         </control>
         <control type="image">
+            <animation effect="fade" start="100" end="32" time="130" condition="[Control.HasFocus(561) | Control.HasFocus(500) | Control.HasFocus(52)] + !Container.Column(0)">Conditional</animation>
             <left>8</left><top>15</top><width>32</width><height>32</height>
             <texture flipx="true" colordiffuse="FF42D9FF">overlays/arrowright.png</texture>
         </control>
@@ -17,21 +17,40 @@
             <align>center</align><aligny>center</aligny><font>font25</font>
             <angle>90</angle><label>$LOCALIZE[33063]</label>
         </control>
+        <control type="label">
+            <left>0</left><top>183</top><width>48</width><height>46</height>
+            <align>center</align><aligny>center</aligny><font>font25</font>
+            <textcolor>FFFFD867</textcolor><label>LS</label>
+        </control>
     </control>
     <control type="group">
-        <visible>Control.HasFocus(564) | Control.HasFocus(563)</visible>
-        <left>866</left>
+        <visible>Control.HasFocus(564) | Control.HasFocus(563) | Control.HasFocus(53) | Control.HasFocus(562)</visible>
+        <!-- The full-width games wall has room only in the footer. -->
+        <animation effect="slide" start="0,0" end="-842,1023" time="0" condition="Control.HasFocus(562)">Conditional</animation>
+        <left>842</left>
         <control type="image">
-            <width>188</width><height>54</height>
+            <width>236</width><height>54</height>
             <texture colordiffuse="DB092433">colors/white.png</texture>
         </control>
         <control type="image">
             <left>18</left><top>11</top><width>32</width><height>32</height>
+            <visible>!Control.HasFocus(562)</visible>
             <texture flipy="true" colordiffuse="FF42D9FF">overlays/arrowdown.png</texture>
+        </control>
+        <control type="image">
+            <visible>Control.HasFocus(562)</visible>
+            <animation effect="fade" start="100" end="32" time="130" condition="!Container.Column(0)">Conditional</animation>
+            <left>18</left><top>11</top><width>32</width><height>32</height>
+            <texture flipx="true" colordiffuse="FF42D9FF">overlays/arrowright.png</texture>
         </control>
         <control type="label">
             <left>58</left><width>122</width><height>54</height>
             <aligny>center</aligny><font>font25</font><label>$LOCALIZE[33063]</label>
+        </control>
+        <control type="label">
+            <left>178</left><width>48</width><height>54</height>
+            <align>center</align><aligny>center</aligny><font>font25</font>
+            <textcolor>FFFFD867</textcolor><label>LS</label>
         </control>
     </control>
 </control>
