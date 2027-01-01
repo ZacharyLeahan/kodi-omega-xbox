@@ -536,3 +536,9 @@ The new local branch starts from `5da0f88d57`. Its only change since the common 
 The regular-kernel 128 MiB console played the entire Q5 LAN source under unmodified `5da0f88d57` with real audio. Its HDMI recording shows all endpoints and 18,646 of 19,037 pictures. There were 65 jumps, 391 missing numbers and 67 holds of at least 100 ms. A 634.5 s source span took 662.664 s. Nine of the 8,292 two-refresh holds crossed a missing ID. Only 8,283 of 18,644 interior holds were both consecutive and correctly timed. Keep these counts separate. Four scorer tests cover perfect playback, hidden misses, slow playback and invalid observations.
 
 The opt-out configuration also compiled nine affected translation units including the plain HTTP reader, factory, render, player and YouTube consumers. This is compile evidence only.
+
+## 83  Complete the ordinary Release Q5 LAN comparison
+
+[Matched physical HDMI recordings and measurements](xodk/tests/playback/integration/results/README.md) replace the clean tail extrapolation. The original 733 MHz machine on its regular kernel showed every one of the 19,037 source numbers and every one of 19,035 complete interior holds lasted two refreshes. Main had missed 391 and taken 28.16 additional seconds. The integrated run had zero deep-mute observations across 113,025 comparable windows and a positive injected control. Keep internal counters on the measured XBE and leave absolute sync open. The candidate returned to idle naturally and twice more after successful forward/backward seek, pause and resume cycles with direct S3 Stop.
+
+The new scorer and negative tests are in `52844289dd`. The tested XBE is `d508013e` from `852b8e1c65`. `92ec44ca5b` added automatic packaging checks and codec notices. `5299898512` marks historical lab overlays separately from the current source. A full link of the opt-out build is needed because a disabled reader can retain its 104-byte layout while losing its nontrivial destructor.

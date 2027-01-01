@@ -46,3 +46,5 @@ The film score treats the first onset and last hold as potentially clipped. It m
 5. Return to the original dashboard. Check its running XBE digest, verify ownership of all scratch entries before removal, stop the private server and check the controller and live HDMI signal again. Keep raw logs, media, credentials, captures and local file paths out of commits.
 
 See the [release criteria](../../../../NON-FUNCTIONAL-REQUIREMENTS.md) for timing, audio, quality and reliability thresholds.
+
+See [physical results and file identities](results/README.md) for the January integration runs. Test-only CSV summaries and recordings have different retention policies. Publish only aggregate rows after review.
