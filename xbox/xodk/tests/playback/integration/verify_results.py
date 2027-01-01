@@ -91,7 +91,7 @@ def main():
         if name in scores:
             passed = numbered(film, scores[name], clocks[name], sound[name])
             print(name, "all consecutive two-tick holds and sound screen" if passed else "review exceptions")
-            if name in ("controlB5", "shipB5", "finalB5"):
+            if name in ("controlB5", "shipB5", "finalB5", "shipB3", "finalB3"):
                 check(passed == (name != "controlB5"), "matched control and candidate")
     check(films["controlB5"]["media"] == films["shipB5"]["media"] and
           films["controlB5"]["xbe"] != films["shipB5"]["xbe"], "invalid control")
