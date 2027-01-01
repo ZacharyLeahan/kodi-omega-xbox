@@ -1,0 +1,48 @@
+{
+  "mainYT": {
+    "xbe": "e52e90389cbde71b4271ba6d7793acaa95b9b3789a3246bc09164f8968be0b12",
+    "subscriptions": {
+      "ok": true,
+      "counts": {
+        "channels": 2
+      },
+      "seconds": 0.044
+    },
+    "search": {
+      "ok": false,
+      "failure": "YouTube page unavailable",
+      "seconds": 0.231
+    },
+    "play": {
+      "ok": false,
+      "failure": "Could not open a compatible YouTube stream",
+      "seconds": 0.196
+    },
+    "after14": "idle",
+    "hdmi": "80c3a788ea6ffa1b5ab22a0736ef36838f2169f70aad70f7295901c4cf9e9aaa",
+    "idle": true
+  },
+  "nativeYT": {
+    "xbe": "34925dafb7f285bb10b825d77d982192cb4af8a3a36d64cc42d815a592472bd6",
+    "subscriptions": {
+      "ok": true,
+      "counts": {
+        "channels": 2
+      },
+      "seconds": 0.035
+    },
+    "search": {
+      "ok": false,
+      "failure": "YouTube page unavailable",
+      "seconds": 0.217
+    },
+    "play": {
+      "ok": false,
+      "failure": "Could not open a compatible YouTube stream",
+      "seconds": 0.222
+    },
+    "after14": "idle",
+    "hdmi": "0f49dd4dbf863b858ef0031b909dad08ded6ffd9481237935c0d261d75b32116",
+    "idle": true
+  }
+}

@@ -113,7 +113,31 @@ def main():
             check(i == int(row["event"]), label + " event number")
             if row["action"].startswith("seek") and row["result"] == "progress":
                 check(abs(float(row["error_ms"])) <= 2000/30, label + " stale landing")
-    print("Consistent summaries:", len(films), "films,", len(controls), "actions")
+    charts = table(RESULTS / "charts.csv")
+    check(len(charts) == 6 and len({r["recording"] for r in charts}) == 6, "chart recordings")
+    for code in ("m2420", "b2420", "h2460"):
+        pair = [r for r in charts if r["chart"] == code]
+        check({r["route"] for r in pair} == {"L", "N"} and len({r["source"] for r in pair}) == 1,
+              code + " chart pairing")
+        for row in pair:
+            check(row["xbe"] == images["final-build"]["xbe"], code + " chart image")
+            check(int(row["visible"]) == 24*int(code[3:]) and int(row["intervals"]) == int(row["visible"])-2
+                  and int(row["best_phase"]) <= int(row["two_or_three"]) <= int(row["intervals"]),
+                  code + " chart counts")
+    sd = table(RESULTS / "sd.csv")
+    check([(r["width"], r["height"]) for r in sd] ==
+          [("720", "404"), ("1280", "720"), ("720", "480")], "SD source and displays")
+    for row, build in zip(sd[1:], ("final-build", "sd-build")):
+        check(row["xbe"] == images[build]["xbe"] and row["consecutive"] == "1"
+              and row["unique"] == "600" and row["ideal"] == "598" and row["unresolved"] == "0",
+              build + " SD evidence")
+    youtube = json.loads((RESULTS / "youtube.json").read_text())
+    for k, build in (("mainYT", "control"), ("nativeYT", "final-build")):
+        entry = youtube[k]
+        check(entry["xbe"] == images[build]["xbe"] and entry["subscriptions"]["ok"]
+              and entry["idle"] and not entry["search"]["ok"] and not entry["play"]["ok"],
+              "YouTube result changed")
+    print("Consistent summaries:", len(films), "films,", len(controls), "actions, 6 charts, SD and YouTube")
 
 
 if __name__ == "__main__":

@@ -69,3 +69,17 @@ After the three LAN films, the second staging of the 607,868,280-byte Q3 test fi
 `finalB3` is the resulting HDMI recording. Every one of 19,037 labels was visible with 19,035 complete two-tick intervals. The 35.48 Mb/s peak passed at 30 fps. There were no deep mutes in 112,766 active windows. Apparent picture lead was 55.20 ms median and 61.42 ms p95. The final recorded and independently refreshed Watch screens both showed the watched item after EOF. Blanks in the control and memory fields reflect the offline launch. There was no rehash over the disconnected network. Identity follows from the verified running title, uninterrupted session, file hash, visible choice and subsequent restored-dashboard check.
 
 The network remained unavailable until Exit. The installed dashboard booted and matched the saved XBE hash. A normal launch of the same temporary XBE restored control access. The two post-relaunch local opens took 784 and 830 ms to visible picture. All four seeks progressed after 776–1,249 ms. Three exceeded one second. Both pauses, resumes and stops passed. The observed outage followed bulk FTP. Neither the decoder nor a specific SDK defect has been established as its cause.
+
+## Companion tests
+
+[Codec controls](charts.csv) use L for local disk and N for wired HTTP on the final HD Release. All six reached idle. The MPEG-2 Main file lasted 20 seconds, had B pictures and MP2 audio. The AVC Constrained Baseline and High tests used 20 and 60 seconds respectively with AAC. All were 1280×720 at 24 fps with the generated tone. The two H.264 files differ in more than entropy coding. The [analysis](../chart.py) excludes the first onset, distinguishes unique presentation from speed and counts power dips in the interior capture audio. The low-block count cannot identify mixer losses.
+
+| Codec | Pictures each route | Visible fps, disk / LAN | Two- or three-tick holds, disk / LAN | Best 3:2 phase, disk / LAN | Low blocks, disk / LAN |
+|---|---:|---:|---|---|---:|
+| MPEG-2 Main | 480 | 24.00 / 24.04 | 439 / 443 of 478 | 361 / 243 of 478 | 0 / 0 |
+| AVC Constrained Baseline | 480 | 24.00 / 24.00 | 478 / 478 | 478 / 478 | 0 / 0 |
+| AVC High | 1,440 | 21.90 / 21.54 | 1,340 / 1,304 of 1,438 | 889 / 899 of 1,438 | 11 / 12 |
+
+[SD source and displays](sd.csv) compares the original 720×404p30 local MP4, the final 1280×720 display recording and the separate 720×480 display recording. Both screens showed labels 2,100 through 2,699 with every complete hold lasting two ticks. Both contained active audio and no measured timestamp gap. This short smoke test cannot qualify all SD material. Use `python -B sd.py GLYPHS.npz SOURCE.mp4 HD.mp4 SD.mp4 --out NEW.csv` from the parent directory. It checks the known source IDs before counting the original HDMI timestamps. The SD signal has a 720×360 active rectangle starting at row 60. Spatial resizing is for reading labels only.
+
+[YouTube](youtube.json) compared the main control and final HD build in the same isolated profile. Both returned two local subscriptions. The anonymous search for Big Buck Bunny and standard 240p playback request both failed before playing. The clock evidence on newly written files read June 12, 2026 on a January 1, 2027 test host. The ordinary client returns generic preparation failures. Do not infer a particular HTTP or TLS status. An [earlier separate instrumented trial](../../stream/status.md) identified a sign-in requirement. No clock injection or account changes in this pass.
