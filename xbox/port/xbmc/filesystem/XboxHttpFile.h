@@ -2,6 +2,7 @@
 #pragma once
 #include "filesystem/IFile.h"
 
+#include <memory>
 #include <string_view>
 
 namespace XFILE
@@ -9,6 +10,7 @@ namespace XFILE
 class CXboxHttpFile final : public IFile
 {
 public:
+  CXboxHttpFile();
   ~CXboxHttpFile() override;
   bool Open(const CURL& url) override;
   static bool ProbeContentType(const CURL& url, std::string& type);
@@ -21,6 +23,9 @@ public:
   ssize_t Read(void* dst, size_t size) override;
 
 private:
+  struct ReadAhead;
+  std::unique_ptr<ReadAhead> m_ahead;
+  bool m_buffered{};
   void Disconnect();
   static bool Number(std::string_view text, int64_t& value);
   bool Request(int64_t start);
