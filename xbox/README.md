@@ -97,18 +97,26 @@ The Xbox sources come from Nikola Antonić’s separately maintained NXDK port a
 
 ## XODK application
 
-The Xbox fork also builds the full Kodi Omega application with XODK 0.1.16-BETA,
-SDL3 and its OpenGL implementation. Use LLVM 21.1.8, NASM, GNU patch, the matching SDK source
-checkout with its lwIP submodule initialized, and a clean FFmpeg n9.1 source tree.
+The ordinary single-configuration **Release** build enables the original Xbox playback path. Use the Windows XODK 0.1.16-BETA SDK, matching source and submodules, CMake 3.24 or newer, Ninja, Git, Bash, GNU Make and patch, Python 3.11+ with Pillow, and LLVM 21.1.8 and NASM 3.02 on PATH. The tested host uses Windows and MSYS2. Choose short paths without spaces. Use the LF source distribution of FFmpeg n9.1. Keep its target objects after installation. The [decoder adapters](xodk/player/codecs/README.md) also read nine files from FFmpeg n4.4. Only the n9.1 parser and libraries are linked.
+
+Use a new build directory when changing toolchains. In Bash, set the paths for the installed SDK and source. For native Windows Python, use paths such as `C:/dev/ffmpeg` in exported variables. Set `PYTHON=python.exe` if that is the Python with Pillow.
 
     # Extract the v0.1.16-BETA release archive, then fetch its matching source.
     git clone --branch v0.1.16-BETA --depth 1 https://github.com/kooscode/xodk.git /absolute/path/to/xodk-sources
-    git -C /absolute/path/to/xodk-sources submodule update --init third_party/lwip
+    git -C /absolute/path/to/xodk-sources submodule update --init third_party/lwip third_party/cglm
+    git -c core.autocrlf=false clone --branch n4.4 --depth 1 https://github.com/FFmpeg/FFmpeg.git /absolute/path/to/ffmpeg44
+    export CMAKE_GENERATOR=Ninja
+    export FFMPEG_44=/absolute/path/to/ffmpeg44
+    export FFMPEG_REF=/absolute/path/to/FFmpeg
     export XODK_SDK=/absolute/path/to/installed/xodk
     export XODK_SOURCE=/absolute/path/to/xodk-sources
-    bash xbox/xodk/player/build-ffmpeg.sh /absolute/path/to/FFmpeg
+    bash xbox/xodk/player/build-ffmpeg.sh "$FFMPEG_REF"
     python3 xbox/tools/xssh-xodk/build.py --xssh /absolute/path/to/pinned-xssh --sdk "$XODK_SDK" --source "$XODK_SOURCE" --output xbox/build/xssh
     bash xbox/xodk/application/build.sh
+
+Use `bash xbox/xodk/application/build.sh -DKODI_XBOX_HD_MENUS=ON` to match the test display preference. The shipping display default is unchanged. Keep the console on its normal kernel. Do not use xemu entropy on physical hardware. [Check the linked XBE](xodk/tests/playback/integration/README.md) before deployment.
+
+The option `-DKODI_XODK_OPTIMIZED_PLAYBACK=OFF` selects the standard FFmpeg and player path if the verified inputs are unavailable. Explicitly set it back to ON when reusing the same CMake cache. The HTTP class keeps one layout in both modes. The bounded YouTube range transfer also applies in both modes. Debug builds start with the optimized path disabled. No test tree, precompiled lab object, source patching of Kodi at build time or profiler is required.
 
 Use the unmodified v0.1.16-BETA archive. Its audio engine includes the
 [upstream S/PDIF timing correction](https://github.com/kooscode/xodk/commit/f606a1e7a).
@@ -142,12 +150,7 @@ the three textures and converts the picture to RGB during rendering. The XODK
 FFmpeg recipe restores the 32-bit MMX inverse transform from FFmpeg n4.4 for
 8-bit MPEG-4 Part 2 playback on the console's Pentium III processor.
 
-The [H.264 prediction patch](xodk/player/pentium3-h264.patch) accelerates 8-bit
-luma, chroma and weighted prediction on the same CPU. Rebuild FFmpeg to pick it
-up. An existing installed FFmpeg prefix will keep its previous routines. See the
-[480p and 720p results on hardware](YOUTUBE-RESOLUTION-TRIALS.md).
-To compare the MMX output with scalar reference formulas on an x86 host, use
-GCC or Clang and the patched FFmpeg source directory.
+The application now builds the selected H.264 prediction kernels in an isolated directory. It checks source revisions, machine code and exports and links the verified objects ahead of the static archives. A prefix alone cannot supply the private FFmpeg source. [Earlier hardware trials](YOUTUBE-RESOLUTION-TRIALS.md) used separate builds, some with relaxed filtering. Keep the historical [prediction patch](xodk/player/pentium3-h264.patch) for isolated comparisons. To check that patch against scalar formulas, apply it to a separate n9.1 tree and run GCC or Clang on an x86 host.
 
     cc -O3 -mmmx -msse -I/path/to/FFmpeg/libavcodec xbox/xodk/player/test-h264-mmx.c -o test-h264-mmx
     ./test-h264-mmx

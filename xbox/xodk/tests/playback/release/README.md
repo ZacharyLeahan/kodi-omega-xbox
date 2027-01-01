@@ -1,5 +1,7 @@
 # Build the isolated playback candidate
 
+This is the archived experiment. Use its recorded pre-integration revision or a local checkout of `ffd0db7ff7` for the old generated overlays. Applying those patches to the integrated player would apply changes twice. For new builds follow the [ordinary Release instructions](../../../../README.md#xodk-application).
+
 [release.py](release.py) creates a private XODK Release build of one committed Omega revision. It never connects to the Xbox. It uses a new source tree, build directory and package, and leaves the installed SDK, normal build and working files alone. This experiment targets the 128 MiB machine. It enables the existing preference for 720p menus when supported by the console.
 
 ## Local inputs

@@ -5,6 +5,7 @@ xbox=$(cd "$(dirname "$0")/../.." && pwd)
 : "${XODK_SOURCE:?Set XODK_SOURCE to XODK v0.1.16-BETA sources with third_party/lwip initialized}"
 python=${PYTHON:-python3}
 src=$("$python" -B "$xbox/prepare.py")
+src=${src%$'\r'}
 out="$xbox/build/omega-xodk"
 xemu_rng=OFF
 if [[ ${1:-} == --xemu-rdrand ]]; then
@@ -12,14 +13,21 @@ if [[ ${1:-} == --xemu-rdrand ]]; then
   out="$xbox/build/omega-xodk-xemu"
   xemu_rng=ON
 fi
-case "$(uname -s)" in
-  MSYS*|MINGW*) out=$(cygpath -m "$out") ;;
-esac
 prefix=${FFMPEG_PREFIX:-"$xbox/build/xodk-ffmpeg"}
 if [[ -z ${FFMPEG_REF:-} && -f "$prefix/.omega-source" ]]; then
   export FFMPEG_REF
   IFS= read -r FFMPEG_REF < "$prefix/.omega-source"
 fi
+python_path=$(command -v "$python")
+case "$(uname -s)" in
+  MSYS*|MINGW*)
+    out=$(cygpath -m "$out")
+    python_path=$(cygpath -m "$python_path")
+    if [[ -n "${FFMPEG_REF:-}" ]]; then
+      export FFMPEG_REF="$(cygpath -m "$FFMPEG_REF")"
+    fi
+    ;;
+esac
 # CMake caches compiler flags containing the SDK and source include paths.
 sdk_inputs=$(printf '%s\n' "$(cd "$XODK_SDK" && pwd -P)" "$(cd "$XODK_SOURCE" && pwd -P)")
 configure=()
@@ -30,7 +38,7 @@ if [[ -f "$out/CMakeCache.txt" ]]; then
   fi
 fi
 cmake "${configure[@]}" -S "$src" -B "$out" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-  -DPython3_EXECUTABLE="$(command -v "$python")" -DCMAKE_TOOLCHAIN_FILE="$xbox/xodk/application/toolchain.cmake" \
+  -DPython3_EXECUTABLE="$python_path" -DCMAKE_TOOLCHAIN_FILE="$xbox/xodk/application/toolchain.cmake" \
   -DKODI_XBOX_FFMPEG_PREFIX="$prefix" "$@" -DKODI_XEMU_RDRAND="$xemu_rng"
 printf '%s\n' "$sdk_inputs" > "$out/.xodk-inputs"
 cmake --build "$out" --parallel "${JOBS:-4}"

@@ -4,6 +4,9 @@ set -eu
 export sdk=$(cd "${XODK_SDK:?Set XODK_SDK to the extracted SDK}" && pwd)
 export XODK_PLAYER_CC=${XODK_PLAYER_CC:-clang}
 prefix=${FFMPEG_PREFIX:-"$PWD/xbox/build/xodk-ffmpeg"}
+# Resolve relative prefixes before changing into the upstream source.
+mkdir -p -- "$prefix"
+prefix=$(cd "$prefix" && pwd -P)
 wrapper="$PWD/xbox/xodk/player/ffmpeg-cc"
 assembler="$PWD/xbox/xodk/player/ffmpeg-nasm"
 patch_dir="$PWD/xbox/xodk/player"
