@@ -34,6 +34,7 @@ jobs:
             timeout 60 "$RUNNER_TEMP/$name"
           done
           python3 -B "$tests/test_handoff.py"
+          python3 -B "$tests/test_seek_reserve.py"
           python3 -B "$tests/verify_results.py"
       - name: Install FFmpeg and JSON development headers
         run: |
