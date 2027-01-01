@@ -1,6 +1,6 @@
 # Omega engineering handoff
 
-**January 1, 2027 · Beta 2 is in private daily use.** The next decision is whether this exact candidate is ready for release. The [personal video feedback round](BETA2-CANDIDATE.md#personal-video-feedback-closed-january-1-2027) is complete. Review the remaining gates and test F3 separately before deciding what ships. The most informative short investigation is a matched disk and HTTP reproduction of the Sintel interruption. Keep the player fixed. Long tests belong in the [shared hardware queue](HARDWARE-QUEUE.md). No run is authorized by this file.
+**January 1, 2027 - private Beta 2 integration.** [Local comparison and navigation checks](xodk/tests/playback/integration/local-pair/README.md) cover XODK HD `4ea9c3017c`. It carries the frozen player's TX and seek guards plus the personal feedback and Options changes. Keep the [frozen image](BETA2-CANDIDATE.md#frozen-image) as a separate control. [SDK and Redux review](REDUX-UPSTREAM-CANDIDATES.md) found no safe equal-quality shortcut for this path. Choose the image for a new qualification series before endurance testing. No public release or standing hardware authorization. The [shared queue](HARDWARE-QUEUE.md) retains the unresolved LAN cases and overnight restrictions.
 
 ## Start here
 

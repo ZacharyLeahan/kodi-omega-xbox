@@ -2,6 +2,14 @@
 
 [Engineering handoff](CODEX-HANDOFF.md) · [Public integration](PLAYBACK-RELEASE.md) · [Overnight queue](HARDWARE-QUEUE.md)
 
+## Integrated follow-up
+
+The [local 720p series](xodk/tests/playback/integration/local-pair/README.md) uses a new private build. At `4ea9c3017c` the audited XODK HD executable is `c002dfe343909ec8c77b9cee2044cc466ca47969f68be4a8999dd5182ab66e09`. It includes the TX and seek changes, Watch cache, FTP indicator, controller and navigation work. The private ZIP SHA-256 is `26de36df53164f7d1c0266fa2013a861621b948c9a12246f85387523c59c0b69`. The frozen packager was adapted locally for its location and to permit the queue and comparison documentation changes only. The 2,101 entries including the portable marker passed extraction checks. Hardware ran the matching staged files with a test profile. A fresh install from the ZIP still needs testing.
+
+Keep the original image and its observations below. Select a release image explicitly and repeat qualification on that image. Do not transfer the frozen build's results to this executable.
+
+## Original handoff
+
 **Private physical result, January 1, 2027.** The release code, lab programs, installed settings, archive and recordings remain outside this documentation PR. The source revision below is local. An ordinary checkout of main cannot recreate this exact candidate yet. See the [two build paths](CODEX-HANDOFF.md#build-and-verify) before running any commands. The [measurement index](xodk/tests/playback/integration/beta2/README.md#interruptions) identifies the source files, HDMI captures and measured outcomes.
 
 This is the candidate for [milestone 1](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/117). It targets the upgraded 128 MiB original Xbox. Keep the existing dashboard and its profile in place. Run the complete extracted folder as a separate application. Exiting the title returns control to the dashboard. The portable marker creates a fresh profile beside the executable. It does not import dashboard credentials, databases, networking settings or the lab movie library. Rollback consists of launching the existing dashboard again.
@@ -130,4 +138,4 @@ and review the fixes before choosing the release contents. F3 lacks the private
 TX protection and local seek refill. Preserve the control. If the image changes,
 create a fresh qualification series before long runs. Verify game launch, library
 persistence and saved-position resume after relaunch on the selected image.
-The Consoles filter report remains a separate follow-up.
+The later integration handles console names separately from game metadata. See the local series above.
