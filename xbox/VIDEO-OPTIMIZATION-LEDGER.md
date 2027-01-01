@@ -37,8 +37,12 @@ Each row has its own control. Rows overlap and their gains cannot be added. Unle
 | Direct 720p24 H.264 High chart with sound, disk and LAN | 21.930 and 21.776 fps. Both finished late with all 1,440 pictures | 71, [matched routes](xodk/tests/playback/charts/README.md), ac7df8e918 |
 | 600 Q3 opening pictures, reader retirement, disk | 992.722 to 594.436 ms total draw time | 72, [fenced retirement](xodk/tests/playback/lease/physical.md), 568601ded1 |
 | Entire original 720p30 Q5 Bunny file over HTTP | Control lost 64 ms of mixer audio. Combined lost none, all 19,036 holds exactly two refreshes | 76, [full measured replay](xodk/tests/playback/lan/combined/full/README.md), 474aa50f10 |
+| Clean main and integrated Release, Q5 wired HTTP | 391 → 0 missing labels, 67 → 0 holds ≥100 ms, 0.957499× → 1.000004× | 82–83, [full HDMI](xodk/tests/playback/integration/results/README.md), 80eb7daad4 |
+| Host fault injection with no advancing renderer | Five simulated cases stuck at 60 s → all terminate after 4 s of due blockage. A slow renderer finishes. | 84, [worker harness](xodk/tests/playback/integration/test_handoff.py), 62bde560af |
 
 ## Shutdown and ownership
+
+**Integrated Release follow-up.** Preserve the HTTP pointer and socket offsets in every translation unit, even if the reader is disabled. Verify the constructor, allocation and destructor in the actual PE and compare the final XBE code. Only the earlier main baseline lacks the pointer. The integration additionally watches for a renderer that has stopped consuming pictures while the worker still holds frames. This is a separate failure mode. Earlier logic considered the final handoff only after the worker queue emptied, which a blocked display could prevent. [Journal entry 84](PLAYBACK-JOURNAL.md) explains the deterministic host fault test.
 
 A destructor that touches a worker which was never allocated can invalidate every performance result. In all three images associated with the freezes, a stale inline factory allocated **96** bytes while its upgraded HTTP consumer required **104**. Offset four held an invalid worker value. A bookmark lookup can open and close an HTTP reader even on a failed probe. The [linked-image check](xodk/tests/playback/lifecycle/HTTP-ABI.md) in `bc1eacb183` also rejects symbols that belong to another XBE. Always rebuild all header consumers together.
 

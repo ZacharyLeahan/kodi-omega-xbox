@@ -1,5 +1,7 @@
 # Omega playback on the original Xbox · 1 January 2027
 
+> This is the overnight handoff at `ffd0db7ff7`. The [later integration results](xodk/tests/playback/integration/results/README.md) include a complete clean Release Q5 LAN recording and its matched main control.
+
 **Native 720p30 MPEG-4 Part 2 held full speed on real hardware with stereo audio.** The clean build delivered every picture of Big Buck Bunny Q3 from disk. A later combined build passed the complete Q5 file over the wired LAN with counters on, then a separate ordinary build reproduced the difficult tail with counters off. [See the new LAN result](#the-new-lan-result). A one-minute 720p24 High profile H.264 chart still runs below speed, even when the display path uses decoder storage directly. Native YouTube has a second constraint at service entry.
 
 This is an experimental branch report. A [standalone check](xodk/tests/playback/lan/combined/audit_lan.py) verifies that the LAN tables keep the measured full movie and the clean tail separate. The [engineering ledger](VIDEO-OPTIMIZATION-LEDGER.md) explains each technique. The [journal](PLAYBACK-JOURNAL.md) records what was tried in order. The [ceiling report](VIDEO-CEILING.md) includes earlier codec controls. All timings here are on the 733 MHz, 128 MiB Xbox with regular kernel, XODK 0.1.16-BETA and 720p output unless identified otherwise. Measurements use direct S3 control and Cam Link through the Windows companion. No external transcode or continuous status polling.

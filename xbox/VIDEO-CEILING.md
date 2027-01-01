@@ -8,6 +8,7 @@ Use the [video optimization ledger](VIDEO-OPTIMIZATION-LEDGER.md) to trace measu
 
 | Physical screen | Result | Decision |
 | --- | --- | --- |
+| Clean main to integrated Release, 720p30 Big Buck Bunny Q5 over wired HTTP | 18,646 → 19,037 distinct pictures. Worst hold 1,233.328 → 33.333 ms. Deep-mute hits 29 → 0 | [Full physical HDMI comparison](xodk/tests/playback/integration/results/README.md). The clean XBE carries no mixer counters. |
 | Full 720p30 MPEG-4 Part 2, Big Buck Bunny Q3 on disk | 659.918 → 634.568 seconds. 68 → 0 holds of at least 100 ms. All 19,037 picture IDs in both. | The measured combination fixed the late slowdown. |
 | All nine MP4s from disk | 173,895 presentations, all intervals in phase, no missing mixer frames | Q3 passed for each title at its encoded dimensions. |
 | Same nine files over direct wired HTTP on the original measured image | 173,895 presentations, five runs pass. Missing sound on Bunny Q3/Q4/Q5 and Sintel Q3 | Use the [film table and encoding command](BLURAY-ENCODING.md#full-movies-on-the-experimental-player). |

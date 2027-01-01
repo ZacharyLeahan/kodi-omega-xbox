@@ -76,6 +76,8 @@ On December 31 the public XODK issue and PR title search found no matching Ether
 
 ## Omega builds and test results
 
+The [January 1 clean integration comparison](xodk/tests/playback/integration/results/README.md) delivered every numbered picture of a 720p30 MPEG-4 Part 2 film over wired HTTP. Both control and candidate used XODK 0.1.16-BETA on the same 128 MiB console. Changes combined scheduling, decoding, storage, HTTP and a pinned lwIP checksum implementation. This comparison cannot assign a speedup to the SDK or to the checksum change alone. The HTTP layout check and renderer timeout are Omega responsibilities. Keep the existing isolated control and retirement criteria for any upstream proposal.
+
 After [Omega #110](https://github.com/ZacharyLeahan/kodi-omega-xbox/pull/110), the Windows build moved to [XODK v0.1.16-BETA](https://github.com/kooscode/xodk/releases/tag/v0.1.16-BETA) (`95f3df3f`), the latest published beta checked December 30, 2026. [SDK pins](https://github.com/ZacharyLeahan/kodi-omega-xbox#xbox-sdk-revisions)
 
 The stock SDK now includes the [audio lead adjustment](https://github.com/kooscode/xodk/commit/f606a1e7a). We removed the local patch and the script that modified the SDK archive. The new build reused FFmpeg and SSH libraries and passed kernel import checks. The SDK doctor found LLVM 21, LLD, Python and GDB. It did not detect our custom xemu install or a network console. Earlier physical audio measurements have yet to be repeated on this SDK.
