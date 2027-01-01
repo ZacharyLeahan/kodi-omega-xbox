@@ -87,9 +87,11 @@ if __name__=='__main__':
     p.add_argument('clocks',type=Path)
     p.add_argument('clip',type=Path,nargs='+')
     p.add_argument('--out',type=Path,required=True)
-    p.add_argument('--q5-tail',action='store_true',help='Only the paired clean Q5 tail with all 202 matches')
+    variants=p.add_mutually_exclusive_group()
+    variants.add_argument('--q5-full',action='store_true',help='The complete Q5 donor with the full-film matching threshold')
+    variants.add_argument('--q5-tail',action='store_true',help='Only the paired clean Q5 tail with all 202 matches')
     a=p.parse_args()
-    if sha(a.source)!=(Q5 if a.q5_tail else SOURCE):
+    if sha(a.source)!=(Q5 if a.q5_tail or a.q5_full else SOURCE):
         raise ValueError('wrong reference')
     raw,rt=decode(a.source,0,636,None)
     results=[analyze(raw,rt,a.clocks,path,q5_tail=a.q5_tail) for path in a.clip]

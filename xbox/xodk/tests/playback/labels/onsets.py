@@ -77,7 +77,10 @@ def evaluate(capture,labels):
         digest=hashlib.file_digest(f,'sha256').hexdigest()
     meta=json.loads((labels/(capture.stem+'.json')).read_text())
     require(digest==meta['digest']==log['capture'] and log['camera'], 'capture mismatch')
-    require(log['file'] in ('LB3','NB3') and log['source_sha256']=='50059822588ea4d44d867676d9e1d976f9471f76954a8c926a6d6f811dd11beb','wrong reference')
+    donors = {'B3': '50059822588ea4d44d867676d9e1d976f9471f76954a8c926a6d6f811dd11beb',
+              'B5': 'c46b2964e4aa3bb5121ec1db4d41d71f69fff7c674be06077eae40afa52e9b09'}
+    require(log['file'] in ('LB3', 'NB3', 'LB5', 'NB5') and
+            log['source_sha256'] == donors[log['file'][1:]], 'wrong reference')
     times,_,_,gaps=packet_times(capture)
     seen=align(log['sample'],times)
     with (labels/(capture.stem+'.csv')).open(newline='') as f:
