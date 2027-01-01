@@ -2,6 +2,10 @@
 
 These are the working gates for the experimental engine, derived from [issue 114](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/114). They apply to a **specific build, input and transport**. Existing [trial criteria](xodk/tests/playback/movies/criteria.md) remain fixed for the original experiment. They can screen candidates. Passing a diagnostic screen alone leaves release qualification open.
 
+## Current integration evidence
+
+The [complete clean comparison](xodk/tests/playback/integration/results/README.md) passes the numbered picture, full-run speed and cadence tests on the specified wired HTTP Q5 file. Its sound check covers matched active windows and excludes silence and uncertain alignments. The [separate counter run](xodk/tests/playback/lan/combined/full/README.md) includes mixer, APU and CPU data. Absolute calibrated A/V delay, visual quality across features and long-form reliability need additional evidence. Keep these gates open until verified.
+
 ## Release decision
 
 Use the same 733 MHz physical console and RAM configuration, display, source checksum, audio tracks, decoder profile, filtering and delivery method. Document any difference. A source is its compressed resolution and rate. An output is the display mode. A 720p60 output can show 480p video. Treat a 64 MiB guest and a 128 MiB physical Xbox as different targets.

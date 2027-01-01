@@ -9,6 +9,14 @@
 
 Browse games, movies, music and photos from the couch with one controller. This fork brings Kodi 21.3 Omega and Estuary to the original Xbox using [XODK](https://github.com/kooscode/xodk), with a patched [nxdk](https://github.com/XboxDev/nxdk) build for comparison.
 
+## 720p movie playback in the source build
+
+A **733 MHz Xbox with 128 MiB of RAM** played the full *Big Buck Bunny* Q5 encode at **1280×720, 30 fps** over wired HTTP with stereo AAC. The clean XODK Release showed all **19,037 pictures** in order. Every complete interval in the HDMI recording lasted two refreshes at 60 Hz. The same file on the previous main build missed 391 pictures. The Xbox decoded the original MP4 locally.
+
+This result covers MPEG-4 Part 2. Sustained 720p H.264 and YouTube, stock 64 MiB consoles and two-hour features remain unqualified. These changes are in the source build after Beta 1.
+
+[Hardware measurements](xbox/xodk/tests/playback/integration/results/README.md) · [Encode a movie](xbox/BLURAY-ENCODING.md) · [Build and verify](xbox/README.md#xodk-application) · [Engineering ledger](xbox/VIDEO-OPTIMIZATION-LEDGER.md)
+
 Thanks to [Nikola Antonić](https://github.com/antonic901) and the [Kodi4Xbox contributors](https://github.com/xbmc4xbox/kodi4xbox) for bringing Kodi’s interface to the original Xbox with nxdk. This fork builds on their port. [Full credits](#project-credits)
 
 **[Download Beta 1 for original Xbox (ZIP, 25.7 MB)](https://github.com/ZacharyLeahan/kodi-omega-xbox/releases/download/xbox-beta-1/Kodi-Omega-Xbox-Beta-1.zip)** · [Install instructions](#getting-started) · [Release notes and checksum](https://github.com/ZacharyLeahan/kodi-omega-xbox/releases/tag/xbox-beta-1)
@@ -40,11 +48,11 @@ Move with the D-pad or left stick. Press **Y** to cycle **Wall → Filmstrip →
 
 On the experimental XODK build with FFmpeg, open **Watch > YouTube** or select **YouTube** in **All videos**. Browse Trending in Gaming and new uploads from your channels. Press **A** to play, **X** to open the channel, **Y** for related videos or **B** to go back. Move up for **Search** and **Channels**, or **Subscribe** on a channel page.
 
-New profiles start with **Modern Vintage Gamer** and **Macho Nacho Productions**. You can remove either or both. Subscriptions stay on the Xbox. The native C++ player connects directly to YouTube without a Google account, Python add-on or Invidious server.
+New profiles start with **Modern Vintage Gamer** and **Macho Nacho Productions**. You can remove either or both. Subscriptions stay on the Xbox. The native C++ player makes anonymous requests directly to YouTube. It needs no Python add-on or Invidious server. YouTube may require sign-in or withhold a playable stream.
 
 Thanks to [FourthTube](https://github.com/erievs/FourthTube/tree/347690c7e32d5da364b1b363f22ae36932b7f81b) and its predecessor [ThirdTube](https://github.com/windows-server-2003/ThirdTube). FourthTube's player requests and byte-range handling helped us get direct streaming working. [Credits](xbox/LICENSE-CREDITS.md#youtube-in-watch)
 
-Tested in 128 MiB xemu at 240p with compatible on-demand videos. Physical Xbox playback is still unverified. This feature is in source builds after Beta 1. [How it works and what we tested](xbox/DIRECT-YOUTUBE-EXPERIMENT.md)
+The ordinary client selects 240p, tested with compatible videos in 128 MiB xemu. [Physical resolution trials](xbox/YOUTUBE-RESOLUTION-TRIALS.md) used separate experiments. Availability depends on the service and a valid console clock. This feature is in source builds after Beta 1. [How it works and what we tested](xbox/DIRECT-YOUTUBE-EXPERIMENT.md)
 
 ## Project status
 

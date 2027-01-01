@@ -52,3 +52,18 @@ The film score treats the first onset and last hold as potentially clipped. It m
 See the [release criteria](../../../../NON-FUNCTIONAL-REQUIREMENTS.md) for timing, audio, quality and reliability thresholds.
 
 See [physical results and file identities](results/README.md) for the January integration runs. Test-only CSV summaries and recordings have different retention policies. Publish only aggregate rows after review.
+
+## Screen the short codec controls
+
+Use [pictures.py](../pictures.py) to generate the 20-second `b2420`, `h2420` and `m2420` fixtures. Run them separately and capture 1:1 1280×720 HDMI and stereo sound at 60 Hz with original timestamps. Keep each source basename. Example with Python 3.12, PyAV 19.2, NumPy and FFmpeg on PATH.
+
+~~~sh
+p=xbox/xodk/tests/playback
+python -B "$p/pictures.py" b2420 --output WORK/charts
+python -B "$p/integration/chart.py" WORK/charts/b2420.mp4 WORK/baseline.mp4 --out WORK/baseline.csv
+python -B "$p/integration/verify_results.py"
+~~~
+
+The chart scorer requires 480 donor frames at 24 fps. Review the raw ID count and timestamp checks before drawing conclusions. It scores only interior holds and reports the better of the two possible 3:2 phases. Power more than 24 dB below the median in an interior decoded AAC block is a warning. A repeating tone cannot determine absolute audio alignment. A host 24-to-60 fps control produced 480 distinct pictures and 478 correctly phased intervals.
+
+The final command checks relationships among saved aggregate tables and the exact movie inputs. It does not read private recordings. Always replay camera scoring from the originals for an independent physical result.
