@@ -2,7 +2,7 @@
 
 See the [physical Xbox video benchmarks](VIDEO-CEILING.md) for the 128 MiB playback trials, encoding guidance and limits of the experimental builds.
 
-These are opt-in experiments using the direct YouTube client from [PR 112](https://github.com/ZacharyLeahan/kodi-omega-xbox/pull/112). The normal Watch and MCP paths keep the original 240p selection. The resolution controls appear only in the FFmpeg XODK build with YouTube tracing and either the hardware test flag or the xemu entropy option enabled.
+This is a historical record of the opt-in experiments on the direct YouTube client from [PR 112](https://github.com/ZacharyLeahan/kodi-omega-xbox/pull/112). The ordinary Watch and MCP paths retain the 240p selection. The experimental selectors required the separate research checkout, tracing and hardware test or xemu options. The integrated Release omits them.
 
 ## NV2A and H.264 on the original Xbox
 
@@ -200,6 +200,8 @@ The console reported June 12 while the live certificate observed on the host beg
 - HD test XBE SHA-256 `b3f5435e5611f72c06bf4b40dc4aaa2b6cbb1c1f9c1b25a4a131305253a9dcb0`
 
 ## Reproduce on xemu
+
+These steps require the original instrumented experiment and its paired dependencies. The current source does not include those RPC selectors. Never use the emulator entropy option on hardware.
 
 1. Build with `bash xbox/xodk/application/build.sh --xemu-rdrand -DKODI_YOUTUBE_TRACE=ON`. Use the [xemu HTTPS setup](xodk/tests/https/README.md) and a disposable 128 MiB guest with writable application storage. Never deploy this XBE to hardware.
 2. On the authenticated MCP endpoint, confirm the `youtube` tool advertises `height` and `decode`. Start idle and pass the following arguments to the tool.

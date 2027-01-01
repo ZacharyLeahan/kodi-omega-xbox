@@ -25,7 +25,7 @@ Only source override paths are read from the supplied CMakeCache.txt. The [offli
 
 ## Run
 
-Run at the Omega root. Replace the cache path if necessary. Use a new output directory for each invocation. The default revision is HEAD. To select an older *compatible* commit, pass `--rev` and the commit ID.
+Run at the Omega root in the separately retained experimental checkout. Its historical revisions and locally prepared archives may be unavailable in a fresh clone of the integration branch. Replace the cache path if necessary. Use a new output directory for each invocation. The default revision is HEAD. To select an older *compatible* commit, pass `--rev` and the commit ID.
 
 ~~~powershell
 $test = 'xbox/xodk/tests/playback/release'

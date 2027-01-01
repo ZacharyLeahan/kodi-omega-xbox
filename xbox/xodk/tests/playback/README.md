@@ -1,6 +1,8 @@
 # Reproduce the Xbox playback trials
 
-These are local, unmerged lab configurations. Each patch applies to a freshly prepared Xbox source tree at the version described in the [results](../../../VIDEO-CEILING.md). Keep the physical dashboard, installed settings and retail build directory separate. Do not use an xemu entropy build on the console.
+For new work use the [ordinary Release instructions](../../../README.md#xodk-application) and the [integration checks](integration/README.md). This folder preserves the lab configurations and negative results behind that build.
+
+The older commands below require separately retained research revisions, dependencies and private fixtures. Their commit IDs may be absent from a checkout of the integration branch. Use the original experimental worktree at `ffd0db7ff7` or the specific compatible parent cited with the measurement. Applying the overlays to the integrated tree can duplicate code or change ABI boundaries. Each patch applies to a freshly prepared Xbox source tree at the version described in the [results](../../../VIDEO-CEILING.md). Keep the physical dashboard, installed settings and retail build directory separate. Do not use an xemu entropy build on the console.
 
 ## Measured builds
 

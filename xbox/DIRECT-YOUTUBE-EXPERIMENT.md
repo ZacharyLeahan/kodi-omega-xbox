@@ -1,6 +1,6 @@
 # YouTube discovery and streaming in Watch
 
-Open **Watch > YouTube** in the FFmpeg-enabled XODK experiment. Omega fetches videos directly in C++. No Invidious server, Python, sign-in or additional installation is required.
+Open **Watch > YouTube** in the FFmpeg-enabled XODK experiment. Omega fetches videos directly in C++. The built-in client uses anonymous requests and needs no Invidious server or Python installation. YouTube can still [require sign-in](xodk/tests/playback/stream/status.md) or withhold a usable stream. The ordinary player requests 240p. Higher selections in the [resolution study](YOUTUBE-RESOLUTION-TRIALS.md) were laboratory builds.
 
 - **From your channels** alternates recent uploads from subscriptions saved on this Xbox. It skips unavailable channels. **Trending in Gaming** uses video cards from YouTube's US Gaming page. This is a snapshot of the page, with no ranking computed by Omega.
 - Press **A** to play, **X** for the channel, **Y** for related videos or **B** to go back. White also offers Channel and Related. Move up for **Search** or **Channels**. On a channel page, Up selects **Subscribe** or **Unsubscribe**.
