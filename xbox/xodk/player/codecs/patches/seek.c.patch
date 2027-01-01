@@ -1,0 +1,12 @@
+--- a/libavformat/seek.c
++++ b/seek.c
+@@ -230 +230,8 @@
+-    if (s->pb->buffer_size < pos_delta) {
++    /* Omega experiment. Restrict this policy to the custom seekable
++     * read context created by the Xbox player. Preserve the MOV index
++     * and the upstream short-seek threshold without reallocating. */
++    if ((s->flags & AVFMT_FLAG_CUSTOM_IO) &&
++        s->pb->seekable == AVIO_SEEKABLE_NORMAL && !s->pb->write_flag &&
++        s->pb->buffer_size == 65536 && s->pb->buffer_size < pos_delta) {
++        ctx->short_seek_threshold = FFMAX(ctx->short_seek_threshold, pos_delta/2);
++    } else if (s->pb->buffer_size < pos_delta) {

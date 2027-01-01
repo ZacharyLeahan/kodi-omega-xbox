@@ -1,0 +1,16 @@
+--- a/libavcodec/h264_cabac.c
++++ b/fastcache.c
+@@ -0,0 +1,5 @@
++#include "config.h"
++#undef HAVE_INLINE_ASM
++#define HAVE_INLINE_ASM 1
++#undef HAVE_X86_7REGS
++#define HAVE_X86_7REGS 1
+@@ -39 +44,2 @@
+-#include "h264_mvpred.h"
++#include "rows.h"
++#include "mvfast.h"
+@@ -1261,0 +1268 @@
++__attribute__((force_align_arg_pointer))
+@@ -1919,0 +1927 @@
++__attribute__((force_align_arg_pointer))

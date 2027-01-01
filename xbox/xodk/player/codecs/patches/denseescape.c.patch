@@ -1,0 +1,403 @@
+--- a/libavcodec/mpeg4videodec.c
++++ b/denseescape.c
+@@ -1381 +1381,191 @@
+-static inline int mpeg4_decode_block(Mpeg4DecContext *ctx, int16_t *block,
++#define DENSE_LONG 1
++#define XBOX_LONG 1
++/* SPDX-License-Identifier: LGPL-2.1-or-later
++ * Derive signed level/run/bit-length entries from the original FFmpeg
++ * inter VLC tables. Read-only after mpeg4_init_static() returns. */
++typedef struct XboxVLC {
++    uint8_t bits, run;
++    int16_t level;
++} XboxVLC;
++#define XBOX_VLC_SLOTS (DENSE_LONG ? 1552 : 1024)
++static XboxVLC xbox_vlc[32][XBOX_VLC_SLOTS];
++
++static av_cold void xbox_init_vlc(void)
++{
++    for (int q = 0; q < 32; ++q) {
++        const RL_VLC_ELEM *const t = ff_h263_rl_inter.rl_vlc[q];
++        for (unsigned k = 0; k < 1024; ++k)
++            xbox_vlc[q][k].run = 64;
++        if (!t)
++            continue;
++        for (unsigned key = 0; key < 8192; ++key) {
++            const RL_VLC_ELEM *e = t + (key >> 4);
++            unsigned consumed = 0;
++            if (XBOX_LONG && key < 512 && e->len8 < 0 && e->len8 >= -3) {
++                unsigned next = -e->len8;
++                unsigned index = (key & 15u) >> (4 - next);
++                e = t + e->level + index;
++                consumed = 9;
++            }
++            if (e->len8 <= 0 || !e->level || !e->run)
++                continue;  // illegal, escape and slow entries remain zero
++            consumed += e->len8;
++            if (consumed >= 13)
++                continue;
++            const int sign = (key >> (12 - consumed)) & 1;
++            if (consumed > 9 && (!DENSE_LONG || key >= 272))
++                continue;
++            XboxVLC *v = &xbox_vlc[q][consumed > 9 ? 1024 + key : key >> 3];
++            v->bits = consumed + 1;
++            v->run = e->run;
++            v->level = sign ? -e->level : e->level;
++            const unsigned delta = ff_h263_rl_inter.max_level[e->run>>7][(e->run-1)&63] * (q ? 2*q : 1);
++            xbox_vlc[q][1296+e->run].level = delta;
++        }
++    }
++}
++
++#if !defined(__i386__) || defined(DENSE_C_ONLY)
++/* SPDX-License-Identifier: LGPL-2.1-or-later
++ * Exact, bounded fast path for FFmpeg's ordinary inter run-level codes.
++ * Keep all input pointers at their original offsets on a miss. The producer
++ * fills unresolved entries with bits=0, run=64, level=0.
++ */
++typedef struct DenseState { unsigned bit; int index; } DenseState;
++#if defined(__i386__) && !defined(DENSE_C_ONLY)
++/* Handwritten cdecl leaf so the register allocator can keep the prefix
++ * and destination live even under mandatory stack realignment.
++ * EDI bit cursor, EDX address of the current scan entry, EBX destination,
++ * EBP coefficient table, ESI aligned reservoir, ECX token, EAX scratch.
++ */
++static __attribute__((naked,noinline,used,cdecl)) unsigned
++dense_run(const uint8_t *buffer, DenseState *state, int16_t *dst,
++          const uint8_t *last, const XboxVLC *table, unsigned limit)
++{
++    __asm__ volatile(
++        ".intel_syntax noprefix\n"
++        "push ebp\npush ebx\npush edi\npush esi\n"
++        "mov eax,[esp+24]\n"
++        "mov ebx,[esp+28]\n"
++        "mov ebp,[esp+36]\n"
++        "mov edi,[eax]\n"
++        "mov edx,[eax+4]\n"
++        "add edx,[esp+32]\n"
++        "sub edx,62\n"
++        ".p2align 4\n"
++        "1:\n"                         // Refill with byte-based unaligned input.
++        "cmp edi,[esp+40]\n"
++        "ja 8f\n"
++        "mov eax,edi\n"
++        "mov esi,[esp+20]\n"
++        "mov ecx,edi\n"
++        "shr eax,3\n"
++        "and ecx,7\n"
++        "mov esi,[esi+eax]\n"
++        "bswap esi\n"
++        "shl esi,cl\n"
++        ".p2align 4\n"
++        "2:\n"
++        "mov eax,esi\n"
++        "shr eax,22\n"
++        "mov ecx,[ebp+eax*4]\n"
++        "3:\n"
++        "movzx eax,ch\n"                // EOB, bad runs and misses share a branch.
++        "add edx,eax\n"
++        "cmp edx,[esp+32]\n"
++        "ja 4f\n"
++        "movzx eax,cl\n"
++        "shl esi,cl\n"
++        "add edi,eax\n"
++        "shr ecx,16\n"
++        "movzx eax,byte ptr [edx]\n"
++        "mov [ebx+eax*2],cx\n"
++#if DENSE_LONG
++        "test esi,0x000fffff\n"
++#else
++        "test esi,0x007fffff\n"
++#endif
++        "jnz 2b\n"                      // A low set bit proves that enough bits remain.
++        "jmp 1b\n"
++        "4:\n"
++        "test cl,cl\n"
++        "jnz 5f\n"
++        "sub edx,64\n"                  // Undo the artificial miss sentinel.
++#if DENSE_LONG
++        "mov eax,esi\n"
++        "shr eax,19\n"
++        "cmp eax,272\n"
++        "jae 8f\n"
++        "mov ecx,[ebp+eax*4+4096]\n"
++        "test cl,cl\n"
++        "jnz 3b\n"
++#endif
++        "8:\n"
++        "xor ecx,ecx\n"                 // No consumption of the unresolved symbol.
++        "5:\n"
++        "movzx eax,cl\n"
++        "add edi,eax\n"
++        "sub edx,[esp+32]\n"
++        "add edx,62\n"
++        "mov eax,[esp+24]\n"
++        "mov [eax],edi\n"
++        "mov [eax+4],edx\n"
++        "mov eax,ecx\n"
++        "pop esi\npop edi\npop ebx\npop ebp\n"
++        "ret\n"
++        ".att_syntax prefix\n");
++}
++#else
++static inline unsigned
++dense_run(const uint8_t *buffer, DenseState *state, int16_t *dst,
++          const uint8_t *last, const XboxVLC *table, unsigned limit)
++{
++    unsigned pos = state->bit;
++    int i = state->index;
++    const uint8_t *scan = last - 62;
++    unsigned token = 0;
++    while (pos <= limit) {
++        const uint8_t *p = buffer + (pos >> 3);
++        uint32_t reservoir = (((uint32_t)p[0]<<24) | ((uint32_t)p[1]<<16) |
++                              ((uint32_t)p[2]<<8) | p[3]) << (pos&7);
++        do {
++            XboxVLC v = table[reservoir >> 22];
++#if DENSE_LONG
++            if (!v.bits && (reservoir >> 19) < 272)
++                v = table[1024 + (reservoir >> 19)];
++#endif
++            if (!v.bits && (reservoir >> 24)==6 && pos<=limit) {
++                const uint8_t *a = buffer+(pos>>3);
++                reservoir = (((uint32_t)a[0]<<24)|((uint32_t)a[1]<<16)|
++                             ((uint32_t)a[2]<<8)|a[3]) << (pos&7);
++                unsigned second=reservoir<<8;
++                v=table[second>>22];
++                if (!v.bits && (second>>19)<272)
++                    v=table[1024+(second>>19)];
++                if (v.bits) {
++                    int adj=table[1296+v.run].level;
++                    v.level+=v.level<0 ? -adj : adj;
++                    v.bits+=8;
++                }
++            }
++            if (!v.bits) goto done;
++            i += v.run;
++            pos += v.bits;
++            if (i > 62) {
++                token = (uint32_t)(uint16_t)v.level << 16 | (unsigned)v.run << 8 | v.bits;
++                goto done;
++            }
++            dst[scan[i]] = v.level;
++            reservoir <<= v.bits;
++        } while (reservoir & (DENSE_LONG ? 0x000fffffu : 0x007fffffu));
++    }
++done:
++    state->bit = pos;
++    state->index = i;
++    return token;
++}
++#endif
++
++#endif
++
++static av_always_inline int mpeg4_decode_block_impl(Mpeg4DecContext *ctx, int16_t *block,
+@@ -1383 +1573 @@
+-                                     int use_intra_dc_vlc, int rvlc)
++                                     int use_intra_dc_vlc, int rvlc, const XboxVLC *prefix, unsigned initial_bit, int initial_i)
+@@ -1466,0 +1657 @@
++        if (prefix) { re_index=initial_bit; i=initial_i; }
+@@ -1648,0 +1840,185 @@
++
++static inline int mpeg4_decode_block(Mpeg4DecContext *ctx, int16_t *block,
++                                     int n, int coded, int intra,
++                                     int use_intra_dc_vlc, int rvlc)
++{
++    return mpeg4_decode_block_impl(ctx,block,n,coded,intra,use_intra_dc_vlc,rvlc,NULL,0,-1);
++}
++
++static __attribute__((noinline,used,cdecl)) int
++dense_fallback(Mpeg4DecContext *ctx,int16_t *block,int n,const XboxVLC *prefix,
++               unsigned initial_bit,int initial_i)
++{
++    return mpeg4_decode_block_impl(ctx,block,n,1,0,0,0,prefix,initial_bit,initial_i);
++}
++
++/* SPDX-License-Identifier: LGPL-2.1-or-later
++ * 32-bit cdecl inter block reader. The parser owns context setup, codebook,
++ * escape handling, reporting, bit counters and malformed final-run checks.
++ * Only complete regular signed codes can enter the direct completion path.
++ */
++#if defined(__i386__) && !defined(DENSE_C_ONLY)
++static __attribute__((naked,noinline,used,cdecl)) int
++xbox_inter_block(Mpeg4DecContext *ctx, int16_t *block, int n, const XboxVLC *prefix)
++{
++    __asm__ volatile(
++        ".intel_syntax noprefix\n"
++        "push ebp\npush ebx\npush edi\npush esi\n"
++        "mov eax,[esp+20]\n"             // ctx
++        "mov ebx,[esp+24]\n"             // block
++        "mov ebp,[esp+32]\n"             // prefix
++        "mov edi,[eax+%c[bit]]\n"
++        "mov edx,-1\n"
++        "test ebp,ebp\n"
++        "jz 9f\n"
++        "mov ecx,[eax+%c[size]]\n"
++        "sub ecx,32\n"
++        "js 9f\n"
++        "push dword ptr [eax+%c[buffer]]\n"
++        "push ecx\n"
++        "lea edx,[eax+%c[scan]-1]\n"
++        "lea eax,[eax+%c[scan]+62]\n"
++        "push eax\n"                      // 0=scan+62, 4=last start, 8=buffer
++        ".p2align 4\n"
++        "1:\n"
++        "cmp edi,[esp+4]\n"
++        "ja 8f\n"
++        "mov eax,edi\n"
++        "mov esi,[esp+8]\n"
++        "mov ecx,edi\n"
++        "shr eax,3\n"
++        "and ecx,7\n"
++        "mov esi,[esi+eax]\n"
++        "bswap esi\n"
++        "shl esi,cl\n"
++        "2:\n"
++        "mov eax,esi\n"
++        "shr eax,22\n"
++        "mov ecx,[ebp+eax*4]\n"
++        "3:\n"
++        "movzx eax,ch\n"
++        "add edx,eax\n"
++        "cmp edx,[esp]\n"
++        "ja 4f\n"
++        "movzx eax,cl\n"
++        "shl esi,cl\n"
++        "add edi,eax\n"
++        "shr ecx,16\n"
++        "movzx eax,byte ptr [edx]\n"
++        "mov [ebx+eax*2],cx\n"
++        "test esi,0x000fffff\n"
++        "jnz 2b\n"
++        "jmp 1b\n"
++        "4:\n"
++        "test cl,cl\n"
++        "jnz 5f\n"
++        "sub edx,64\n"                    // Unresolved primary entry.
++        "mov eax,esi\n"
++        "shr eax,19\n"
++        "cmp eax,272\n"
++        "jae 8f\n"
++        "mov ecx,[ebp+eax*4+4096]\n"
++        "test cl,cl\n"
++        "jnz 3b\n"
++        "sub eax,192\n"
++        "cmp eax,31\n"
++        "ja 8f\n"
++        "cmp edi,[esp+4]\n"
++        "ja 8f\n"
++        "mov eax,edi\n"
++        "mov esi,[esp+8]\n"
++        "mov ecx,edi\n"
++        "shr eax,3\n"
++        "and ecx,7\n"
++        "mov esi,[esi+eax]\n"
++        "bswap esi\n"
++        "shl esi,cl\n"
++        "mov eax,esi\n"
++        "shr eax,14\n"
++        "and eax,1023\n"
++        "mov ecx,[ebp+eax*4]\n"
++        "test cl,cl\n"
++        "jnz 10f\n"
++        "mov eax,esi\n"
++        "shr eax,11\n"
++        "and eax,8191\n"
++        "cmp eax,272\n"
++        "jae 8f\n"
++        "mov ecx,[ebp+eax*4+4096]\n"
++        "test cl,cl\n"
++        "jz 8f\n"
++        "10:\n"
++        "movzx eax,ch\n"
++        "mov eax,[ebp+eax*4+5184]\n"
++        "test ecx,ecx\n"
++        "jns 11f\n"
++        "neg eax\n"
++        "11:\n"
++        "add ecx,eax\n"
++        "add ecx,8\n"
++        "jmp 3b\n"
++        "5:\n"                            // End marker or a bad crossing.
++        "mov eax,edx\n"
++        "sub eax,[esp]\n"
++        "sub eax,130\n"                   // remove 192, restore scan+62
++        "cmp eax,63\n"
++        "ja 7f\n"
++        "movzx edx,cl\n"
++        "add edi,edx\n"
++        "mov edx,[esp+32]\n"
++        "mov esi,[esp+40]\n"
++        "mov [edx+%c[bit]],edi\n"
++        "mov [edx+esi*4+%c[last]],eax\n"
++        "shr ecx,16\n"
++        "movzx eax,byte ptr [edx+eax+%c[scan]]\n"
++        "mov [ebx+eax*2],cx\n"
++        "xor eax,eax\n"
++        "add esp,12\n"
++        "pop esi\npop edi\npop ebx\npop ebp\nret\n"
++        "7:\n"
++        "movzx eax,ch\n"                 // Let FFmpeg process the bad run.
++        "sub edx,eax\n"
++        "8:\n"
++        "sub edx,[esp]\n"
++        "add edx,62\n"
++        "add esp,12\n"
++        "9:\n"                           // Exact primary state, no partial consumption.
++        "push edx\n"
++        "push edi\n"
++        "push ebp\n"
++        "push dword ptr [esp+40]\n"
++        "push ebx\n"
++        "push dword ptr [esp+40]\n"
++        "call _dense_fallback\n"
++        "add esp,24\n"
++        "pop esi\npop edi\npop ebx\npop ebp\nret\n"
++        ".att_syntax prefix\n"
++        :: [bit]"i"(__builtin_offsetof(Mpeg4DecContext,h.gb.index)),
++           [size]"i"(__builtin_offsetof(Mpeg4DecContext,h.gb.size_in_bits)),
++           [buffer]"i"(__builtin_offsetof(Mpeg4DecContext,h.gb.buffer)),
++           [scan]"i"(__builtin_offsetof(Mpeg4DecContext,h.c.intra_scantable.permutated)),
++           [last]"i"(__builtin_offsetof(Mpeg4DecContext,h.c.block_last_index)));
++}
++#else
++static av_noinline int xbox_inter_block(Mpeg4DecContext *ctx,int16_t *block,int n,const XboxVLC *prefix)
++{
++    const uint8_t *scan=ctx->h.c.intra_scantable.permutated;
++    DenseState cursor={ctx->h.gb.index,-1};
++    if (prefix && ctx->h.gb.size_in_bits>=32) {
++        unsigned tok=dense_run(ctx->h.gb.buffer,&cursor,block,scan+62,prefix,ctx->h.gb.size_in_bits-32);
++        if (tok) {
++            unsigned idx=(unsigned)cursor.index-192;
++            if (idx<=63) {
++                block[scan[idx]]=(int16_t)(tok>>16);
++                ctx->h.gb.index=cursor.bit;
++                ctx->h.c.block_last_index[n]=idx;
++                return 0;
++            }
++            cursor.index-=(tok>>8)&255;
++            cursor.bit-=tok&255;
++        }
++    }
++    return dense_fallback(ctx,block,n,prefix,cursor.bit,cursor.index);
++}
++#endif
++
+@@ -2088,4 +2464,10 @@
+-    for (i = 0; i < 6; i++) {
+-        if (mpeg4_decode_block(ctx, h->block[i], i, cbp & 32, 0, 0, 0) < 0)
+-            return AVERROR_INVALIDDATA;
+-        cbp += cbp;
++    {
++        const unsigned q = ctx->mpeg_quant ? 0 : h->c.qscale;
++        const XboxVLC *const prefix = q < 32 ? xbox_vlc[q] : NULL;
++        for (i = 0; i < 6; ++i) {
++            if (!(cbp & 32))
++                h->c.block_last_index[i] = -1;
++            else if (xbox_inter_block(ctx, h->block[i], i, prefix) < 0)
++                return AVERROR_INVALIDDATA;
++            cbp += cbp;
++        }
+@@ -3979,0 +4362 @@
++    xbox_init_vlc();

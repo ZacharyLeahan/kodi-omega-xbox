@@ -1,0 +1,17 @@
+--- a/libavcodec/x86/hpeldsp_init.c
++++ b/hpeldsp_init.c
+@@ -40,0 +41 @@
++#include "p3motion.h"
+@@ -222,0 +224,2 @@
++        c->put_pixels_tab[0][0] = c->put_no_rnd_pixels_tab[0][0] = p3_put16;
++        c->put_pixels_tab[1][0] = c->put_no_rnd_pixels_tab[1][0] = p3_put8;
+@@ -225,2 +228,2 @@
+-        c->put_pixels_tab[0][2] = xbox_put16_y;
+-        c->put_no_rnd_pixels_tab[0][2] = xbox_floor16_y;
++        c->put_pixels_tab[0][2] = p3_ry16;
++        c->put_no_rnd_pixels_tab[0][2] = p3_fy16;
+@@ -231,2 +234,2 @@
+-        c->put_pixels_tab[1][2] = xbox_put8_y;
+-        c->put_no_rnd_pixels_tab[1][2] = xbox_floor8_y;
++        c->put_pixels_tab[1][2] = p3_ry8;
++        c->put_no_rnd_pixels_tab[1][2] = p3_fy8;

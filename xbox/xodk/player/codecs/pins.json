@@ -1,0 +1,88 @@
+{
+  "compiled": {
+    "fusion.c": "68eca89184d5d4a3563d11ad80c764084f5189a6eef21488733c1a2a3be325af",
+    "dsp.c": "2b1c154d302f2f890d7318a582092e143e1eef465c25da43050d4a97948c038d"
+  },
+  "edits": {
+    "fastcache.c": {
+      "file": "libavcodec/h264_cabac.c",
+      "after": "4c83ec2809724cdddfaef877333515a99823d808f1fe390c87d3a082dc523a96",
+      "inputs": {
+        "3cb9141ac48131541441e083abb4fb4724708fe61964b04962168690b116ba06": "patches/fastcache.c.patch"
+      }
+    },
+    "mvfast.h": {
+      "file": "libavcodec/h264_mvpred.h",
+      "after": "578040ef6e7b5906f5434938400bc9de527e42c61115676bb2fda15b36f2b99d",
+      "inputs": {
+        "64aebe660671cf87f9cbcc9495d77219a91e5755d1814053fc6310458ac24cad": "patches/mvfast.h.patch"
+      }
+    },
+    "h264_mb.c": {
+      "file": "libavcodec/h264_mb.c",
+      "after": "9c2f3c12770bacde7c587ab1872610b162d7c913710849102a9012e1527466d2",
+      "inputs": {
+        "a5efabcf75e6b77ec9eb70467195ed6e7944f5651835bef95d33e6d799511ba7": "patches/h264_mb.c.patch"
+      }
+    },
+    "h264_mb_template.c": {
+      "file": "libavcodec/h264_mb_template.c",
+      "after": "1e5a5ed67371fa2df08eca6c7b0dc1c33d7b18f5296d6e310237dedee1cb8a92",
+      "inputs": {
+        "355b665e6f7dd47d5586ffbe3e6a8de35a692f523e7a02604e0fd9cace92970a": "patches/h264_mb_template.c.patch"
+      }
+    },
+    "h264dsp_template.c": {
+      "file": "libavcodec/h264dsp_template.c",
+      "after": "2f79e3656c7c97234ac51236f293d0cd1f95577147d4edb6851380bdcc5295c8",
+      "inputs": {
+        "f4fee93f12b36ec9127c1f6f93b89faeb7461c1404a915f53a2c16dc9fc7c011": "patches/h264dsp_template.c.patch",
+        "d1d360e0ce4e51a3ef42b7712e347eea5e65f6085df46529b4991618ea30598e": "patches/h264dsp_template.c-mmx.patch"
+      }
+    },
+    "h264dsp.c": {
+      "file": "libavcodec/h264dsp.c",
+      "after": "d4481e57e317b149aa2d6a5ba6a37f1a9be241f9cf3a5c2eb45274e4f90b0978",
+      "inputs": {
+        "d4481e57e317b149aa2d6a5ba6a37f1a9be241f9cf3a5c2eb45274e4f90b0978": null
+      }
+    },
+    "denseescape.c": {
+      "file": "libavcodec/mpeg4videodec.c",
+      "after": "95c52c1befc4a663540fa6fa5b62084bd6a68a261970b2570218996c723fa284",
+      "inputs": {
+        "5159fd9af46601b724f30cf9fa8f8c9eba4b5ef62bebebc5ea94556945e2e12c": "patches/denseescape.c.patch"
+      }
+    },
+    "hpeldsp_init.c": {
+      "file": "libavcodec/x86/hpeldsp_init.c",
+      "after": "ee620666a980a74faa17788ec11f5800fb700eab44c0835b3ed701e1dedac767",
+      "inputs": {
+        "fafee51dd84f0e65597b4b4e8c580b2d78ed188f2b6bd2a2ff97a1298512f0b0": "patches/hpeldsp_init.c.patch"
+      }
+    },
+    "seek.c": {
+      "file": "libavformat/seek.c",
+      "after": "5a1889739a50ab9c648025e65905a00f398f62c9ed6a429d0bf36b2fd31fcb07",
+      "inputs": {
+        "d6e9cfb3057e11f791d2430237a13d50089138ed281ffa80749090b61c312b35": "patches/seek.c.patch"
+      }
+    }
+  },
+  "code": {
+    "fastcache.o": "f6b956bb723b12b58fb10491f5061530bee963ccecc017f2d75cf7aa13412b4e",
+    "cache.o": "569f9ba8b9db7f57a108b9c189339871e200ad5f12c3295e4185913bacf0753d",
+    "fusion.o": "682e9b6d8f3a18f16c3ab65ac2bf28d9712204afc0105520c01f6bd2c80dfee0",
+    "denseescape.o": "8df0f1d88d2e491d1e2a701c46797bc09cf9ab2e2ad55194f34f3c6fb2ced03c",
+    "hpeldsp_init.o": "19a249876736fbca316fc44fd98a5eed00cc145c9be366d1ea2f3f46a8aa5717",
+    "fpel.o": "e9724126100bc595143a6fd233b9f248599d6a61eca73425cecf7f8e9e9a80a1",
+    "h264_qpel_8bit.o": "6c6a54543b4b4984545f9138f219f7852fe7ad03fbf3b42c0f0b22fbf40e0cba",
+    "h264_chromamc.o": "eaeffa25d3075d0f764c9116012059bbd7f4a38f15fa2ea60ee205b64c16e393",
+    "h264dsp.o": "dc2500788d6fa46638085db0d901e42db2ba8fc640ca3aa275a00285c3d070ae",
+    "dsp.o": "8942970d52814e8c908603a4ddb21745e4f161a581f93846084e51dae84ba247",
+    "h264_idct.o": "56b93dfd10746c26a5beea4ca062e9482e321a3ebe4c616ba770ef7d489184fd",
+    "h264_deblock.o": "0c22cbc8fa587096d45304ed2554cb389c7cae43378810fa4cbf8afd6a98a9ac",
+    "bind.o": "9b53ca5ca2052d727b1223a75c598bdefad56e973bb59047c85bfb77d7a3b2d6",
+    "seek.o": "5277275ffe6da20e91de4e43739cb3ee4b6c6e7b8e24e8caff84b05a8bcc8fc5"
+  }
+}

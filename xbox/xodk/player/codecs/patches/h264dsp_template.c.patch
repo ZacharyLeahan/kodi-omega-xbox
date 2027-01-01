@@ -1,0 +1,17 @@
+--- a/libavcodec/h264dsp_template.c
++++ b/h264dsp_template.c
+@@ -27,0 +28 @@
++#include "xbox_weight.h"
+@@ -35,0 +37,5 @@
++    if (BIT_DEPTH == 8 && W >= 8 && height > 0 && (unsigned)log2_denom <= 7 && \
++        (unsigned)weight + 128u <= 256u && (unsigned)offset + 128u <= 255u) { \
++        xbox_uni(_block, stride, W, height, log2_denom, weight, offset); \
++        return; \
++    } \
+@@ -65,0 +72,6 @@
++    if (BIT_DEPTH == 8 && W >= 8 && height > 0 && (unsigned)log2_denom <= 7 && \
++        (unsigned)weightd + 128u <= 256u && (unsigned)weights + 128u <= 256u && \
++        (unsigned)offset + 256u <= 512u) { \
++        xbox_bi(_dst, _src, stride, W, height, log2_denom, weightd, weights, offset); \
++        return; \
++    } \

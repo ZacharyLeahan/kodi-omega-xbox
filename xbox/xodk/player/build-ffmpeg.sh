@@ -26,3 +26,5 @@ done
 ./configure --prefix="$prefix" --arch=x86 --cpu=pentium3 --target-os=none --enable-cross-compile --cc="$wrapper" --ar=llvm-ar --nm=llvm-nm --ranlib=llvm-ranlib --disable-everything --disable-autodetect --disable-network --disable-programs --disable-doc --disable-debug --disable-pthreads --disable-w32threads --disable-os2threads --enable-x86asm --x86asmexe="$assembler" --disable-amd3dnow --disable-amd3dnowext --disable-runtime-cpudetect --disable-inline-asm --disable-sse2 --disable-avdevice --disable-avfilter --enable-swscale --disable-swresample --enable-decoder=mpeg4,mp3float,mp2float,aac,adpcm_ima_xbox,adpcm_ima_wav,pcm_s16le,pcm_u8,flac,wmav1,wmav2,wmv2,wmv1,h264,mpeg1video,mpeg2video --enable-parser=mpeg4video,mpegaudio,flac,h264,mpegvideo --enable-demuxer=avi,asf,xmv,mov,mpegps,mp3,flac --disable-symver
 sed -i 's/^#define HAVE_ALIGNED_MALLOC 1$/#define HAVE_ALIGNED_MALLOC 0/' config.h
 make -j"${JOBS:-4}" install
+# The matching configured source is needed to rebuild the Release adapters.
+pwd -P > "$prefix/.omega-source"
