@@ -9,6 +9,7 @@
 #include <cstring>
 #include <future>
 #include <mutex>
+#include <xodk/runtime/threads.hpp>
 #include <cstdio>
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -25,6 +26,7 @@ using Invidious::Video;
 struct Lane
 {
   const Session& session;
+  std::mutex& transfer;
   Source source;
   bool video;
   std::atomic<size_t> received{};
@@ -35,8 +37,8 @@ struct Lane
   size_t current{}, sample{};
   std::future<std::string> next;
 
-  Lane(const Session& s, Source src, bool picture)
-    : session(s), source(std::move(src)), video(picture),
+  Lane(const Session& s, std::mutex& io, Source src, bool picture)
+    : session(s), transfer(io), source(std::move(src)), video(picture),
       prefix(Range(source, session.settings, 0, std::min<size_t>(65536, source.size))),
       index(prefix, source.size, video)
   {
@@ -53,11 +55,15 @@ struct Lane
   {
     const auto& seg = index.segments[number];
     std::string data;
+    data.reserve(seg.size);
     if (seg.offset < prefix.size())
-      data = prefix.substr(seg.offset, seg.size);
+      data.append(prefix, seg.offset, seg.size);
     while (data.size() < seg.size)
     {
       const auto amount = std::min<size_t>(192 * 1024, seg.size - data.size());
+      // Two large receive windows can exhaust the 64 shared NIC buffers.
+      // Serialize each bounded request while keeping the prefetch queues separate.
+      const std::lock_guard lock(transfer);
       data += Range(source, session.settings, seg.offset + data.size(), amount);
       received += amount;
     }
@@ -96,7 +102,11 @@ struct Lane
       Load(current + 1);
     }
     if (!next.valid() && current + 1 < index.segments.size())
-      next = std::async(std::launch::async, [this, n = current + 1] { return Download(n); });
+      next = std::async(std::launch::async, [this, n = current + 1] {
+        using namespace xodk::runtime::threads;
+        (void)SetCurrentThreadPriority(Priority::ABOVE_NORMAL);
+        return Download(n);
+      });
     return true;
   }
 
@@ -125,6 +135,8 @@ struct Lane
 class Playback final : public Stream
 {
   std::shared_ptr<Session> session;
+  // Outlive both lanes and their pending std::async futures during shutdown.
+  std::mutex transfer;
   Lane video, audio;
   std::string header;
   std::atomic<int64_t> drawn{-1};
@@ -148,8 +160,8 @@ class Playback final : public Stream
 public:
   Playback(std::shared_ptr<Session> s, const nlohmann::json& formats)
     : session(std::move(s)),
-      video(*session, Select(formats, 133, "video/mp4; codecs=\"avc1.", 512 * 1024 * 1024), true),
-      audio(*session, Select(formats, 140, "audio/mp4; codecs=\"mp4a.", 256 * 1024 * 1024), false),
+      video(*session, transfer, Select(formats, 133, "video/mp4; codecs=\"avc1.", 512 * 1024 * 1024), true),
+      audio(*session, transfer, Select(formats, 140, "audio/mp4; codecs=\"mp4a.", 256 * 1024 * 1024), false),
       header(Init(video.index, audio.index))
   {
     video.Load(0);
