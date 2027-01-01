@@ -1021,6 +1021,9 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
   bool videoTail = false;
   double tailPosition = 0;
   auto tailStart = began;
+#ifdef KODI_XODK_PLAYBACK
+  OmegaCadence::HandoffWatch timedHandoff;
+#endif
 #ifndef KODI_XODK_PLAYER_PROBE
   auto finalHandoff = Clock::time_point{};
 #endif
@@ -1097,6 +1100,9 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
       m_nextVideoTimestamp = std::llrint(start / av_q2d(m_format->streams[m_videoIndex]->time_base));
       lastMedia = -1;
       videoTail = false;
+#ifdef KODI_XODK_PLAYBACK
+      timedHandoff.reset();
+#endif
 #ifndef KODI_XODK_PLAYER_PROBE
       finalHandoff = {};
 #endif
@@ -1116,6 +1122,9 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
 #endif
     }
     if (p.m_paused) {
+#ifdef KODI_XODK_PLAYBACK
+      timedHandoff.reset();
+#endif
       if (!paused && m_audio) XboxPauseAudio(p.m_audioDevice, 1);
       paused = true;
       // A seek while paused still needs one new picture. Keep the audio
@@ -1221,23 +1230,39 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
       CDataCacheCore::GetInstance().SetPlayTimes(0, now*1000, 0, p.m_duration*1000);
 #endif
     }
+    const bool fullTail = running && (allAudioSubmitted || videoTail) &&
+                          m_pictures.size() >= m_pictureLimit;
+    const bool silentWait = running && !m_audio && !m_pictures.empty();
     bool finished = eof && !queued && m_pictures.empty();
 #ifndef KODI_XODK_PLAYER_PROBE
+#ifdef KODI_XODK_PLAYBACK
+    if (m_expanded)
+    {
+      // Present cannot empty m_pictures while the timed queue is full.
+      // Watch all waits that require a draw, including before demux EOF.
+      if ((eof && !queued) || fullTail || silentWait)
+      {
+        std::lock_guard<std::mutex> lock(p.m_frameLock);
+        const auto* front = m_timed.empty() ? nullptr : m_timed.front();
+        finished = finished && !m_pending && !front;
+        const bool due = m_pending || (front && (front->best_effort_timestamp == AV_NOPTS_VALUE ||
+            front->best_effort_timestamp * (double(m_videoTimeNum) / m_videoTimeDen) <= m_media));
+        if (timedHandoff.expired(Clock::now(), p.m_presentedFrames.load(), due) &&
+            !p.m_bStop && !p.m_paused && p.m_seek.load() < 0)
+        {
+          CLog::Log(LOGERROR, "MP4 renderer did not consume a due picture");
+          return false;
+        }
+      }
+      else
+        timedHandoff.reset();
+    }
+    else
+#endif
     if (finished)
     {
       std::lock_guard<std::mutex> lock(p.m_frameLock);
-#ifdef KODI_XODK_PLAYBACK
-      finished = !m_pending && m_timed.empty();
-      // Sparse streams can have seconds of deliberately future-dated frames.
-      // Start the renderer watchdog only once the next handoff is due.
-      if (!m_pending && !m_timed.empty() &&
-          m_timed.front()->best_effort_timestamp != AV_NOPTS_VALUE &&
-          m_timed.front()->best_effort_timestamp * (double(m_videoTimeNum) / m_videoTimeDen) >
-              m_media)
-        finalHandoff = Clock::time_point{};
-#else
       finished = !m_pending;
-#endif
       if (!finished)
       {
         if (finalHandoff == Clock::time_point{})
@@ -1263,13 +1288,11 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
       report = Clock::now();
     }
     if (finished) break;
-    if (running && (allAudioSubmitted || videoTail) && m_pictures.size() >= m_pictureLimit)
+    if (fullTail || eof || silentWait || (m_audio && queued > highWater))
     {
       SDL_Delay(1);
       continue;
     }
-    if (eof || (m_audio ? queued > highWater :
-                         !m_pictures.empty() && running)) { SDL_Delay(1); continue; }
     if (!readPacket()) return false;
   }
   return !p.m_failed;

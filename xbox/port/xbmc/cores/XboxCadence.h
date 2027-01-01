@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
+#include <chrono>
 #include <cstdint>
 #include <cmath>
 
@@ -11,6 +12,33 @@ inline int delta(uint32_t lhs, uint32_t rhs)
 {
   return static_cast<int32_t>(lhs - rhs);
 }
+
+// Worker only. A moving media clock need not mean that the renderer is
+// consuming pictures. Count uninterrupted waits for a picture already due.
+class HandoffWatch
+{
+public:
+  using Clock = std::chrono::steady_clock;
+
+  void reset() { m_armed = false; }
+
+  bool expired(Clock::time_point now, unsigned presented, bool due)
+  {
+    if (!due || !m_armed || presented != m_presented)
+    {
+      m_armed = due;
+      m_presented = presented;
+      m_since = now;
+      return false;
+    }
+    return now - m_since > std::chrono::seconds(4);
+  }
+
+private:
+  Clock::time_point m_since{};
+  unsigned m_presented{};
+  bool m_armed{};
+};
 
 struct Timeline
 {

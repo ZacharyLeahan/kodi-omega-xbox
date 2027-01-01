@@ -16,11 +16,15 @@ The image audit is deliberately strict for the tested SDK, LLVM and Ninja build.
 The HTTP test compiles both reader modes with mock socket and thread failures. To check the actual production cadence and disk headers with a host C++17 compiler, run the following in Bash.
 
 ```sh
-for name in cadence disk alignment; do
+for name in cadence disk alignment handoff; do
   c++ -std=c++17 -O2 -pthread -Ixbox/port/xbmc/cores \
       xbox/xodk/tests/playback/integration/$name.cpp -o WORK/$name && WORK/$name || exit 1
 done
 ```
+
+## Check stalled renderer recovery
+
+Run `python -B xbox/xodk/tests/playback/integration/test_handoff.py` with a C++17 compiler on PATH. The harness compiles the current MP4 worker and presentation methods with deterministic time, renderer, demux and audio shims. It checks 15 scenarios including blocked audio tails and silent movies, future timestamps, slow but steady display, Stop, pause, seek and resume. Intentional stalls should terminate after more than four seconds of uninterrupted waiting for a due handoff. It does not emulate the Xbox kernel or real concurrent access.
 
 ## Observe the actual Xbox
 
