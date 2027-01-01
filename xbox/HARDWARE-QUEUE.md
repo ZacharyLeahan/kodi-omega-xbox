@@ -67,7 +67,7 @@ the frozen candidate. A transfer timed out there while input completions advance
 and HTTP and ping stopped responding. Keep this observation separate from the
 candidate's film interruptions. No common cause has been established.
 
-**F2 queued, unassigned, 10-15 minutes.** Use all F1 prerequisites and checks
+**F2 superseded before execution by F3.** Use all F1 prerequisites and checks
 on XODK HD Release `4f20256531`, XBE SHA-256
 `a4b3d926a43c29edc4a1bdbf02be6853a8bc2f1b271e393e93cbaa262abe76f9`.
 Keep the F1 binary identity separate. Add the synthetic three-second AVI
@@ -85,3 +85,19 @@ acceptance remains open. Generate with FFmpeg 9.0.2 and recheck the hash.
 ~~~sh
 ffmpeg -n -f lavfi -i testsrc2=size=720x306:rate=24000/1001 -f lavfi -i anullsrc=r=44100:cl=stereo -t 3 -c:v mpeg4 -threads 1 -q:v 4 -vtag xvid -c:a libmp3lame -b:a 128k xvid-case.avi
 ~~~
+
+**F3 queued, unassigned, 10-15 minutes.** Use the F1 and F2 prerequisites,
+fixtures, checks and restoration steps on the separate XODK HD build
+`7964edd74e`, XBE SHA-256
+`771e2bafd49ed8ea9de2c39ef6879562889d6207d6c0afdb09a0e11da954982e`.
+On Watch, verify local B5 shows 366MB after runtime and before the codec.
+Check the F2 AVI shows 675kB. Move between shelves and back, verify no
+clipping or focus stalls and check the badge stays hidden on folders.
+Use the isolated lab profile only. Confirm a rescan refreshes sizes.
+
+The 256-entry RAM cache lasts for the session and clears on video scan,
+clean or removal. Header probes supply known lengths. Otherwise the Home
+directory worker checks local file attributes on a miss outside video playback.
+No render-time file access. The host test counted one lookup for 100 repeated
+requests and none for a known length. The packaged XML and Release audit
+passed. Physical layout and browsing performance remain unverified.
