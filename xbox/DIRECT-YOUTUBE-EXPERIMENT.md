@@ -49,6 +49,8 @@ This is direct protocol testing. Physical hardware, external tunnels and natural
 
 ## How playback works
 
+See the [emulator-only resolution trials](YOUTUBE-RESOLUTION-TRIALS.md) for source quality experiments above 240p.
+
 - [Discovery](xodk/application/addons/YouTubeFeeds.cpp) bounds responses from the mobile search, browse and next endpoints. [Playback](xodk/application/addons/YouTubeStream.cpp) uses the selected video ID. The list shows up to 25 unique results from one page with duration, title and channel. Availability is checked on selection.
 - [Transport](xodk/application/addons/YouTubeProbe.h) uses verified HTTPS, a Kodi user agent, the MWEB search profile and IOS_PRODUCER player profile. The player request and range strategy were informed by [FourthTube at 347690c](https://github.com/erievs/FourthTube/blob/347690c7e32d5da364b1b363f22ae36932b7f81b/source/youtube_parser/video.cpp). Omega requests the returned HTTPS media URLs directly without changing signatures. No account, API key or cookies. These interfaces are undocumented and may change.
 - Each track starts with a range of up to 64 KiB. The [MP4 parser](xodk/application/addons/YouTubeFragments.h) reads the initialization boxes and segment index, then fetches missing bytes of the first segment. Each track holds its initial range, current segment and at most one segment of read-ahead. Additional requests are capped at 192 KiB, individual segments at 2 MiB. Omega checks HTTP 206, range and body size. Nothing writes a movie to disk.

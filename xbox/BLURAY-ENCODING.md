@@ -1,5 +1,7 @@
 # Encoding a Blu-ray movie for original Xbox Omega
 
+See the [playback acceptance requirements](NON-FUNCTIONAL-REQUIREMENTS.md) for sound, synchronization, pacing and reliability checks.
+
 For a progressive 23.976 fps film on a standard 1080p SDR Blu-ray, start at **720 pixels wide**, keep the source frame rate and use MPEG-4 Part 2 video with stereo MP3 in an AVI. Crop the black bars first. A scope film can then use 720×302, while a 2:1 film uses 720×360. **720p** means 720 lines high and is a different workload. A 60 Hz TV normally displays each film frame across several refreshes.
 
 ## Encode a difficult scene first
@@ -27,6 +29,47 @@ The command keeps the source cadence, rounds the scaled height to an even number
 To try the wider variant, use `scale=1280:-2`, replace `-qmin 1 -q:v 2` with `-b:v 3900k -maxrate 7200k -bufsize 1800k -g 48 -qmin 2`, and keep the rest of the example. Compare motion and fine dark detail against the 720-wide version on your TV. A larger picture can lose texture under a bitrate cap.
 
 Play each sample from the Xbox hard drive with sound. Check a second difficult scene, seek forward and back, stop, and resume. For instrumented tests, compare presented frames and audio underruns with the source and capture cadence. The physical encode trials above used 720×480 HDMI at 60 Hz. Once satisfied, remove `-ss` and `-t`, choose a new output filename and encode the feature. Check that the file is **under 4 GiB** for FATX. Quality-based size varies with grain, duration and scene complexity. Validate the completed file with `ffmpeg -v error -xerror -i "movie.avi" -map 0:v:0 -map 0:a:0 -f null -` and test late-film playback on the console.
+
+## A 1280-wide option for the 128 MiB console
+
+For the experimental timed-presentation build, try **MPEG-4 Part 2 Simple Profile in MP4**, progressive 4:2:0, no B frames, a 24-frame GOP and stereo AAC-LC at 48 kHz and 192 kb/s. Keep 24000/1001 fps when that is the source cadence. Lower quantizers retain more detail and can greatly increase bitrate. Start at Q4 for LAN or Q3 locally and test the most demanding scene before encoding a feature. Use Q5 if the LAN struggles. These are scene-tested recommendations at a 1280×720 display setting. A full-height 1280×720 picture requires more work than either crop.
+
+| Scene | Local | HTTP LAN | Picture quality against the 1280-wide reference |
+| --- | --- | --- | --- |
+| *Parasite*, 1280×536 | Q2 | Q2 for throughput, Q3 for steadier motion | Q2 97.45 VMAF, Q3 96.45, Q5 93.17 |
+| *Babygirl*, 1280×640 | Q3 | Q4 | Q3 93.12 VMAF, Q4 90.09, Q5 87.99 |
+
+Of the three original settings, only Q5 passed locally and over LAN on **both** films. Additional disc encodes produced the results above. The longest *Parasite* LAN presentation interval was 189 ms at Q2 and 79 ms at Q3. *Babygirl* Q2 needed nearly 94 seconds for 90 seconds of movie from local storage. Q3 played locally, but its 18.34 Mb/s peak coincided with an unreliable LAN result. Q4 peaked at 12.02 Mb/s and played in real time over LAN. Peak here means 24 consecutive frames. These numbers do not establish a universal bitrate limit.
+
+Use this test command for a 2:1, limited-range BT.709 SDR film with 1920×960 active pixels starting at row 60. Choose a new output filename and verify your stream mapping. For *Parasite* use the crop from the earlier example, the correct Korean track and English subtitles as needed. The console trials used disc-derived frames and copied matching AAC packets from the benchmark MP4s. This example creates fresh AAC from your selected source.
+
+~~~sh
+ffmpeg -n -ss 00:29:00 -i "feature.mkv" -t 90 -map 0:v:0 -map 0:a:0 -vf "crop=1920:960:0:60,scale=1280:-2:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt709:in_range=tv:out_range=tv,setsar=1" -c:v mpeg4 -q:v 4 -bf 0 -g 24 -pix_fmt yuv420p -colorspace bt709 -color_range tv -color_primaries bt709 -color_trc bt709 -c:a aac -profile:a aac_low -ac 2 -ar 48000 -b:a 192k -movflags +faststart+write_colr "hd-test-q4.mp4"
+~~~
+
+Check that the decoded picture reports BT.709 limited range. The original Q5 clips had no matrix tag. An untagged Part 2 stream can select the player's BT.601 fallback. The Q2 to Q4 comparisons wrote MP4 color metadata explicitly. When using the older untagged AVI recipe, keep its BT.601 conversion.
+
+**Plan for file size.** For a two-hour movie on FATX, 4 GiB corresponds to about 4.77 Mb/s for the entire file. Budget less than 4.5 Mb/s for video after audio, container overhead and some margin. Even a passing scene can predict a file too large for the disk. Check the actual finished size, keep the master intact and use a lower bitrate, smaller picture, separate parts or LAN storage where appropriate.
+
+Read the [physical tests and measurement limits](xodk/tests/playback/film/README.md) before treating a short scene as a full-film result. The 720-wide AVI recipe above remains the conservative starting point for the ordinary build.
+
+## Full movies on the experimental player
+
+The following results apply to the **128 MiB, regular-kernel experimental XODK build**. They extend the scene tests with [18 complete physical runs](xodk/tests/playback/movies/README.md). Each file used MPEG-4 Part 2 in MP4 with its prepared stereo AAC audio. Every run delivered every source picture. Four LAN runs still missed sound. The table uses the stricter sound result. Lower Q means higher quality. Each quality and route has one full run.
+
+| Film and compressed picture | Highest quality screened on disk | Highest quality screened on direct HTTP LAN | Practical recommendation |
+| --- | --- | --- | --- |
+| Big Buck Bunny, 1280×720 at 30 fps | Q3 | Q5 on the [later combined candidate](xodk/tests/playback/lan/combined/full/README.md) only | Prefer disk. On the original test build Q3, Q4 and Q5 all missed audio. The later LAN result has little CPU margin. |
+| Sintel, 1280×546 at 24 fps | Q3 | Q4 | Use Q5 for more LAN reserve. Busiest five seconds were 99.84% busy at Q4 versus 88.61% at Q5. |
+| Tears of Steel, 1280×572 at 24 fps | Q3 | Q3 | Q3 passed both routes. Q4 gives more headroom for a similar film. |
+
+**For a 24 fps scope movie**, try Q3 on disk or Q4 over wired HTTP. Start at Q5 on a busy network or with a more demanding picture. Check the encode for visible damage before accepting it. For a 30 fps full-height movie, test local Q3 first and include fine detail, motion, cuts, fades, titles and scrolling credits. Even the quietest average can hide a demanding section. Avoid using only the highest bitrate second to judge playback. On the original build the five uneven display intervals in Big Buck Bunny Q5 over LAN clustered near 561 seconds, almost 39 seconds before the bitrate peak. The mixer totals cover the entire monitored run and cannot locate the sound gaps.
+
+**One additional full-length comparison.** The original Q5 Bunny file over direct HTTP lost 64 ms of mixer output on the first measured build. The combined measured build delivered all 19,037 pictures and zero mixer losses. Every picture held for two refreshes. Five full seconds still occupied the entire CPU. The new result applies only to the [combined candidate](xodk/tests/playback/lan/combined/README.md), which has not qualified the other eight encodes. Keep Q5 as the first wired test for similar 720p30 loads. Avoid promising full-speed playback from bitrate alone. [Scene-dependent quantization](xodk/tests/playback/zones/README.md) is a separate host study and did not supply this movie.
+
+In the 1280-wide command above, use about one second between keyframes (`-g 24` at 23.976 or 24 fps, `-g 30` at 29.97 or 30 fps). Keep the real rate, progressive yuv420p, no B-frames and no quarter-pixel motion. Preserve the correct crop and matrix. Do not stretch a scope film to 720 lines. Preserve your source master. The tests above used exact 24 and 30 fps. They do not qualify every possible fractional cadence, subtitle mix, surround track, full-length commercial feature, network protocol or stock 64 MiB console.
+
+For offline library preparation, [our scene experiment](xodk/tests/playback/zones/README.md) shows how to substitute verified closed sections at a different quantizer without changing audio or timestamps. It requires matching timing and compatible bitstreams. Never choose a zone from saturated VMAF alone. Keep this separate from native YouTube playback.
 
 ## What the Xbox player does to sustain playback
 

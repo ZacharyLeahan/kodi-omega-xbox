@@ -1,8 +1,14 @@
 # Kodi 21.3 Omega on the original Xbox
 
+See the [playback acceptance requirements](NON-FUNCTIONAL-REQUIREMENTS.md) for sound, synchronization, pacing and reliability checks.
+
+Use the [video optimization ledger](VIDEO-OPTIMIZATION-LEDGER.md) to trace measured gains, rejected approaches and reproduction steps. The [playback journal](PLAYBACK-JOURNAL.md) records the order of experiments.
+
 This branch builds on Kodi 21.3 and includes Team Kodi’s [Omega maintenance updates through `f8815ee40f`](https://github.com/xbmc/xbmc/commit/f8815ee40f49a700c047982d752be4b2a61420e2). Use the normal
 [Windows build instructions](../docs/README.Windows.md) from the repository root.
 Original Xbox builds start in this directory. See the [Games artwork guide](GAMES-ARTWORK.md) for library setup and verification.
+
+See the [physical Xbox video benchmarks](VIDEO-CEILING.md) for the 128 MiB playback trials, encoding guidance and limits of the experimental builds.
 
 The current hardware-tested application uses [XODK](#xodk-application). The NXDK build below provides a comparison target. The [SDK revisions table](../README.md#xbox-sdk-revisions) lists the release and commit used for each build. See the [Kodi4Xbox NXDK roadmap comparison](KODI4XBOX-PARITY.md), [Redux feature progress](REDUX-PARITY.md), [XBMC4Gamers feature progress](XBMC4GAMERS-PARITY.md), [Windows Omega feature progress](OMEGA-PARITY.md) and [Blu-ray encoding settings](BLURAY-ENCODING.md) for tested workflows and remaining gaps.
 
@@ -136,6 +142,16 @@ the three textures and converts the picture to RGB during rendering. The XODK
 FFmpeg recipe restores the 32-bit MMX inverse transform from FFmpeg n4.4 for
 8-bit MPEG-4 Part 2 playback on the console's Pentium III processor.
 
+The [H.264 prediction patch](xodk/player/pentium3-h264.patch) accelerates 8-bit
+luma, chroma and weighted prediction on the same CPU. Rebuild FFmpeg to pick it
+up. An existing installed FFmpeg prefix will keep its previous routines. See the
+[480p and 720p results on hardware](YOUTUBE-RESOLUTION-TRIALS.md).
+To compare the MMX output with scalar reference formulas on an x86 host, use
+GCC or Clang and the patched FFmpeg source directory.
+
+    cc -O3 -mmmx -msse -I/path/to/FFmpeg/libavcodec xbox/xodk/player/test-h264-mmx.c -o test-h264-mmx
+    ./test-h264-mmx
+
 The independent event-runtime smoke test can still be built with:
 
     make -f xbox/xodk/Makefile XODK_SDK=/path/to/xodk
@@ -196,6 +212,8 @@ Search and details return `last_played` (Xbox local date and time, or `null` whe
 The XODK build reuses Kodi's HTTP listener, JSON parser and main-thread handlers. XbFoundry's [Xbox MCP sample](https://github.com/XbFoundry/xbdk/tree/ff78958951abb7f3b6a5a1fa288f2c66c892fc71/samples/mcp) supplied the request nesting guard. Its [cxxmcp recipe](https://github.com/XbFoundry/xbdk/blob/ff78958951abb7f3b6a5a1fa288f2c66c892fc71/pkgbuilds/cxxmcp/PKGBUILD) builds the tool registry and protocol library for the XBDK toolchain with server-only dependencies.
 
 #### YouTube in Watch
+
+Audio and video each have a prefetch queue. Omega schedules one HTTPS range at a time per playback so both streams can share the Xbox receive buffers under CPU load. The normal quality selection is unchanged. See the [physical network retest](YOUTUBE-RESOLUTION-TRIALS.md#network-retest-on-hardware) and [standalone load test](xodk/tests/network/README.md).
 
 Use **Watch > YouTube** to browse subscriptions and Trending in Gaming. The `youtube` tool reads the same live video lists and profile as Watch. For example, `{"action":"feed","limit":5}` lists up to five uploads. It does not start playback. See the [MCP actions](MCP-SKILLS-SPEC.md#youtube-in-watch), [example questions](MCP-QUESTIONS.md#youtube-in-watch) and [live xemu test](DIRECT-YOUTUBE-EXPERIMENT.md#discovery-check-in-128-mib-xemu).
 

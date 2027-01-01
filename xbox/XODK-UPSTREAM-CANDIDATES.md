@@ -4,7 +4,7 @@ For Omega’s comparison build, see the [NXDK upstream ledger](NXDK-UPSTREAM-CAN
 
 This ledger tracks XODK changes needed by our original Xbox port of Kodi Omega. Each proposal ties an SDK change to a Kodi feature, build requirement or test from this fork.
 
-**December 30, 2026** · Three active proposals cover CMake packaging, MPEG input and virtual network interfaces.
+**January 1, 2027** · Eight active proposals cover CMake packaging, MPEG input, virtual network interfaces, profiling, receive buffers, mutex ownership and unwind padding.
 
 ## Active proposals
 
@@ -13,8 +13,66 @@ This ledger tracks XODK changes needed by our original Xbox port of Kodi Omega. 
 | 1 | **CMake with the public SDK works for a minimal C++ title.** [Tested toolchain](xodk/tests/ram/release-toolchain.cmake) | The v0.1.13 compiler and linker wrappers built the RAM probe without an XODK source checkout. It booted on the upgraded Xbox. A small example and reusable packaging step are candidates for upstream discussion. [Build inputs and hardware result](tools/xodk-hardware/RESULTS.md#cmake-with-an-extracted-release) |
 | 2 | **Caller-supplied MPEG input verified.** Kodi accepts a seekable reader and handles short reads across packet boundaries. [Fork demuxer](port/lib/xodk-video/media/video/program_stream.cpp) | On the same fixture, the fork matched upstream v0.1.13 on audio and video bytes, picture timestamps, seeks and EOF. A physical Xbox played and sought through both disk and HTTP copies. Propose the reader contract and fragmented-read regression upstream. [Hardware results](tools/xodk-hardware/RESULTS.md#mpeg-program-stream-input) |
 | 3 | **Public virtual network interface lifecycle.** | Expose attach, input, output and detach through the public SDK. See the physical Ethernet probe below. |
+| 4 | **Single-snapshot profiler report crashes.** | [Reproduced on Windows](#profile-reports-with-one-memory-snapshot). Guard the optional memory delta and test both report shapes. |
+| 5 | **Receive buffers exhausted under CPU load.** | [Standalone reproduction and application comparison](#receive-buffers-under-load). Expose counters and test concurrent receivers under CPU load. |
+| 6 | **Periodic heap sampling distorts CPU captures.** | A controlled original Xbox run isolated 24.72 ms of main-thread work every 60 recorder frames. Let CPU captures opt out of the periodic heap walk while preserving snapshots. [OXOS comparison, recorder sites and prior PRs](xodk/tests/playback/p3/XODK-PROFILER.md) |
+| 7 | **A waiting C++ mutex caller can race a new owner.** | [Host reproduction](#mutex-ownership-across-preemption) with SDK 0.1.16-BETA. Retry the atomic acquisition while holding the queue lock. Verify on hardware before attributing any playback fault. |
+| 8 | **Compacted unwind data can still cost image RAM.** | [Matched xemu boots and scope](xodk/tests/playback/limited/SDK.md) show 364 extra committed pages from two preload ranges in one large Omega build. Preserve fixed addresses and every live byte while teaching the converter to honor proven trailing holes. Recheck exception propagation, titles with other section layouts, and the physical loader before proposing a general fix. [PR #14](https://github.com/kooscode/xodk/pull/14) concerns reproducibility, a separate cxbe change. |
 
 A source review of XODK `9da9255c` found that the video API still takes a filesystem path. Omega builds against `95f3df3f`. A caller-supplied reader would let disk, HTTP and memory inputs share the decoder. XODK also manages a network interface internally. Proposal 3 is to expose a supported lifecycle in the packaged SDK and rerun the existing Ethernet probe using only public headers. [Video API](https://github.com/kooscode/xodk/blob/9da9255cbc6b0e5f0b6df9e9815acdffac61d954/src/media/video/video.hpp) · [Internal interface](https://github.com/kooscode/xodk/blob/9da9255cbc6b0e5f0b6df9e9815acdffac61d954/src/network/stack_thread.h) · [Packaged network headers](https://github.com/kooscode/xodk/blob/9da9255cbc6b0e5f0b6df9e9815acdffac61d954/src/network/network.mk)
+
+### Profile reports with one memory snapshot
+
+A 500 Hz CPU capture from a 128 MiB Xbox running OXOS 0.6.11-BETA produced a valid profile with one memory snapshot. The Windows XODK 0.1.16-BETA CLI exited 1 with `KeyError: 'change'` during `profile report`. The [memory map builder](https://github.com/kooscode/xodk/blob/95f3df3fa0dda94e9c685883062b5909cacb977c/tools/xodk/xodk.py#L7609) computes a delta only when a previous snapshot exists. The [report printer](https://github.com/kooscode/xodk/blob/95f3df3fa0dda94e9c685883062b5909cacb977c/tools/xodk/xodk.py#L9865) assumes it always exists. The same lookup was present on [dev-main](https://github.com/kooscode/xodk/blob/c5199f9ac0d7216e5275cc140d03e657b8495ab5/tools/xodk/xodk.py) on December 31. No matching issue or PR surfaced in the profiler search. PRs [#11](https://github.com/kooscode/xodk/pull/11) and [#16](https://github.com/kooscode/xodk/pull/16) concern separate work.
+
+Reproduce with a local profile containing two memory snapshots, keeping the original file intact.
+
+    python -c "import json; p=json.load(open('two.xprof')); assert len(p['memorySnapshots'])==2; p['memorySnapshots']=p['memorySnapshots'][:1]; json.dump(p,open('one.xprof','x'))"
+    xodk profile report one.xprof
+    xodk profile report two.xprof
+
+Changing the printer to `if details.get("change"):` in a disposable CLI copy gave exit 0 for both the original single-snapshot capture and the shortened file. The two-snapshot report still printed deltas. Propose a CLI regression that checks both paths. The SDK installation is unchanged.
+
+### YouTube texture upload experiment
+
+On the same console and 720p stream, changing long, aligned linear single-byte texture rows to SSE streaming stores gave 282 presentations in 19.506 s versus 281 in 19.436 s with stock XODK. Both round to 14.46 fps. No SDK change proposed. The [decoder and playback work](YOUTUBE-RESOLUTION-TRIALS.md) belongs to Omega and its FFmpeg build. This experiment did not exercise NXDK.
+
+### NV2A texture borrowing and readback
+
+**Follow-up on the 128 MiB Xbox.** A [matched 720p25 trial](xodk/tests/playback/p3/README.md) now keeps the H.264 implementation, uniform 1408/704 pitches, allocation policy and source sequence fixed. Over the first 600 consecutive draws the copy control delivered 22.67 fps. One fenced borrowed set reached 24.58 fps. Three independently fenced sets reached 25.09 fps and removed 63 busy fallbacks seen in the one-set trial. All three slowed later. Numbered local High-profile playback delivered all 480 pictures in order. The tested binder is a pinned private adapter. The previous offset experiment is still excluded.
+
+**Candidate API.** Let OpenGL clients import a bounded set of pitched linear L8 planes and retire the caller's ownership with a completion fence. Validate address, range, alignment and ownership for every plane before changing any binding. Define cache visibility, lifetime on context teardown, timeout and allocation failure. Retain an ordinary upload fallback. Test real reuse under memory pressure, pause, crop, seek, repeated shutdown, color and GPU timeouts before recommending general adoption. The [current back-buffer API](https://github.com/kooscode/xodk/blob/c5199f9ac0d7216e5275cc140d03e657b8495ab5/src/engines/opengl/gl.hpp) covers the window. The review through issue and PR 18 found no equivalent import proposal. [PR 11](https://github.com/kooscode/xodk/pull/11) covered viewport clipping. The [host and physical test recipe](xodk/player/pentium3-trial/ring/README.md) stays opt-in.
+
+**Earlier evidence.** The [physical H.264 trial](YOUTUBE-RESOLUTION-TRIALS.md#nv2a-and-h264-on-the-original-xbox) confirmed direct sampling of decoder memory on XODK 0.1.16-BETA. With the same revised CPU decoder, normal uploads showed 16.60 fps and borrowed textures showed 17.38 fps. Direct binding also changed allocation, stride and synchronization. Keep this exploratory until repeated tests isolate a gain and cover fallback under contiguous-memory pressure.
+
+The [chroma probe](xodk/tests/h264/README.md) measured about 520 ms per synchronous 640x720 BGRA readback during playback. In the pinned XODK source, ReadFramebuffer in engines/opengl/framebuffer/framebuffers.cpp decodes each sample into an RGBA vector before api/pixels.cpp packs the requested layout. A single-sample native-format fast path merits an isolated benchmark outside playback with stride, orientation, alpha and clipping checks. The measurements include memory access and scheduling. They do not isolate the cost of conversion. Even eliminating readback would leave prediction errors and excessive submission time in this GL experiment. No SDK fix proposed yet.
+
+### Mutex ownership across preemption
+
+On December 31, 2026, the [pinned SDK](https://github.com/kooscode/xodk/blob/95f3df3fa0dda94e9c685883062b5909cacb977c/src/runtime/c/cxx_threads.cpp#L52-L89) and [XODK development head](https://github.com/kooscode/xodk/blob/c5199f9ac0d7216e5275cc140d03e657b8495ab5/src/runtime/c/cxx_threads.cpp#L52-L89) used the same source for libc++ mutexes. No match appeared in the [issues](https://github.com/kooscode/xodk/issues?q=is%3Aissue%20mutex) or [pull requests](https://github.com/kooscode/xodk/pulls?q=is%3Apr%20mutex) through #18. Omega relies on these locks to serialize YouTube range requests and coordinate worker shutdown.
+
+1. A waiting thread fails its initial compare-and-exchange. The owner releases the mutex before the waiter takes the queue lock.
+2. The waiter reads a free mutex. Preempt it between that check and the store to `held`.
+3. A third thread acquires the mutex by `lock` or `try_lock`. Both fast paths bypass the queue lock.
+4. Resume the waiter. It writes 1 and returns success while the third thread still owns the mutex.
+
+A deterministic host scheduler ran the SDK routines with mock events. Both competing paths produced two owners. Resetting the expected value to zero and retrying the compare-and-exchange under the queue lock left one owner. If the retry loses, enqueue as usual and wait for handoff. The fast path remains unchanged. The released i686 object and a local baseline build matched across all 34 code sections. The proposed fix changed only the lock routine and two inlined copies.
+
+This establishes a possible interleaving on one preemptible CPU. No console trace ties it to a playback freeze. For hardware validation, coordinate an owner, a waiter and a fast contender with explicit test hooks at the two boundaries above. Check the critical section never has two owners and that both waiters eventually progress. Include recursive locks and condition-variable reacquisition.
+
+The [host test and proposed retry](xodk/tests/playback/mutex/README.md) extract the SDK routines from a local checkout. This is a separate test. The pinned SDK and ordinary Omega build remain unchanged.
+
+### Receive buffers under load
+
+The [XODK lwIP adapter](https://github.com/kooscode/xodk/blob/95f3df3fa0dda94e9c685883062b5909cacb977c/src/network/nic/lwip_interface.cpp#L29-L67) lends its 64 receive buffers directly to lwIP until the stack releases them. Its capacity check covers one [45 MSS TCP window](https://github.com/kooscode/xodk/blob/95f3df3fa0dda94e9c685883062b5909cacb977c/src/network/lwip_port/include/lwipopts.h#L358-L374). Two active requests can hold more than that pool, especially when a CPU-bound title delays the readers. A TCP window limits bytes, so smaller packets can consume more descriptors than the window divided by MSS suggests.
+
+A [standalone reproduction](xodk/tests/network/README.md) on a physical 128 MiB Xbox isolated a pressure condition outside the media player. The initial diagnostic observed zero receive-no-buffer events for 48 paired requests without CPU load, then 364 events for only 16 pairs with two busy workers. All buffers returned after the test. In the application the old 720p path reached zero free buffers and 178 events. A 128-buffer trial also reached zero free buffers and recorded 36 events. Changing the application to serialize range transfers and prioritize short-lived prefetch workers recorded zero events on the same 720p opening with 64 buffers. [Hardware retest and limitations](YOUTUBE-RESOLUTION-TRIALS.md#network-retest-on-hardware)
+
+Propose read-only counters for no-buffer interrupts, receive occupancy and link changes, plus a regression with multiple TCP connections under load. Evaluate a configurable receive budget or a bounded copy fallback when few descriptors remain. An extra 64 buffers alone cost 128 KiB of contiguous payload memory and did not eliminate pressure. No global increase is proposed. Revisit the Omega workaround if the stock SDK can keep two concurrent range readers and LAN control responsive under the same load without starving the ring.
+
+On December 31 the public XODK issue and PR title search found no matching Ethernet, network, TCP, TLS or disconnect report. The relevant [driver history](https://github.com/kooscode/xodk/commits/dev-main/src/network/nic/nic.cpp) includes [a transmit wait bound](https://github.com/kooscode/xodk/commit/a1d19cde97). This test concerns receive pressure. The earlier hard disconnects had no driver trace, so their exact failure mechanism remains unconfirmed.
+
+**January 1 follow-up.** The [movie matrix](xodk/tests/playback/movies/README.md) completed all nine wired HTTP transfers without a disconnect. CPU saturation and sound starvation still occurred in four complete runs. A [checksum substitution](xodk/tests/playback/lan/checksum/physical/README.md) retained the integrity checks. A matched Q3 trial improved 0.83%, while the [OXOS profile](xodk/tests/playback/lan/profile/README.md) attributed only one self sample to that path. The [combined test](xodk/tests/playback/lan/combined/README.md) changes two application components too. Do not attribute its result to the SDK. Preserve the counter request above. [Related issue and PR review](xodk/tests/playback/lan/checksum/controls.md) found no equivalent XODK checksum proposal. There is insufficient evidence for a separate upstream request.
 
 ## Omega builds and test results
 
@@ -28,7 +86,7 @@ A clean v0.1.14 application build linked the stock SDK runtime, passed the kerne
 
 On December 20 a v0.1.15-BETA build made on Windows ran on a physical 128 MiB Xbox under OXOS v0.6.11-BETA, started as an XBE. Menus, the Games wall, an AVI movie, music with a visualizer, a screensaver and FTP worked. It reused the FFmpeg and SSH archives. Two Windows tool problems need a minimal report before filing upstream: `xodk profile` and `xodk doctor` look for `clang` without `.exe` under `XODK_LLVM`, and `xodk discover` found no console on a PC with several network adapters. Passing the console's address works.
 
-Some xemu boots failed to initialize randomness for HTTPS. Subsequent boots with the same binary succeeded. The [standalone HTTPS test](xodk/tests/https/README.md) now isolates a timing jitter health check failure on the emulator. An opt-in host entropy source passed there with certificate checks enabled. Keep this separate from the three active proposals pending physical cold starts and discussion of emulator support. [Build evidence](ADDON-PARITY.md#builds-and-regression-results)
+Some xemu boots failed to initialize randomness for HTTPS. Subsequent boots with the same binary succeeded. The [standalone HTTPS test](xodk/tests/https/README.md) now isolates a timing jitter health check failure on the emulator. An opt-in host entropy source passed there with certificate checks enabled. Keep this separate from the six active proposals pending physical cold starts and discussion of emulator support. [Build evidence](ADDON-PARITY.md#builds-and-regression-results)
 
 ## Virtual network interface integration
 
