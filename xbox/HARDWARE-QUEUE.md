@@ -1,0 +1,35 @@
+# Shared Xbox hardware queue
+
+[Engineering handoff](CODEX-HANDOFF.md) · [Issue 117](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/117) · [Acceptance](NON-FUNCTIONAL-REQUIREMENTS.md) · [Evidence index](xodk/tests/playback/integration/beta2/README.md)
+
+**Idle. No reservation, automation or overnight authorization.** This document is the shared record for a single Xbox, its Windows companion, S3 controllers and Cam Link. One operator owns all four resources for a session. The newest explicitly agreed reservation takes precedence over a stale worktree. Check the canonical copy and coordinate before taking the rig. Personal use takes priority.
+
+## Scheduling and ownership
+
+* During the day prioritize design, source and log review, builds, host tests, xemu, focused reproductions and short hardware validation. Finish a run already in progress and retain its evidence. Defer additional full films and extended runs.
+* Reserve endurance, repeated full films, large matrices, leak checks, extended LAN work and multi-hour qualification for an **authorized overnight window while Zach is sleeping**. A queued item, local clock time, or an earlier window confers no permission. Batch compatible tests by build, display and network setup. Budget for setup, failures, recovery and return. Do not start a run that cannot fit.
+* For a window, record date, time zone, start and hard stop, operator, authorized IDs, order, preflight and restoration plan here or in a linked reviewed update. Use `queued → reserved → running → passed / failed / inconclusive / blocked`. Record actual hashes before starting. Run one test at a time. Only the operator controls the console, network services and capture. Other work can analyze completed evidence offline.
+* Apply the [physical workflow](CODEX-HANDOFF.md#physical-workflow) before and after each batch. If input or networking fails, preserve the last evidence. If both the USB completions and services stop, stop the batch. No repeated blind launches, firmware changes or unattended power recovery. Keep unfinished work in priority order.
+* Morning record per ID — actual run times, hashes, environment and both links, observation method, outcome including every failure, evidence link, uncertainty, next action and verified restoration. Keep raw files and local paths private. No automatic publication.
+
+## Next overnight batch
+
+All rows are **queued, unassigned**. Estimates include brief transitions, exclude offline scoring and assume prepared local fixtures. Each uses frozen Release `24f10dd849`, XBE SHA-256 `c535b0a32508f74685f6a3cb4fbfdee37e390055a9c97d29d62b01791f73b63a`, stock clock, 128 MiB, regular kernel, 720p60, original stereo AAC. Use a separate verified copy and isolated profile. Never borrow the personal install. If unavailable, block that row. A different image or input gets a new series. References below are SHA-256.
+
+| ID | Input | Digest |
+| --- | --- | --- |
+| B3 | Bunny Sunflower 720p30 Q3 | `50059822588ea4d44d867676d9e1d976f9471f76954a8c926a6d6f811dd11beb` |
+| B5 | Same edition, 720p30 Q5 | `c46b2964e4aa3bb5121ec1db4d41d71f69fff7c674be06077eae40afa52e9b09` |
+| S4 | Sintel 1280×546p24 Q4 | `8797e8f272fde517dcf1616d3a11c89cd01c27162c943ea12fcfb82c314ec3bc` |
+| L120 | Continuous Bunny Q5, 4,313,654,568 bytes | `ccbd0d26073595e01494e1a63213c413303251dbfb5da7a2fe3b263d8665459c` |
+
+Start with identity, disk space, file hashes, reference timing and a short local Stop, seek, EOF and reopen check. For HTTP require an unchanged byte-range source on a wired server and wired Xbox. The prior Windows sender used Wi-Fi. A Wi-Fi retest is a separate investigation. Capture both video and audio with original timestamps. Keep counters on a separately identified diagnostic build.
+
+| Order | Purpose and estimated time | Required evidence and dependencies |
+| --- | --- | --- |
+| R1 | Recheck B5 HTTP and B3 disk, 30 min per pair | Per run 19,037 ordered IDs, 19,035 exact two-refresh interior holds, normal elapsed speed, sound continuity and return to idle. Preserve every result. Aim for three complete runs per identical condition for headline claims under [#114](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/114). Never pool different topologies. |
+| R2 | Isolate S4 delivery, 35–45 min | After a short paired investigation near 185 s, replay identical local and HTTP files. Compare both the 185.125 s and 793.208 s windows, all identifiable 3:2 transitions, waveform steps and HTTP write progress. Review all gaps independently of audio alignment. Unobservable windows stay unverified. |
+| R3 | Verify L120 continuity, about 135 min | Require reliable Stop/reopen and a validated long A/V capture path first. Serve over HTTP, never stage the >4 GiB file on FATX. Require all 216,000 pictures, 11 wraps, 215,998 exact complete holds, both size boundaries, no interruptions or receiver gaps. Inspect picture 203,252. Verify EOF, reopen and service recovery. Use the [previous failure](BETA2-CANDIDATE.md#two-hours-over-http) as the negative control. |
+| R4 | Repeat B3 disk and B5 LAN controls, 20–30 min | Measure first correct picture, sustained cadence through the next command, pause, resume, Stop and bookmark after relaunch. Compare warmed idle RAM across cycles, service recovery and dashboard return. Flag any progressive loss or local landing over one second. |
+
+First resolve the LAN interruption with the fixed player. A paired diagnostic for queue depth or a later buffer experiment needs a separately reviewed image, hash and row. No candidate changes in the release control. The [Redux and Atlas matrices](CODEX-HANDOFF.md#roadmap-and-dependencies) remain gated on release and the measurement review. Add rows with pinned player binaries and measured prerequisites when eligible.
