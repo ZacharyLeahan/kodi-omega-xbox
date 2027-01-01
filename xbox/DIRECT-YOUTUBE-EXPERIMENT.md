@@ -1,5 +1,9 @@
 # YouTube discovery and streaming in Watch
 
+**Experimental availability.** In the [January 1 physical comparison](xodk/tests/playback/integration/results/README.md#companion-tests), both main and the candidate could read local subscriptions but failed anonymous search and play before a stream opened. The clock appeared stale. No single cause was isolated.
+
+Both playback build modes schedule one HTTPS range at a time for the audio and video queues. See the [hardware retest](YOUTUBE-RESOLUTION-TRIALS.md#network-retest-on-hardware), [load test](xodk/tests/network/README.md), [MCP actions](MCP-SKILLS-SPEC.md#youtube-in-watch) and [FourthTube and ThirdTube credits](LICENSE-CREDITS.md#youtube-in-watch).
+
 Open **Watch > YouTube** in the FFmpeg-enabled XODK experiment. Omega fetches videos directly in C++. The built-in client uses anonymous requests and needs no Invidious server or Python installation. YouTube can still [require sign-in](xodk/tests/playback/stream/status.md) or withhold a usable stream. The ordinary player requests 240p. Higher selections in the [resolution study](YOUTUBE-RESOLUTION-TRIALS.md) were laboratory builds.
 
 - **From your channels** alternates recent uploads from subscriptions saved on this Xbox. It skips unavailable channels. **Trending in Gaming** uses video cards from YouTube's US Gaming page. This is a snapshot of the page, with no ranking computed by Omega.

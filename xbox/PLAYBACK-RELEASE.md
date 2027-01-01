@@ -1,6 +1,6 @@
 # XODK playback integration review · January 1, 2027
 
-**Ready for code review. Hold the merge.** The ordinary Release played every numbered picture in a complete 720p30 movie over wired HTTP. A network outage after bulk FTP, slow local seeks, uncalibrated audio timing and long-session reliability still need work. This result applies to the source build on the 128 MiB console. Beta 1 predates it.
+**Source integration verified. Binary release qualification remains open.** The ordinary Release played every numbered picture in a complete 720p30 movie over wired HTTP. A network outage after bulk FTP, slow local seeks, uncalibrated audio timing and long-session reliability still need work. This result applies to the source build on the 128 MiB console. Beta 1 predates it.
 
 ## One file, two builds
 
@@ -38,12 +38,12 @@ Use [these commands](BLURAY-ENCODING.md) and the [reference sources and credits]
 
 * [Single-configuration XODK Release with FFmpeg](README.md#xodk-application) generates 14 verified objects. The n9.1 parser remains in place. Selected n4.4-derived MMX, MMXEXT and SSE1 functions support 8-bit AVC. The Part 2 path uses bounded signed coefficient decoding. The player includes MPEG-2 row processing and picture ordering.
 * Bounded reads, asynchronous local disk buffering, absolute presentation timing and three fenced NV2A YUV surface sets reduce stalls and copies. A copy path remains for unsuitable buffers. The 20 MiB DMA budget and title memory checks matter on shared RAM.
-* The 2 MiB HTTP reader targets private numeric IPv4 and lowercase `.mp4` or `.mpg` on machines reporting ≥96 MiB total, with >8 MiB free and ≥128 KiB remaining when starting the worker. The 4 MiB asynchronous disk reader checks the title budget separately (≥96 MiB), plus >40 MiB free, a local file ≥8 MiB and an initial position of zero. The pinned lwIP checksum object is application-local. An unknown SDK archive keeps its own checksum. Neither demonstrates stock 64 MiB compatibility.
+* The 2 MiB HTTP reader targets private numeric IPv4 and lowercase `.mp4` or `.mpg` on machines reporting ≥96 MiB total, with >8 MiB free and ≥128 KiB remaining when starting the worker. The 4 MiB asynchronous disk reader checks the title budget separately (≥96 MiB), plus >40 MiB free, a local file ≥8 MiB and an initial position of zero. The pinned lwIP checksum object is application-local. The optimized build requires the pinned XODK library. If only the lwIP source checks fail, the SDK checksum stays in use. Other SDK archives require opting out of optimized playback. Stock 64 MiB compatibility remains unverified.
 * `-DKODI_XODK_OPTIMIZED_PLAYBACK=OFF` selects the conventional path. Both modes keep a consistent HTTP object layout and serialized YouTube ranges up to 192 KiB. HD output requires `-DKODI_XBOX_HD_MENUS=ON`. The [renderer test](xodk/tests/playback/integration/test_handoff.py) checks 15 simulated cases, including a four-second limit on a due handoff without progress.
 
 The tested HD XBE has SHA-256 prefix `34925daf`. A clean build using the same Git revision and timestamp reproduced its bytes. The unstripped PE differed. Later commits added documentation and offline checks. Revision metadata changes the XBE, so verify any release tag again. No experimental selector, temporary clock, OXOS sampler, diagnostic counters or manual relink was required.
 
-## Before merging
+## Before publishing a release
 
 1. Reproduce the [loss of FTP and HTTP control](xodk/tests/playback/integration/results/README.md#final-local-playback-during-network-loss) on a separate transfer-only control and candidate. It followed a verified 608 MB transfer and readback before local playback. The UI and disk playback stayed responsive. Relaunch restored network access. SDK ownership is open.
 2. Reduce seek latency. Two extra opens per route passed pause, resume and Stop. All eight seeks progressed within 28 ms of target. Disk took 776–1,249 ms, with three over one second. Wired HTTP took 921–1,353 ms. First picture took 784–830 ms on disk and 951–982 ms on LAN.
@@ -51,6 +51,19 @@ The tested HD XBE has SHA-256 prefix `34925daf`. A clean build using the same Gi
 4. Retest native service access with independently verified time. Keep full-height AVC High, sustained 720p YouTube and physical 64 MiB qualification out of this claim.
 
 The scratch installation was removed after checking ownership. The installed dashboard matched its original hash and responded to direct input. No firmware, installed settings or clock changes were required.
+
+## Freeze and test the package
+
+Use [milestone 1 in issue 117](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/117) to track sign-off. The source integration and the downloadable package have different acceptance dates. The figures above belong to the specified XBE.
+
+| Step | Evidence to keep before moving on |
+|---|---|
+| Prepare a private candidate | Build from a clean checkout of the chosen main commit. Use an empty staging directory because incremental asset copies can leave removed files behind. Record SDK, compiler, FFmpeg inputs, display settings, revision and `SOURCE_DATE_EPOCH`. Verify the packaged code. |
+| Inspect the ZIP | Include `KodiOmega/default.xbe`, required assets, licenses and a clean `portable_data/README.txt` marker. Exclude real profiles, secrets, debug files, lab inputs and recordings. Keep corresponding sources and relinking materials. Hash the XBE, ZIP and per-file manifest. Extract into a new location and compare every path and hash. Retain the previous working app and profile as rollback. |
+| Test the extracted package | Launch in a separate writable app directory with the normal dashboard untouched. Verify profile isolation, cold launches, SD and HD, subtitles, pause, visible seeks, resume, Stop, repeat opens and dashboard return. Repeat the complete local Q3 and wired Q5 trials, both 24 fps movies and the cleared endurance test using [the physical procedure](xodk/tests/playback/integration/README.md). Collect internal counters in a separate diagnostic build. |
+| Use it daily | For several days exercise games, Insignia, movies, library updates, music, photos, networking and MCP. Record each exception with candidate hash, settings, reproduction steps and recovery. After a fix, issue a new candidate and repeat the affected checks. |
+| Freeze and compare | Keep the accepted package unchanged. Prepare opt-in diagnostics separately, map the counters to Redux and quantify overlay overhead. Use clean HDMI for the matched 36-playback comparison. Record unsupported cases, ties and losses. |
+| Publish after approval | Review remaining exceptions and comparison results, then approve the exact ZIP, hashes, tested hardware, installation and rollback steps, credits and release notes. Tag the tested revision. Keep future SDK contributions on their own schedule. |
 
 ## Provenance
 

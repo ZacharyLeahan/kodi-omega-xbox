@@ -9,13 +9,19 @@
 
 Browse games, movies, music and photos from the couch with one controller. This fork brings Kodi 21.3 Omega and Estuary to the original Xbox using [XODK](https://github.com/kooscode/xodk), with a patched [nxdk](https://github.com/XboxDev/nxdk) build for comparison.
 
-## 720p movie playback in the source build
+## 720p movie playback on the original Xbox
 
-A **733 MHz Xbox with 128 MiB of RAM** played the full *Big Buck Bunny* Q5 encode at **1280×720, 30 fps** over wired HTTP with stereo AAC. The clean XODK Release showed all **19,037 pictures** in order. Every complete interval in the HDMI recording lasted two refreshes at 60 Hz. The same file on the previous main build missed 391 pictures. The same candidate showed every picture in the local Q3 encode. The Xbox decoded both files without a transcoding server.
+A **733 MHz Xbox with 128 MiB of RAM** played all **19,037 frames** of *Big Buck Bunny* at 1280×720 and 30 fps with stereo audio. We verified the entire film over wired HTTP and from the Xbox hard drive. The Xbox decoded the MP4 itself. Every measurable interval between consecutive pictures lasted two refreshes at 60 Hz.
 
-This result covers MPEG-4 Part 2. Sustained 720p H.264 and YouTube, stock 64 MiB consoles and two-hour features remain unqualified. These changes are in the source build after Beta 1.
+| MPEG-4 Part 2 with stereo AAC | Frames shown | Longest hold |
+|---|---:|---:|
+| Previous build, wired HTTP at Q5 | 18,646 / 19,037 | 1,233 ms |
+| Current source build, wired HTTP at Q5 | 19,037 / 19,037 | 33.3 ms |
+| Current source build, local disk at Q3 | 19,037 / 19,037 | 33.3 ms |
 
-[Results and remaining issues](xbox/PLAYBACK-RELEASE.md) · [Hardware measurements](xbox/xodk/tests/playback/integration/results/README.md) · [Encode a movie](xbox/BLURAY-ENCODING.md) · [Build and verify](xbox/README.md#xodk-application) · [Engineering ledger](xbox/VIDEO-OPTIMIZATION-LEDGER.md)
+**These improvements are in the source build. The Beta 1 download predates them.** Start with Q5 for wired HTTP or Q3 for disk. Results depend on the movie and codec. Sustained 720p H.264 High, stock 64 MiB hardware and two-hour features still need qualification.
+
+[Encode a movie](xbox/BLURAY-ENCODING.md) · [Build and verify](xbox/README.md#xodk-application) · [Hardware results and limitations](xbox/PLAYBACK-RELEASE.md) · [Film credits](xbox/OPEN-MOVIES.md) · [Engineering ledger](xbox/VIDEO-OPTIMIZATION-LEDGER.md) · [Release checklist](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/117)
 
 Thanks to [Nikola Antonić](https://github.com/antonic901) and the [Kodi4Xbox contributors](https://github.com/xbmc4xbox/kodi4xbox) for bringing Kodi’s interface to the original Xbox with nxdk. This fork builds on their port. [Full credits](#project-credits)
 
@@ -45,16 +51,6 @@ Move with the D-pad or left stick. Press **Y** to cycle **Wall → Filmstrip →
 - **Get Games and Xbins** — Open **Play → Get games** for homebrew. Under **Xbox add-ons**, use [Xbins](xbox/ADDON-PARITY.md#xbins-apps-and-emulators) to compare installed apps and emulators with the bundled catalog, upgrade verified matches and restore backups. [Xbox add-ons](xbox/README.md#xbox-add-ons)
 - **Personal agents** — Ask Muse “Show me Teenage Mutant Ninja Turtle games on my Xbox.” The built-in MCP server lets a connected agent bring up matching games on the TV. [More examples](xbox/USER-JOURNEYS.md)
 - **Connections** — Transfer files over FTP, control playback in a browser, reach the Xbox over Tailscale or connect a personal agent through ngrok. [Remote setup](#remote-control)
-
-### YouTube in Watch
-
-On the experimental XODK build with FFmpeg, open **Watch > YouTube** or select **YouTube** in **All videos**. Browse Trending in Gaming and new uploads from your channels. Press **A** to play, **X** to open the channel, **Y** for related videos or **B** to go back. Move up for **Search** and **Channels**, or **Subscribe** on a channel page.
-
-New profiles start with **Modern Vintage Gamer** and **Macho Nacho Productions**. You can remove either or both. Subscriptions stay on the Xbox. The native C++ player makes anonymous requests directly to YouTube. It needs no Python add-on or Invidious server. YouTube may require sign-in or withhold a playable stream.
-
-Thanks to [FourthTube](https://github.com/erievs/FourthTube/tree/347690c7e32d5da364b1b363f22ae36932b7f81b) and its predecessor [ThirdTube](https://github.com/windows-server-2003/ThirdTube). FourthTube's player requests and byte-range handling helped us get direct streaming working. [Credits](xbox/LICENSE-CREDITS.md#youtube-in-watch)
-
-The ordinary client selects 240p, tested with compatible videos in 128 MiB xemu. [Physical resolution trials](xbox/YOUTUBE-RESOLUTION-TRIALS.md) used separate experiments. On the [January 1 physical comparison](xbox/xodk/tests/playback/integration/results/README.md#companion-tests), both main and the candidate showed local subscriptions but failed anonymous search and playback before streaming. Availability depends on the service and a valid console clock. This feature is in source builds after Beta 1. [How it works and what we tested](xbox/DIRECT-YOUTUBE-EXPERIMENT.md)
 
 ## Project status
 
@@ -117,8 +113,6 @@ After indexing your music, open **Listen → Options → Find album artwork** on
 ## Remote control
 
 MCP hosts can discover four Xbox skills for finding content, checking which library setup tasks apply, configuring remote access and diagnosing cooling. Ask which controllers are connected, or ask who controls the fan and how the temperature has changed. [Skills and local client test](xbox/README.md#test-mcp-skills-with-a-local-model)
-
-Ask a connected agent "What's trending in Gaming on YouTube?" or "Show me the latest uploads from my YouTube channels." The [YouTube MCP tool](xbox/MCP-SKILLS-SPEC.md#youtube-in-watch) shares Watch's local subscriptions and can play, seek and stop a chosen video.
 
 Open Chorus2 from a browser on the same LAN to browse movies and control playback on the Xbox. Open **Settings → Connections → Web remote** for the browser QR code. For an MCP client, also enable **Personal agents** and use **Show agent address**. The `games` tool searches the library by attributes such as publisher and reports play count and last-played time. The `dashboard` tool reports the current Kodi state. [LAN setup and example queries](xbox/README.md#lan-mcp-dashboard-status)
 
@@ -214,6 +208,7 @@ The ES-DE team’s interactive scraper guided our match-review workflow. ES-DE c
 * XbFoundry’s xbdk Xbox MCP sample supplied the request nesting check used by Kodi’s MCP endpoint. [Original sample](https://github.com/XbFoundry/xbdk/blob/ff78958951abb7f3b6a5a1fa288f2c66c892fc71/samples/mcp/http.cpp) · [License notice](xbox/LICENSE-CREDITS.md)
 * XboxDev and the nxdk community built the open-source SDK. Koos (kooscode) and contributors started XODK as an nxdk fork. This port adapts Koos’s MPEG-2 decoder. [nxdk](https://github.com/XboxDev/nxdk) · [XODK lineage](https://github.com/kooscode/xodk#standing-on-the-shoulders-of-nxdk)
 * Nikola Antonić and the Redux contributors maintain the original-XDK dashboard that guides our emulator selection and compatibility with installed game metadata. [Redux metadata reader](https://github.com/antonic901/xbmc4xbox-redux/blob/8d587df1f0df297c991e298893198197a4cf5c1e/addons/metadata.programs.xbmc4gamers/default.py) [XBMC4Xbox Redux](https://github.com/antonic901/xbmc4xbox-redux)
+* FFmpeg and x264 contributors provided the decoder routines and assembly tools used in the Xbox playback work. [Source revisions, adaptations and notices](xbox/xodk/player/codecs/README.md#attribution)
 * HVR88 created the Monochrome Gaming Logos collection used for the Games platform picker and badges. [Original collection](https://github.com/HVR88/Monochrome-Gaming-Logos) · [Xbox logo credits and individual sources](xbox/GAME-LOGO-CREDITS.md)
 
 ## Licensing
