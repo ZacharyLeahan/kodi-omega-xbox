@@ -1139,6 +1139,12 @@
 					<param name="infolabel_prefix" value="Container." />
 					<param name="resolution_var" value="$VAR[ContainerResolutionFlagVar]" />
 				</include>
+				<control type="label">
+					<left>480</left><width>470</width><height>70</height>
+					<aligny>center</aligny><font>font12</font>
+					<visible>ControlGroup(2000).HasFocus + !Skin.HasSetting(hide_mediaflags) + [String.IsEqual(Container.ListItem.DBType,movie) | String.IsEqual(Container.ListItem.DBType,episode)] + String.IsEmpty(Container.ListItem.VideoCodec) + String.IsEmpty(Container.ListItem.VideoResolution)</visible>
+					<label>Video details unavailable</label>
+				</control>
 				<control type="rss">
 					<animation effect="slide" end="0,90" time="300" tween="sine" easing="inout" condition="$EXP[infodialog_active]">conditional</animation>
 					<left>0</left>
@@ -1179,6 +1185,13 @@
 					<width>192</width>
 					<height>56</height>
 					<texture>special://xbmc/media/home-logo.png</texture>
+				</control>
+				<control type="label">
+					<left>212</left><width>154</width><height>56</height>
+					<font>font12</font><aligny>center</aligny>
+					<textcolor>button_focus</textcolor>
+					<label>$INFO[Window(Home).Property(FtpActivity)]</label>
+					<visible>!String.IsEmpty(Window(Home).Property(FtpActivity))</visible>
 				</control>
 			</control>
 		</control>

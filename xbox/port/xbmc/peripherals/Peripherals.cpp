@@ -48,10 +48,12 @@ public:
   {
     if (!m_window)
       return live;
-    Observe(Read(), true);
+    const auto held = Read();
+    Observe(held, true);
     const bool dpad = m_pending == KEY_BUTTON_DPAD_LEFT || m_pending == KEY_BUTTON_DPAD_RIGHT ||
                       m_pending == KEY_BUTTON_DPAD_UP || m_pending == KEY_BUTTON_DPAD_DOWN;
-    if (!live && m_pending && SDL_GetTicks() - m_time < 450 && (m_window != WINDOW_HOME || dpad))
+    if (!live && !held && m_pending && SDL_GetTicks() - m_time < 450 &&
+        (m_window != WINDOW_HOME || dpad))
       live = m_pending;
     m_pending = 0;
     return live;
@@ -124,7 +126,10 @@ private:
   {
     if (code != m_pressed)
     {
-      if (m_pressed && !m_seen)
+      // A change of direction or another pad taking over isn't a released tap.
+      // Never replay an older direction during the new direction's repeat delay.
+      m_pending = 0;
+      if (!code && m_pressed && !m_seen)
       {
         m_pending = m_pressed;
         m_time = SDL_GetTicks();
@@ -231,14 +236,21 @@ bool CPeripherals::GetNextKeypress(float frameTime, CKey& key)
     sampleLock.unlock();
   }
 #endif
-  if (!buttonCode)
   {
     std::lock_guard lock(m_injectMutex);
     if (m_injectedButton)
     {
-      buttonCode = m_injectedButton;
-      if (!m_injectedHeld || CTimeUtils::GetFrameTime() >= m_injectedUntil)
+      // Drop conflicting or expired web input instead of replaying it after
+      // the user releases a controller. Subtract before comparing across wrap.
+      const auto remaining = static_cast<int32_t>(m_injectedUntil - CTimeUtils::GetFrameTime());
+      if (buttonCode || m_joystick.HasActiveInput() || remaining <= 0)
         m_injectedButton = 0;
+      else
+      {
+        buttonCode = m_injectedButton;
+        if (!m_injectedHeld)
+          m_injectedButton = 0;
+      }
     }
   }
   // The left stick is a second D-pad on every screen, with the same focus

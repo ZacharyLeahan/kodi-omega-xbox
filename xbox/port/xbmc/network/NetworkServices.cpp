@@ -200,9 +200,12 @@ void CNetworkServices::OnSettingAction(const std::shared_ptr<const CSetting>& se
         CVariant{m_settings->GetBool("services.ftp") ? 39329 : 39328});
     return;
   }
-  KODI::MESSAGING::HELPERS::ShowOKDialogText(CVariant{728},
-      CVariant{StringUtils::Format(g_localizeStrings.Get(39330), address,
-                                   m_settings->GetString("services.ftpusername"))});
+  const auto status = kodi::ftp::GetStatus();
+  auto details = StringUtils::Format(g_localizeStrings.Get(39330), address,
+                                     m_settings->GetString("services.ftpusername"));
+  details += StringUtils::Format("[CR]{} connections    {} uploads    {} downloads",
+                                 status.connections, status.uploads, status.downloads);
+  KODI::MESSAGING::HELPERS::ShowOKDialogText(CVariant{728}, CVariant{details});
 }
 #endif
 

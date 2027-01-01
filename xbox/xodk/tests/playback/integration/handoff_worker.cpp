@@ -25,6 +25,20 @@ static unsigned queuedBytes;
 static bool pausedDevice, abortTest, sent;
 static std::string error;
 
+// The ordinary scenarios below retain the clock-driven scheduler. For the
+// refill checks drive requests directly at the device release boundary.
+enum class Refill
+{
+  None, Active, Resume, Interrupt, Paused, NoDisk, Stream, Reversed, OtherFps,
+  OtherRate, NormalReserve, NoPictures, Replace
+};
+static struct
+{
+  Refill mode{};
+  int reads{}, requests{}, releases{}, attempts{};
+} refill;
+static void OnRelease();
+
 struct SimClock : std::chrono::steady_clock
 {
   static auto now() { return time_point{} + std::chrono::milliseconds(100 + ms); }
@@ -69,6 +83,13 @@ struct AVFrame
 static std::vector<AVFrame> source;
 static int av_read_frame(AVFormatContext*, AVPacket* packet)
 {
+  if (refill.mode != Refill::None)
+  {
+    packet->stream_index = refill.reads++ % 2;
+    if (refill.mode == Refill::NoPictures && refill.requests)
+      packet->stream_index = 1;
+    return 0;
+  }
   if (!sent && packetTime)
   {
     sent = true;
@@ -85,6 +106,11 @@ static int av_read_frame(AVFormatContext*, AVPacket* packet)
 }
 static int av_seek_frame(AVFormatContext*, int, int64_t, int)
 {
+  if (refill.mode != Refill::None)
+  {
+    ++refill.requests;
+    refill.reads = 0;
+  }
   nPackets = afterSeek;
   sent = false;
   return 0;
@@ -106,6 +132,8 @@ static double av_q2d(double v)
 static void XboxPauseAudio(int, int enable)
 {
   pausedDevice = !!enable;
+  if (!enable && refill.mode != Refill::None)
+    OnRelease();
 }
 static unsigned XboxQueuedBytes(int)
 {
@@ -180,11 +208,27 @@ struct CXboxPlaybackHost
 };
 struct Stream
 {
-  int Read(AVPacket*) { return AVERROR_EOF; }
+  int Read(AVPacket* packet)
+  {
+    return refill.mode == Refill::Stream ? av_read_frame(nullptr, packet) : AVERROR_EOF;
+  }
   bool Seek(int64_t) { return true; }
 };
+struct Disk
+{
+  int64_t Size() const { return 0; }
+};
+static unsigned DiskSeekReserve(AVFormatContext*, int, int, int64_t, int64_t, unsigned normal)
+{
+  // This tests the caller. test_seek_reserve.py separately compiles the
+  // real index helper with valid and damaged index entries.
+  assert(normal == 6000);
+  ++refill.attempts;
+  return refill.mode == Refill::NormalReserve ? normal : 3600;
+}
 struct CXboxMP4
 {
+  Disk* m_disk{};
   bool m_expanded{true};
   AVStream v{0, 0, .001}, a{audioDuration, 0, .001};
   AVFormatContext av{{&v, &a}};
@@ -211,6 +255,13 @@ struct CXboxMP4
     {
       p.m_audioSamples += packetTime;
       queuedBytes += packetTime * 8;
+      if (refill.requests == 1 && refill.reads == 2)
+      {
+        if (refill.mode == Refill::Interrupt)
+          p.m_paused = true;
+        if (refill.mode == Refill::Replace)
+          p.m_seek = 220;
+      }
       return 0;
     }
     m_pictures.push_back(&source[nPackets++]);
@@ -336,6 +387,67 @@ static Result run(const char* name,
   }
   return r;
 }
+static void OnRelease()
+{
+  assert(!player->m_paused);
+  ++refill.releases;
+  if (refill.releases == 1 && refill.mode != Refill::Resume)
+  {
+    assert(queuedBytes / 8 == 6000);
+    player->m_seek = 120;
+    player->m_paused = refill.mode == Refill::Paused;
+    return;
+  }
+  const bool early = refill.mode == Refill::Active;
+  assert(queuedBytes / 8 == (early ? 3600u : 6000u));
+  if (early)
+    assert(nPackets - afterSeek == 4);
+  player->m_bStop = true;
+}
+
+static void TestRefill(Refill mode)
+{
+  // 1,200 samples per packet and a 6,000-sample normal threshold. The
+  // shorter reserve is ready after three pairs, but needs a fourth picture.
+  refill = {mode};
+  ms = nPackets = queuedBytes = pauseAt = resumeAt = nextDraw = 0;
+  deadline = seekAt = stopAt = consumeFrom = INT32_MAX;
+  sent = abortTest = false;
+  pausedDevice = true;
+  audioDuration = -1;
+  count = 100;
+  packetTime = 1200;
+  afterSeek = 3;
+  source.clear();
+  for (int i = 0; i < count; ++i)
+    source.push_back({40 * i});
+  Stream stream;
+  Disk disk;
+  CXboxMP4 m;
+  CXboxPlaybackHost p;
+  player = &p;
+  movie = &m;
+  m.m_disk = mode == Refill::NoDisk ? nullptr : &disk;
+  m.m_frameRate = mode == Refill::OtherFps ? 24 : 30;
+  p.m_rate = mode == Refill::OtherRate ? 47999 : 48000;
+  if (mode == Refill::Resume)
+    p.m_start = .12;
+  if (mode == Refill::Stream)
+    m.m_stream = &stream;
+  if (mode == Refill::Reversed)
+    std::swap(m.m_videoIndex, m.m_audioIndex);
+
+  assert(m.Run(p) && !p.m_failed && !abortTest);
+  const bool eligible = mode == Refill::Active || mode == Refill::Interrupt ||
+                        mode == Refill::Replace || mode == Refill::NormalReserve ||
+                        mode == Refill::NoPictures;
+  assert(refill.attempts == (eligible ? 1 : 0));
+  assert(refill.releases == (mode == Refill::Resume ? 1 : 2));
+  assert(refill.requests == (mode == Refill::Stream ? 0 : mode == Refill::Replace ? 2 : 1));
+  assert(!m.m_overflowPictures && !m.m_latePictures);
+  refill = {};
+}
+
 int main()
 {
   // The watchdog must reject these stalls even with a moving media clock.
@@ -366,4 +478,9 @@ int main()
   assert(run("sparse held", 8, 0, 0, INT32_MAX, 1, 40000) == stalled);
   assert(ms == 44001);
   std::puts("PASS 15 handoff scenarios including expected watchdog errors");
+  for (auto mode : {Refill::Active, Refill::Resume, Refill::Interrupt, Refill::Paused,
+                    Refill::NoDisk, Refill::Stream, Refill::Reversed, Refill::OtherFps,
+                    Refill::OtherRate, Refill::NormalReserve, Refill::NoPictures, Refill::Replace})
+    TestRefill(mode);
+  std::puts("PASS 12 seek refill scenarios");
 }

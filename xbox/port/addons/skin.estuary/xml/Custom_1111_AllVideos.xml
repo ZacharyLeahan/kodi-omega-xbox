@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window id="1111" type="window">
 	<defaultcontrol always="true">510</defaultcontrol>
-	<controls>
+    <menucontrol>9000</menucontrol>
+    <onload condition="String.IsEmpty(Window.Property(XboxWatchView))">SetProperty(XboxWatchView,list)</onload>
+    <controls>
 		<include>DefaultBackground</include>
 		<include content="TopBar">
 			<param name="breadcrumbs_label" value="Watch / All videos"/>
 		</include>
 		<control type="panel" id="510">
             <left>60</left><top>136</top><width>1800</width><height>840</height>
-            <onleft>610</onleft><ondown>610</ondown><scrolltime>100</scrolltime><preloaditems>0</preloaditems>
+            <onleft>9000</onleft>
+            <onup condition="String.IsEqual(Window.Property(XboxWatchView),strip)">9000</onup>
+            <ondown condition="String.IsEqual(Window.Property(XboxWatchView),strip)">9000</ondown>
+            <scrolltime>100</scrolltime><preloaditems>0</preloaditems>
             <include>XboxPosterWalls</include>
             <itemlayout width="360" height="840" condition="String.IsEqual(Window.Property(XboxWatchView),strip)">
                 <control type="image">
@@ -54,14 +59,13 @@
             <left>60</left><top>136</top><visible>String.IsEqual(Window.Property(XboxWatchView),list)</visible>
             <include>XboxListDetails</include>
         </control>
-        <!-- Auto-width labels in a right-aligned row end exactly at the margin, clear of the artwork buttons. -->
         <control type="grouplist">
             <right>70</right><bottom>0</bottom><width>1000</width><height>74</height>
             <orientation>horizontal</orientation><align>right</align>
             <control type="label">
                 <visible>Control.HasFocus(510) + !String.IsEqual(Window.Property(XboxWatchView),strip) + !String.IsEqual(Window.Property(XboxWatchView),list) + !System.HasActiveModalDialog</visible>
                 <width>auto</width><height>74</height><aligny>center</aligny><font>font30</font>
-                <label>$VAR[XboxSelectLabel]     $VAR[XboxBackLabel]     [COLOR FFFFD867]Y[/COLOR]  Filmstrip     RS ↔ Size</label>
+                <label>$VAR[XboxSelectLabel]     $VAR[XboxBackLabel]     [COLOR FFFFD867]Y[/COLOR]  Filmstrip     RS â†” Size</label>
             </control>
             <control type="label">
                 <visible>Control.HasFocus(510) + String.IsEqual(Window.Property(XboxWatchView),strip) + !System.HasActiveModalDialog</visible>
@@ -74,28 +78,63 @@
                 <label>$VAR[XboxSelectLabel]     $VAR[XboxBackLabel]     [COLOR FFFFD867]Y[/COLOR]  Wall</label>
             </control>
         </control>
-<control type="grouplist" id="610">
-			<left>90</left><right>90</right><bottom>12</bottom><height>68</height>
-			<orientation>horizontal</orientation><itemgap>24</itemgap>
-			<control type="button" id="611">
-				<width>350</width><height>64</height>
-				<label>Find movie artwork</label><onclick>Xbox.FindMovieArt()</onclick>
-				<onup>510</onup><onright condition="Library.HasContent(tvshows)">612</onright><onright condition="!Library.HasContent(tvshows)">613</onright>
-				<visible>System.Platform.XODK + Library.HasContent(movies)</visible>
-			</control>
-			<control type="button" id="612">
-				<width>350</width><height>64</height>
-				<label>Find TV artwork</label><onclick>Xbox.FindTVArt()</onclick>
-				<onup>510</onup><onleft>611</onleft><onright>613</onright>
-				<visible>System.Platform.XODK + Library.HasContent(tvshows)</visible>
-			</control>
-            <control type="button" id="613">
-                <width>260</width><height>64</height>
-                <label>YouTube</label><onclick>Xbox.YouTube()</onclick>
-                <onup>510</onup>
-                <onleft condition="Library.HasContent(tvshows)">612</onleft>
-                <onleft condition="!Library.HasContent(tvshows)">611</onleft>
-                <visible>System.Platform.XODK</visible>
+        <include>XboxOptionsTab</include>
+        <control type="group">
+            <include>MediaMenuCommon</include>
+            <control type="grouplist" id="9000">
+                <top>50</top><width>470</width><height>100%</height>
+                <onleft>9000</onleft><onright>510</onright><onback>510</onback>
+                <onup>9000</onup><ondown>9000</ondown>
+                <control type="label">
+                    <include>MediaMenuLabelCommon</include>
+                    <label>$LOCALIZE[14018]</label>
+                </control>
+                <control type="radiobutton" id="620">
+                    <include>MediaMenuItemsCommon</include>
+                    <label>List</label>
+                    <selected>String.IsEqual(Window.Property(XboxWatchView),list)</selected>
+                    <onclick>SetProperty(XboxWatchView,list)</onclick>
+                    <onclick>SetFocus(510)</onclick>
+                </control>
+                <control type="radiobutton" id="621">
+                    <include>MediaMenuItemsCommon</include>
+                    <label>Wall</label>
+                    <selected>String.IsEqual(Window.Property(XboxWatchView),wall)</selected>
+                    <onclick>SetProperty(XboxWatchView,wall)</onclick>
+                    <onclick>SetFocus(510)</onclick>
+                </control>
+                <control type="radiobutton" id="622">
+                    <include>MediaMenuItemsCommon</include>
+                    <label>Filmstrip</label>
+                    <selected>String.IsEqual(Window.Property(XboxWatchView),strip)</selected>
+                    <onclick>SetProperty(XboxWatchView,strip)</onclick>
+                    <onclick>SetFocus(510)</onclick>
+                </control>
+                <control type="button" id="614">
+                    <include>MediaMenuItemsCommon</include>
+                    <label>$LOCALIZE[342]</label><onclick>ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
+                    <visible>Library.HasContent(movies)</visible>
+                </control>
+                <control type="button" id="615">
+                    <include>MediaMenuItemsCommon</include>
+                    <label>$LOCALIZE[20343]</label><onclick>ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+                    <visible>Library.HasContent(tvshows)</visible>
+                </control>
+                <control type="button" id="611">
+                    <include>MediaMenuItemsCommon</include>
+                    <label>Find movie artwork</label><onclick>Xbox.FindMovieArt()</onclick>
+                    <visible>System.Platform.XODK + Library.HasContent(movies)</visible>
+                </control>
+                <control type="button" id="612">
+                    <include>MediaMenuItemsCommon</include>
+                    <label>Find TV artwork</label><onclick>Xbox.FindTVArt()</onclick>
+                    <visible>System.Platform.XODK + Library.HasContent(tvshows)</visible>
+                </control>
+                <control type="button" id="613">
+                    <include>MediaMenuItemsCommon</include>
+                    <label>YouTube</label><onclick>Xbox.YouTube()</onclick>
+                    <visible>System.Platform.XODK</visible>
+                </control>
             </control>
         </control>
     </controls>

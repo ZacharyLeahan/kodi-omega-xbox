@@ -3,11 +3,10 @@
 Real Kodi 21 on Windows with Omega's skin, strings and controller mapping, for
 designing without deploying to the Xbox.
 
-## Preview the Options shortcut
+## Check the Options shortcut
 
-Pass `--sidebar-preview` to `sync-omega.py` to try the tabs and left-stick
-click in Play, Watch and Listen. Sync without the flag to restore the usual
-skin and keymap. This changes only the portable Windows copy.
+Normal sync includes the shared Options tabs and left-stick click mapping.
+The older `--sidebar-preview` switch is accepted for compatibility.
 
 Check Left in List and in the first column of Wall, and Up in Filmstrip.
 From the middle of a row, click the left stick twice. Options should open

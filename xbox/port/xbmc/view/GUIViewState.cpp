@@ -456,7 +456,11 @@ bool CGUIViewState::AutoPlayNextVideoItem() const
 }
 
 void CGUIViewState::LoadViewState(const std::string &path, int windowID)
-{ // get our view state from the db
+{
+  // Only use List as the initial choice. Saved folder views below still win.
+  if (windowID == WINDOW_MUSIC_NAV || windowID == WINDOW_VIDEO_NAV)
+    SetViewAsControl(DEFAULT_VIEW_LIST);
+
   CViewDatabase db;
   if (!db.Open())
     return;

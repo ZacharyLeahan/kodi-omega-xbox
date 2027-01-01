@@ -12,6 +12,10 @@
 #include "programs/GUIWindowPrograms.h"
 #ifdef KODI_XODK_APPLICATION
 #include "Apps.h"
+#include "application/ApplicationComponents.h"
+#include "application/ApplicationPlayer.h"
+#include "filesystem/File.h"
+#include <unordered_map>
 #endif
 #include "platform/xbox/filesystem/XboxGameLibrary.h"
 #endif
@@ -52,6 +56,84 @@
 
 using namespace XFILE;
 using namespace KODI::MESSAGING;
+
+#ifdef KODI_XODK_APPLICATION
+namespace
+{
+// Home shelves overlap. Keep one bounded cache across their directory jobs.
+// Never hold the cache lock during I/O or let an old job undo a scan.
+class WatchSizes
+{
+public:
+  template<typename Lookup>
+  int64_t Get(const std::string& path, int64_t known, Lookup lookup)
+  {
+    unsigned generation;
+    {
+      std::lock_guard lock(m_mutex);
+      if (known <= 0)
+      {
+        const auto it = m_bytes.find(path);
+        if (it != m_bytes.end())
+          return it->second;
+      }
+      generation = m_generation;
+    }
+
+    const int64_t bytes = known > 0 ? known : lookup();
+    if (bytes > 0)
+    {
+      std::lock_guard lock(m_mutex);
+      if (generation == m_generation)
+      {
+        if (m_bytes.size() >= 256 && !m_bytes.count(path))
+          m_bytes.erase(m_bytes.begin());
+        m_bytes[path] = bytes;
+      }
+    }
+    return bytes;
+  }
+
+  void Clear()
+  {
+    std::lock_guard lock(m_mutex);
+    ++m_generation;
+    m_bytes.clear();
+  }
+
+private:
+  std::mutex m_mutex;
+  unsigned m_generation{};
+  std::unordered_map<std::string, int64_t> m_bytes;
+};
+
+WatchSizes watchSizes;
+
+void SetWatchSize(CFileItem& item)
+{
+  if (item.m_bIsFolder || !item.HasVideoInfoTag())
+    return;
+  const auto& tag = *item.GetVideoInfoTag();
+  if (tag.m_type != MediaTypeMovie && tag.m_type != MediaTypeEpisode &&
+      tag.m_type != MediaTypeMusicVideo && tag.m_type != MediaTypeVideoVersion)
+    return;
+
+  const auto& path = tag.m_strFileNameAndPath;
+  if (path.empty() || !URIUtils::IsHD(path) || URIUtils::IsStack(path))
+    return;
+
+  const auto bytes = watchSizes.Get(path, item.m_dwSize, [&]() -> int64_t {
+    const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+    if (player && player->IsPlayingVideo())
+      return 0;
+    struct __stat64 info{};
+    return CFile::Stat(path, &info) == 0 ? info.st_size : 0;
+  });
+  if (bytes > 0)
+    item.SetProperty("Xbox.WatchSize", StringUtils::FormatFileSize(bytes));
+}
+} // namespace
+#endif
 
 class CDirectoryJob : public CJob
 {
@@ -110,6 +192,10 @@ public:
             !item->HasArt("icon"))
           getThumbLoader(item)->LoadItem(item.get());
 
+#ifdef KODI_XODK_APPLICATION
+        if (m_parentID == WINDOW_HOME)
+          SetWatchSize(*item);
+#endif
         m_items.push_back(item);
       }
 
@@ -334,6 +420,11 @@ void CDirectoryProvider::Announce(ANNOUNCEMENT::AnnouncementFlag flag,
       if (data.isMember("transaction") && data["transaction"].asBoolean())
         return;
 
+#ifdef KODI_XODK_APPLICATION
+      if ((flag & ANNOUNCEMENT::VideoLibrary) &&
+          (message == "OnScanFinished" || message == "OnCleanFinished" || message == "OnRemove"))
+        watchSizes.Clear();
+#endif
       // if there was a database update, we set the update state
       // to PENDING to fire off a new job in the next update
       if (message == "OnScanFinished" || message == "OnCleanFinished" || message == "OnUpdate" ||
