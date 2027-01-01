@@ -6,6 +6,8 @@ These are the working gates for the experimental engine, derived from [issue 114
 
 The [complete clean comparison](xodk/tests/playback/integration/results/README.md) passes the numbered picture, full-run speed and cadence tests on the specified wired HTTP Q5 file. Its sound check covers matched active windows and excludes silence and uncertain alignments. The [separate counter run](xodk/tests/playback/lan/combined/full/README.md) includes mixer, APU and CPU data. Absolute calibrated A/V delay, visual quality across features and long-form reliability need additional evidence. Keep these gates open until verified.
 
+The [final candidate](PLAYBACK-RELEASE.md) repeated full Q5 over HTTP and full Q3 on disk. Eight seeks landed within 28 ms of target and continued. Three of four disk seeks exceeded one second. The apparent uncalibrated Q5 picture lead reached 59.17 ms. A separate post-transfer network outage required exiting the title. Retain these exceptions when evaluating the picture pass. The two cropped 24 fps movies support a motion-sample claim only.
+
 ## Release decision
 
 Use the same 733 MHz physical console and RAM configuration, display, source checksum, audio tracks, decoder profile, filtering and delivery method. Document any difference. A source is its compressed resolution and rate. An output is the display mode. A 720p60 output can show 480p video. Treat a 64 MiB guest and a 128 MiB physical Xbox as different targets.

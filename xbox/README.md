@@ -1,6 +1,6 @@
 # Kodi 21.3 Omega on the original Xbox
 
-**Full 720p30 over wired HTTP.** The [clean Release comparison](xodk/tests/playback/integration/results/README.md) recovered 19,037 of 19,037 pictures on the 128 MiB physical console with the Q5 MPEG-4 Part 2 encode of *Big Buck Bunny*. Use the [encoding guide](BLURAY-ENCODING.md) for complete commands and caveats.
+**Full 720p30 over wired HTTP.** The [clean Release comparison](xodk/tests/playback/integration/results/README.md) recovered 19,037 of 19,037 pictures on the 128 MiB physical console with the Q5 MPEG-4 Part 2 encode of *Big Buck Bunny*. Local Q3 delivered the same complete picture count. The [release review](PLAYBACK-RELEASE.md) covers native playback, control latency, network reliability and the limits of the sound measurements. Use the [encoding guide](BLURAY-ENCODING.md) for complete commands and caveats.
 
 See the [playback acceptance requirements](NON-FUNCTIONAL-REQUIREMENTS.md) for sound, synchronization, pacing and reliability checks.
 

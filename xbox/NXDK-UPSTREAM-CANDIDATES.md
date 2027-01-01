@@ -1,6 +1,6 @@
 # NXDK upstream candidates for Kodi Omega
 
-For Omega’s primary build, see the [XODK upstream ledger](XODK-UPSTREAM-CANDIDATES.md). The [January 1 integrated playback comparison](xodk/tests/playback/integration/results/README.md) used two XODK builds. It provides no new NXDK measurements or basis for changing the proposals below.
+For Omega’s primary build, see the [XODK upstream ledger](XODK-UPSTREAM-CANDIDATES.md). The [January 1 integrated playback comparison](xodk/tests/playback/integration/results/README.md) used two XODK builds. It provides no new NXDK measurements or basis for changing the proposals below. The subsequent [FTP outage](XODK-UPSTREAM-CANDIDATES.md) occurred in the XODK application. Its cause is open.
 
 This ledger tracks NXDK changes that affect our original Xbox port of Kodi Omega. It covers workarounds we carry, tests from this fork and the checks needed to retire each workaround.
 

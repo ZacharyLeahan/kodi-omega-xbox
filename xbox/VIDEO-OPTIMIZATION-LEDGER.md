@@ -1,6 +1,6 @@
 # Modern Codecs on Legacy Silicon — Breaking the 733 MHz Barrier
 
-[January 1 engineering report and remaining tests](PLAYBACK-MORNING.md)
+[Clean Release decision](PLAYBACK-RELEASE.md) · [Earlier engineering report](PLAYBACK-MORNING.md)
 
 The clock stays at **733 MHz**. The physical Xbox has **128 MiB** of unified memory, a P6-derived CPU with 128 KiB L2, MMX extensions and SSE1, and an NV2A. The goal is to give every source picture a real scanout deadline while the audio device keeps receiving samples. The biggest gain on our first complete 720p30 movie came from finding time the CPU was **idle**.
 
@@ -39,6 +39,9 @@ Each row has its own control. Rows overlap and their gains cannot be added. Unle
 | Entire original 720p30 Q5 Bunny file over HTTP | Control lost 64 ms of mixer audio. Combined lost none, all 19,036 holds exactly two refreshes | 76, [full measured replay](xodk/tests/playback/lan/combined/full/README.md), 474aa50f10 |
 | Clean main and integrated Release, Q5 wired HTTP | 391 → 0 missing labels, 67 → 0 holds ≥100 ms, 0.957499× → 1.000004× | 82–83, [full HDMI](xodk/tests/playback/integration/results/README.md), 80eb7daad4 |
 | Host fault injection with no advancing renderer | Five simulated cases stuck at 60 s → all terminate after 4 s of due blockage. A slow renderer finishes. | 84, [worker harness](xodk/tests/playback/integration/test_handoff.py), 62bde560af |
+| Clean HD XBE `34925daf` after the watchdog, Q5 HTTP and Q3 local | Both 19,037 / 19,037. No deep-mute hits. Disk seek latency above 1 s in 3 of 4. | 87, 89, [complete captures](xodk/tests/playback/integration/results/README.md), 1426789eaf and d902e04448 |
+| Same candidate, Sintel Q4 and Tears Q3 HTTP | 15,482 and 12,590 identifiable holds. No incorrect length or linked phase. | 88, [limits of scoring](xodk/tests/playback/integration/films/README.md), dbe93b0be3 |
+| Same candidate, 720p24 codec controls on disk and HTTP | AVC Baseline passed 20 s. AVC High 21.90 and 21.54 fps. MPEG-2 cadence below 95%. | 90, [codec charts](xodk/tests/playback/integration/results/charts.csv), 66c9641686 |
 
 ## Shutdown and ownership
 

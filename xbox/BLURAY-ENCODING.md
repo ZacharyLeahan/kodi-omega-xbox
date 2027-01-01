@@ -10,8 +10,8 @@ For a progressive SDR source, try **MP4 with MPEG-4 Part 2 video and stereo AAC-
 
 | Content | Local disk | Wired HTTP | Why |
 |---|---|---|---|
-| Full 1280×720, 30 fps | Try Q3 | Start at Q5 | All 19,037 picture numbers in the clean Q5 LAN recording arrived in order, with real audio. Earlier LAN Q3 and Q4 missed audio in the measured player. |
-| Cropped 1280-wide, 23.976 or 24 fps | Try Q3 | Start at Q4, move to Q5 if necessary | The 24 fps open films required different amounts of CPU. The 23.976 fps disc scenes are short tests. |
+| Full 1280×720, 30 fps | Try Q3 | Start at Q5 | Both the clean local Q3 and wired Q5 [recordings](PLAYBACK-RELEASE.md) showed all 19,037 pictures in order with real audio. Earlier LAN Q3 and Q4 missed audio in the measured player. |
+| Cropped 1280-wide, 23.976 or 24 fps | Try Q3 | Start at Q4, move to Q5 if necessary | Full Sintel Q4 and Tears of Steel Q3 passed the motion and sound screens over HTTP at 24 fps. The historical 23.976 fps disc scenes are short tests. |
 | Long, grainy or subtitle-heavy feature | Verify size and peak scenes first | Try Q5 or reduce width | A quantizer sets a quality target. It does not bound instantaneous decoder cost. |
 
 A lower number retains more detail. These are alternatives for an offline library, independent of direct YouTube playback. Use a single standard dynamic range, limited-range BT.709 master with square pixels and a stable crop for these examples. No external service is involved. The following commands refuse to overwrite files.

@@ -1,6 +1,6 @@
 # Finding the playback ceiling on an original Xbox
 
-[January 1 engineering report and remaining tests](PLAYBACK-MORNING.md)
+[January 1 release comparison](PLAYBACK-RELEASE.md) · [Earlier engineering report](PLAYBACK-MORNING.md)
 
 Use the [video optimization ledger](VIDEO-OPTIMIZATION-LEDGER.md) to trace measured gains, rejected approaches and reproduction steps. The [playback journal](PLAYBACK-JOURNAL.md) records the order of experiments.
 
@@ -9,6 +9,9 @@ Use the [video optimization ledger](VIDEO-OPTIMIZATION-LEDGER.md) to trace measu
 | Physical screen | Result | Decision |
 | --- | --- | --- |
 | Clean main to integrated Release, 720p30 Big Buck Bunny Q5 over wired HTTP | 18,646 → 19,037 distinct pictures. Worst hold 1,233.328 → 33.333 ms. Deep-mute hits 29 → 0 | [Full physical HDMI comparison](xodk/tests/playback/integration/results/README.md). The clean XBE carries no mixer counters. |
+| Final clean XBE `34925daf`, full local Q3 and wired Q5 | All 19,037 labels with 19,035 exact interior holds on each route. No deep-mute hits. | [Sound calibration, local seek latency and FTP recovery remain open](PLAYBACK-RELEASE.md#before-merging). |
+| Same XBE, complete Sintel Q4 and Tears of Steel Q3 over HTTP | 15,482 and 12,590 identifiable holds followed 3:2. | Cropped 24 fps sources. Unmarked static frames cannot be scored individually. |
+| Same XBE, 720p24 charts on disk and HTTP | AVC Baseline passed 20 s. AVC High sustained 21.90 and 21.54 visible fps in a minute. MPEG-2 Main missed cadence on both. | [Short controls](xodk/tests/playback/integration/results/README.md#companion-tests) constrain broader claims. |
 | Full 720p30 MPEG-4 Part 2, Big Buck Bunny Q3 on disk | 659.918 → 634.568 seconds. 68 → 0 holds of at least 100 ms. All 19,037 picture IDs in both. | The measured combination fixed the late slowdown. |
 | All nine MP4s from disk | 173,895 presentations, all intervals in phase, no missing mixer frames | Q3 passed for each title at its encoded dimensions. |
 | Same nine files over direct wired HTTP on the original measured image | 173,895 presentations, five runs pass. Missing sound on Bunny Q3/Q4/Q5 and Sintel Q3 | Use the [film table and encoding command](BLURAY-ENCODING.md#full-movies-on-the-experimental-player). |
