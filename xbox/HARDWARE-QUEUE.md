@@ -33,3 +33,36 @@ Start with identity, disk space, file hashes, reference timing and a short local
 | R4 | Repeat B3 disk and B5 LAN controls, 20–30 min | Measure first correct picture, sustained cadence through the next command, pause, resume, Stop and bookmark after relaunch. Compare warmed idle RAM across cycles, service recovery and dashboard return. Flag any progressive loss or local landing over one second. |
 
 First resolve the LAN interruption with the fixed player. A paired diagnostic for queue depth or a later buffer experiment needs a separately reviewed image, hash and row. No candidate changes in the release control. The [Redux and Atlas matrices](CODEX-HANDOFF.md#roadmap-and-dependencies) remain gated on release and the measurement review. Add rows with pinned player binaries and measured prerequisites when eligible.
+
+## Short daytime checks for personal feedback
+
+**F1 queued, unassigned, 10-15 minutes.** Separate main-based XODK HD Release at
+`9ad272d2855d28ca9c40a20704d09f3eb23aae5d`, XBE SHA-256
+`065e2c17ddb4b59070cd2fc59b90919ea7dc34ecb7f43aaa9d8c8d48e19afb70`.
+Use B5 above as a local file and transfer fixture. Require a free rig, a new
+portable lab profile, a verified complete stage, dashboard rollback checks
+and a working LAN. Leave personal use and existing transfers uninterrupted.
+This image does not include the private candidate's two post-integration fixes.
+Keep it out of R1-R4.
+
+* Watch. Start with a library entry missing stream rows. Check duration,
+  MPEG-4, 720 HD and stereo after browsing and again after relaunch.
+  Verify unavailable files give a clear fallback and existing tags survive.
+* FTP. In the lab only, compare Home and Connection details with zero, one
+  and two sessions. Verify upload and download arrows, idle count, disconnect
+  and no activity for directory listings. Stop if services fail.
+* Input. With P1 physical and P2/P3 available, observe hands-off idle, isolated
+  taps, stick return to center, direction changes, simultaneous web and physical
+  presses, and a slow window transition. Require no delayed or duplicate movement
+  and verify intentional input from each pad. Record USB progress separately.
+  Return to the original dashboard and verify recovery.
+
+The January 1 host run of `python -B xbox/tools/test_personal_feedback.py`
+passed for Home XML, FTP counts, axis thresholds, tap replacement and input expiry.
+A separate simulated-stream check covered missing and partial tags, attached art,
+cached metadata, failed opens and playback exclusion. The Release audit matched
+PE/XBE code, 14 kernels, HTTP ABI and TCP checksum routing. Physical behavior
+remains open. During personal use the active dashboard executable differed from
+the frozen candidate. A transfer timed out there while input completions advanced
+and HTTP and ping stopped responding. Keep this observation separate from the
+candidate's film interruptions. No common cause has been established.
