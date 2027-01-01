@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Check the relationships between the public summaries. Raw HDMI replay is separate."""
 import csv
+import json
 import math
 from pathlib import Path
 import re
@@ -53,6 +54,9 @@ def numbered(film, score, clock, sound):
 
 
 def main():
+    images = json.loads((RESULTS / "builds.json").read_text())["images"]
+    check(images["linked"]["code"] == images["repro"]["code"], "rebuild code mismatch")
+    check(len({r["xbe"] for r in images.values()}) == len(images), "duplicate build")
     films = index("films", "label")
     donors = {r["sha256"]: r for r in table(HERE.parent / "vlc/inputs.csv")}
     scores = index("bunny", "capture")
@@ -62,6 +66,7 @@ def main():
           {k for k, r in films.items() if r["code"][1] == "B"}, "Bunny capture sets differ")
     check(len({r["hdmi_sha256"] for r in films.values()}) == len(films), "reused recording")
     for name, film in films.items():
+        check(film["xbe"] in {r["xbe"] for r in images.values() if r["menus"] == "HD"}, name + " build")
         donor = donors[film["media"]]
         code = film["code"]
         check(re.fullmatch("[LN][BST][345]", code) and donor["filename"].startswith(code[1]) and

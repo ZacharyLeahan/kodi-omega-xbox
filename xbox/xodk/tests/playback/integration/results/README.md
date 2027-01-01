@@ -4,6 +4,12 @@
 
 The Windows companion recorded the physical Xbox through the Cam Link with its paired stereo input, preserving receiver timestamps. The Xbox used the regular kernel, a 733 MHz CPU and 128 MiB of memory. We used one scratch title, an isolated portable profile, a direct S3 receiver and a private HTTP byte-range server. The XBE and the serving host were checked against the recorded file digests. Captures and private execution logs stay outside the repository.
 
+## Build identity
+
+[Builds](builds.json) records SHA-256 of the PE, XBE, executable section, shared decoder objects and fresh dependencies. The HD builds selected `KODI_XBOX_HD_MENUS=ON`. SD used OFF. These were ordinary single-config Release builds with XODK v0.1.16-BETA, LLVM 21.1.8, NASM 3.02, Ninja and Windows Python 3.12.10, built under MSYS2 with a preinstalled SDK. All code targeted Pentium III. No xemu entropy, OXOS sampling, playback counters, format selector, forced clock or manual relink. Main was separately linked at the recorded revision with the plain HTTP layout and the same display setting. Its unmodified executable is the comparison baseline.
+
+The first integration used the existing n9.1 prefix. A separate clean application build with freshly compiled n9.1 archives matched its executable section byte for byte. Whole-file digests differ. HTTP and checksum object hashes include build-specific information. Their disassembly and relocations passed the same pinned comparisons. The watchdog revision changed player code. Its executable section matched across both prefixes, distinct from the earlier image. See the [ordinary build](../../../../../README.md#xodk-application) and [audit](../README.md).
+
 ## Read the tables
 
 * [Films](films.csv) records exact identities. N means wired HTTP, L means disk. B, S and T identify Big Buck Bunny, Sintel and Tears of Steel, followed by the MPEG-4 Part 2 quantizer. The last two memory samples are available bytes while idle before and after the movie. The RPC acknowledgement and the first post-capture idle check are in seconds after the call. Neither measures first picture or movie duration. No in-flight requests during these films.
