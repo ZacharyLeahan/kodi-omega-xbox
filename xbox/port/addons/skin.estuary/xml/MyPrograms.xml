@@ -439,7 +439,7 @@
                 </control>
                 <include>XboxGamePlatformHeader</include>
 				<include content="BottomBar">
-					<param name="info_visible" value="true" />
+					<param name="info_visible" value="false" />
 				</include>
 				<include>CommonScrollbars</include>
             </control>
@@ -452,7 +452,7 @@
                 </control>
                 <!-- FrameMove fits the synopsis between the auto-width title and counter. -->
                 <control type="label" id="9561">
-                    <left>24</left><width min="1" max="800">auto</width><height>60</height>
+                    <left>254</left><width min="1" max="570">auto</width><height>60</height>
                     <aligny>center</aligny><font>font25</font><textcolor>FFFFFFFF</textcolor>
                     <scroll>false</scroll><label>[COLOR FF79E7B1]$INFO[Window.Property(InsigniaBadge),,   ][/COLOR]$INFO[ListItem.Label]</label>
                 </control>
@@ -526,7 +526,7 @@
 			<!-- The wall has no room for a description, so one line runs along the bottom. -->
 			<control type="label">
 				<visible>Control.HasFocus(561) + !System.HasActiveModalDialog</visible>
-				<left>230</left><bottom>0</bottom><width>840</width><height>74</height><aligny>center</aligny>
+				<left>60</left><bottom>0</bottom><width>840</width><height>74</height><aligny>center</aligny>
 				<font>font25</font><scroll>true</scroll>
 				<label>$INFO[ListItem.Property(Xbox.Status),[COLOR FF90DDF2],[/COLOR]     ]$INFO[ListItem.Property(Xbox.Summary)]</label>
 			</control>
@@ -536,6 +536,7 @@
 				<param name="strip_id" value="564" />
 				<param name="list_id" value="565" />
 			</include>
+			<include>XboxOptionsTab</include>
 			<include>MediaMenuMouseOverlay</include>
 			<control type="group">
 				<include>MediaMenuCommon</include>

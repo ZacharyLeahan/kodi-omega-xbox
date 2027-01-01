@@ -30,7 +30,7 @@ CGUIViewStateWindowPrograms::CGUIViewStateWindowPrograms(const CFileItemList& it
     AddSortMethod(SortByNone, 568, LABEL_MASKS("%K", "", "%L", ""));
     SetSortMethod(SortByNone);
     // Wall, Filmstrip and List, remembered like the other sections.
-    SetViewAsControl(561);
+    SetViewAsControl(565);
     LoadViewState(items.GetPath(), WINDOW_PROGRAMS);
     SetSortMethod(SortByNone);
     const int id = GetViewAsControl() & 0xffff;
@@ -53,7 +53,7 @@ CGUIViewStateWindowPrograms::CGUIViewStateWindowPrograms(const CFileItemList& it
     // The directory has already selected the 25 most recently played titles.
     // Preserve its order even when the full library is sorted by title.
     AddSortMethod(SortByNone, 568, LABEL_MASKS("%K", "", "%L", ""));
-    SetViewAsControl(562);
+    SetViewAsControl(50);
     loadProgramsView();
     SetSortMethod(SortByNone);
     return;
@@ -66,7 +66,7 @@ CGUIViewStateWindowPrograms::CGUIViewStateWindowPrograms(const CFileItemList& it
     AddSortMethod(SortByProgramCount, 567, LABEL_MASKS("%K", "%C", "%L", ""));
   SetSortMethod(viewState->m_sortDescription);
   if (URIUtils::IsProtocol(items.GetPath(), "xboxgames") || URIUtils::IsProtocol(items.GetPath(), "consoles"))
-    SetViewAsControl(items.GetContent() == "games" ? 562 : 50);
+    SetViewAsControl(50);
   else
     SetViewAsControl(viewState->m_viewMode);
   SetSortOrder(viewState->m_sortDescription.sortOrder);
