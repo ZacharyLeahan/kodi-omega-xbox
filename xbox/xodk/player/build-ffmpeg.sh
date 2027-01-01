@@ -15,11 +15,11 @@ cd "${1:?Supply the path to the extracted FFmpeg source}"
 patches=("$patch_dir/pentium3-idct.patch" "$patch_dir/pentium3-motion.patch")
 # The video change builds on the original compact audio index. Recognize a
 # completed tree before checking its intermediate audio-only state.
-if ! patch -p1 --force --reverse --dry-run --silent < "$patch_dir/avi-video-index.patch"; then
+if ! patch -p1 --force --reverse --dry-run --silent < "$patch_dir/avi-video-index.patch" >/dev/null; then
     patches+=("$patch_dir/avi-compact-index.patch" "$patch_dir/avi-video-index.patch")
 fi
 for xbox_patch in "${patches[@]}"; do
-    if patch -p1 --force --forward --dry-run --silent < "$xbox_patch"; then
+    if patch -p1 --force --forward --dry-run --silent < "$xbox_patch" >/dev/null; then
         patch -p1 --forward --silent < "$xbox_patch"
     elif ! patch -p1 --force --reverse --dry-run --silent < "$xbox_patch"; then
         echo "Cannot apply $xbox_patch to this FFmpeg source tree." >&2

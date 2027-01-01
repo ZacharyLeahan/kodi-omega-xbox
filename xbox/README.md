@@ -97,7 +97,7 @@ The Xbox sources come from Nikola Antonić’s separately maintained NXDK port a
 
 ## XODK application
 
-The ordinary single-configuration **Release** build enables the original Xbox playback path. Use the Windows XODK 0.1.16-BETA SDK, matching source and submodules, CMake 3.24 or newer, Ninja, Git, Bash, GNU Make and patch, Python 3.11+ with Pillow, and LLVM 21.1.8 and NASM 3.02 on PATH. The tested host uses Windows and MSYS2. Choose short paths without spaces. Use the LF source distribution of FFmpeg n9.1. Keep its target objects after installation. The [decoder adapters](xodk/player/codecs/README.md) also read nine files from FFmpeg n4.4. Only the n9.1 parser and libraries are linked.
+The ordinary single-configuration **Release** build enables the original Xbox playback path. Use the Windows XODK 0.1.16-BETA SDK, matching source and submodules, CMake 3.24 or newer, Ninja, Git, Bash, GNU Make and patch, Python 3.11+ with Pillow, and LLVM 21.1.8 and NASM 3.02 on PATH. The tested host uses Windows and MSYS2. Install the MSYS2 GNU patch package. A Git for Windows patch executable can resolve temporary files on the wrong mount. Choose short paths without spaces. Use the LF source distribution of FFmpeg n9.1. Keep its target objects after installation. The [decoder adapters](xodk/player/codecs/README.md) also read nine files from FFmpeg n4.4. Only the n9.1 parser and libraries are linked.
 
 Use a new build directory when changing toolchains. In Bash, set the paths for the installed SDK and source. For native Windows Python, use paths such as `C:/dev/ffmpeg` in exported variables. Set `PYTHON=python.exe` if that is the Python with Pillow.
 
@@ -116,7 +116,7 @@ Use a new build directory when changing toolchains. In Bash, set the paths for t
 
 Use `bash xbox/xodk/application/build.sh -DKODI_XBOX_HD_MENUS=ON` to match the test display preference. The shipping display default is unchanged. Keep the console on its normal kernel. Do not use xemu entropy on physical hardware. [Check the linked XBE](xodk/tests/playback/integration/README.md) before deployment.
 
-The option `-DKODI_XODK_OPTIMIZED_PLAYBACK=OFF` selects the standard FFmpeg and player path if the verified inputs are unavailable. Explicitly set it back to ON when reusing the same CMake cache. The HTTP class keeps one layout in both modes. The bounded YouTube range transfer also applies in both modes. Debug builds start with the optimized path disabled. No test tree, precompiled lab object, source patching of Kodi at build time or profiler is required.
+The option `-DKODI_XODK_OPTIMIZED_PLAYBACK=OFF` selects the standard FFmpeg and player path if the verified inputs are unavailable. Explicitly set it back to ON when reusing the same CMake cache. Packaging checks that the HTTP factory and implementation agree in either mode. The optimized layout is 104 bytes and the plain layout is 96 bytes. The bounded YouTube range transfer also applies in both modes. Debug builds start with the optimized path disabled. No test tree, precompiled lab object, source patching of Kodi at build time or profiler is required.
 
 Use the unmodified v0.1.16-BETA archive. Its audio engine includes the
 [upstream S/PDIF timing correction](https://github.com/kooscode/xodk/commit/f606a1e7a).

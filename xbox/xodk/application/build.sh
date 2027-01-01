@@ -49,12 +49,13 @@ cp "$out/xbmc" "$out/omega.exe"
 "$python" -I "$tools/compact_unwind_tables.py" "$out/omega.exe"
 llvm-objcopy --strip-debug "$out/omega.exe" "$out/kodi-stripped.exe"
 mkdir -p "$out/xiso"
-"$tools/cxbe" "-OUT:$out/xiso/default.xbe" "-TITLE:Kodi Omega XODK" -LIMIT64MB:no "$out/kodi-stripped.exe"
-if grep -q '^KODI_XODK_OPTIMIZED_PLAYBACK:BOOL=ON$' "$out/CMakeCache.txt"; then
-  "$python" -B "$xbox/xodk/application/verify_http_abi.py" "$out/omega.exe" \
-    --xbe "$out/xiso/default.xbe" --expect read-ahead
-fi
-cp "$xbox/xodk/player/codecs/LICENSE-XODK.txt" "$out/xiso/LICENSE-XODK.txt"
+"$tools/cxbe" "-OUT:$out/checked.xbe" "-TITLE:Kodi Omega XODK" -LIMIT64MB:no "$out/kodi-stripped.exe"
+layout=$(cat "$out/omega-http-layout")
+"$python" -B "$xbox/xodk/application/verify_http_abi.py" "$out/omega.exe" \
+  --xbe "$out/checked.xbe" --expect "$layout"
+for notice in LICENSE-XODK.txt LICENSE-x86inc.txt COPYING.LGPLv2.1; do
+  cp "$xbox/xodk/player/codecs/$notice" "$out/xiso/$notice"
+done
 cp "$xbox/port/lib/xodk-lwip/LICENSE-lwIP.txt" "$out/xiso/LICENSE-lwIP.txt"
 cp "$XODK_SDK/share/certificates/mozilla_ca_bundle.pem" "$out/xiso/ca_bundle.pem"
 # copy_directory keeps removed assets in incremental packages.
@@ -62,3 +63,5 @@ cmake -E rm -rf "$out/xiso/addons/webinterface.default/voice-v1" "$out/xiso/addo
 for assets in media system userdata addons; do
   cmake -E copy_directory "$src/$assets" "$out/xiso/$assets"
 done
+# Publish the entry point only after validating the layout and staging the assets.
+mv -f "$out/checked.xbe" "$out/xiso/default.xbe"
