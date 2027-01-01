@@ -3,6 +3,18 @@
 Real Kodi 21 on Windows with Omega's skin, strings and controller mapping, for
 designing without deploying to the Xbox.
 
+## Preview the Options shortcut
+
+Pass `--sidebar-preview` to `sync-omega.py` to try the tabs and left-stick
+click in Play, Watch and Listen. Sync without the flag to restore the usual
+skin and keymap. This changes only the portable Windows copy.
+
+Check Left in List and in the first column of Wall, and Up in Filmstrip.
+From the middle of a row, click the left stick twice. Options should open
+and close on the same item. Keyboard M exercises the same Menu action
+but cannot verify the controller binding. The full-width games wall places
+the cue beside the title in the footer to keep covers visible.
+
 ## Set up on a new PC
 
 1. Download `kodi-21.3-Omega-x64.exe` from https://mirrors.kodi.tv/releases/windows/win64/

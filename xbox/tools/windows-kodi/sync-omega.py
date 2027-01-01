@@ -88,7 +88,7 @@ def sync_play(repo):
     print(f"{PLAY}: installed, {len(intros)} console intros")
 
 
-def sync_skin(repo):
+def sync_skin(repo, sidebar_preview=False):
     target = PROFILE / "addons" / "skin.omega"
     files = skin_files(repo)
     changed = 0
@@ -101,6 +101,17 @@ def sync_skin(repo):
         if name.endswith(".xml"):
             for xbox_link, pc_link in PC_LINKS:
                 data = data.replace(xbox_link, pc_link)
+        if sidebar_preview and name in ("xml/MyPrograms.xml", "xml/MyMusicNav.xml", "xml/MyVideoNav.xml"):
+            anchor = b"<include>MediaMenuMouseOverlay</include>"
+            if data.count(anchor) != 1:
+                raise ValueError("Sidebar insertion point changed")
+            tab = Path(__file__).with_name("SidebarPreview.xml").read_bytes()
+            data = data.replace(anchor, tab + anchor)
+            data = data.replace(b'name="info_visible" value="true"', b'name="info_visible" value="false"')
+            if name == "xml/MyPrograms.xml":
+                data = data.replace(b'<left>24</left><width min="1" max="800">auto</width>',
+                                    b'<left>254</left><width min="1" max="570">auto</width>')
+                data = data.replace(b"<left>230</left><bottom>0", b"<left>60</left><bottom>0")
         if out.is_file() and out.read_bytes() == data:
             continue
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -116,7 +127,7 @@ def sync_skin(repo):
     print(f"skin.omega: {len(files)} files, {changed} updated, {removed} removed")
 
 
-def convert_keymap(source, target):
+def convert_keymap(source, target, sidebar_preview=False):
     root = ET.parse(source).getroot()
     out = ET.Element("keymap")
     skipped = set()
@@ -153,6 +164,14 @@ def convert_keymap(source, target):
         stick.text = f"RunPlugin(plugin://plugin.omega.play/size?step={step})"
     # Y switches Wall, Filmstrip and List; the Xbox does that in C++ too.
     ET.SubElement(joy, "y").text = "Container.NextViewMode"
+    if sidebar_preview:
+        # Menu toggles the window's menucontrol and restores the focused item.
+        # Leave stick movement, playback and the global click binding alone.
+        for window in ("Programs", "Videos", "Music"):
+            pad = out.find(f"{window}/joystick")
+            if pad is None:
+                raise ValueError(f"Missing joystick bindings for {window}")
+            ET.SubElement(pad, "leftthumb").text = "Menu"
     ET.indent(out)
     target.parent.mkdir(parents=True, exist_ok=True)
     ET.ElementTree(out).write(target, encoding="UTF-8", xml_declaration=True)
@@ -228,6 +247,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--kodi", type=Path, default=KODI,
                         help="portable Kodi 21 folder (holds kodi.exe)")
+    parser.add_argument("--sidebar-preview", action="store_true",
+                        help="Preview directional Options tabs and stick click in Windows Play, Watch and Listen")
     parser.add_argument("--no-reload", action="store_true",
                         help="only copy files; leave a running Kodi alone")
     args = parser.parse_args()
@@ -236,10 +257,10 @@ def main():
     if not (KODI / "kodi.exe").is_file():
         raise SystemExit(f"{KODI} has no kodi.exe")
     repo = REPO
-    sync_skin(repo)
+    sync_skin(repo, args.sidebar_preview)
     sync_strings(repo)
     convert_keymap(repo / "xbox/port/system/keymaps/xbox-controls.xml",
-                   PROFILE / "userdata" / "keymaps" / "omega-controls.xml")
+                   PROFILE / "userdata" / "keymaps" / "omega-controls.xml", args.sidebar_preview)
     sync_play(repo)
     install_reloader()
     if not args.no_reload:
