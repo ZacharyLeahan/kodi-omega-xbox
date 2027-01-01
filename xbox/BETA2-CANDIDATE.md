@@ -76,6 +76,27 @@ Two opens per path showed frame zero at 777–796 ms [locally](xodk/tests/playba
 
 The [first](xodk/tests/playback/integration/beta2/README.md#reference-and-sd-checks) and [last](xodk/tests/playback/integration/beta2/README.md#reference-and-sd-checks) independent reference recordings measured 53.066 and 53.077 ms of common-path lead. Applying those estimates to the **same** 14-event movie gave +9.012 and +9.002 ms. This bounds the reference repeatability for this setup. It is not a second playback or an absolute measurement at the display.
 
+### Reproduce the interruption checks
+
+These commands refer to the **local evidence checkout** at `99f6bcb777`. A fresh public clone has the [ordinary ten-minute film scorer](xodk/tests/playback/integration/README.md) and the [scope film audit](xodk/tests/playback/integration/films/README.md). Neither validates cycles in the endurance fixture. The ordinary scope audit excludes stretches with large audio clock jumps. If the private tools or exact files are unavailable, preserve that gap.
+
+From `xbox/xodk/tests/playback/endurance` set `Q3` and `Q5` to the verified open film files, `WORK` to a fresh private directory, `CAPTURE` to the paired two-hour recording and `XBE_SHA256` to the tested digest. The original host used Python 3.12.10, PyAV 19.2.0, NumPy 2.6.0 and FFmpeg 9.0.2. Review this revision’s endurance README for the injection and synchronization checks. Prepare fixtures and analyze existing captures offline. Reserve Xbox runs for the [agreed schedule](HARDWARE-QUEUE.md).
+
+```bash
+python -B make_soak.py "$Q5" "$WORK/soak.mp4"
+python -B verify_soak.py "$Q5" "$WORK/soak.mp4" "$WORK/packet-audit.json"
+python -B ../labels/digits.py "$WORK/glyphs.npz" "$Q5" --source "$Q3" --out "$WORK/training"
+python -B soak_score.py "$CAPTURE" --source "$WORK/soak.mp4" --model "$WORK/glyphs.npz" --xbe "$XBE_SHA256" --out "$WORK/full"
+```
+
+Check the generated file against [L120](HARDWARE-QUEUE.md). The mux trims 13 pictures per complete cycle for AAC alignment. Count 11 cycles of IDs 0–19,023 plus IDs 0–6,735 and one initial AAC priming edit. Use global index modulo 19,024. The first video packets at or beyond 2 and 4 GiB are pictures 110,519 and 214,627. Test from a range server. The file exceeds FATX limits.
+
+For the separate `peerS4` repeat, run from `xbox/xodk/tests/playback/integration/films` with the matching source and paired Sintel recording. Re-establish both offsets on any new capture. This search compares all nearby spatial candidates without predicting frame numbers from the disrupted audio clock.
+
+```bash
+python -B gap_frames.py --source "$SOURCE" --capture "$CAPTURE" --output "$WORK/peer-gap" --capture-start 188 --source-start 183.5 --seconds 5
+```
+
 ### Short checks on January 1, 2027
 
 * [Local 720×404p30 MPEG-4 Simple, AAC](xodk/tests/playback/integration/beta2/README.md#reference-and-sd-checks) reached all [600 consecutive IDs and 598 ideal holds](xodk/tests/playback/integration/beta2/README.md#reference-and-sd-checks) with no receiver audio timestamp gap. A [second open](xodk/tests/playback/integration/beta2/README.md#reference-and-sd-checks) showed two different two-line English SRT cues at the expected times. No embedded subtitle claim.

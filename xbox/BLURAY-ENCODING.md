@@ -4,6 +4,8 @@ See the [playback acceptance requirements](NON-FUNCTIONAL-REQUIREMENTS.md) for s
 
 ## Start here for the integrated 128 MiB build
 
+See [the later private candidate](BETA2-CANDIDATE.md#complete-movies-on-the-same-release) before choosing a network preset. Local Sintel Q4 passed measurable cadence. Both later HTTP runs stalled on a wired Xbox with a Wi-Fi host. Prefer local playback where continuity matters. The library commands below do not produce the numbered comparison input by themselves. For that use the [exact fixture recipe](xodk/tests/playback/movies/README.md).
+
 Use the [open movie policy](OPEN-MOVIES.md) for tests and demonstrations. The commands below illustrate library settings with approved open films. Use a local copy with picture and sound together and verify source colorimetry before applying these tags. The [fixture preparation and hashes](xodk/tests/playback/movies/README.md#reference-input-preparation) identifies the separately prepared comparison files. Historical private-disc measurements below provide context only.
 
 For a progressive SDR source, try **MP4 with MPEG-4 Part 2 video and stereo AAC-LC**. Select a single audio track, preserve the frame rate and check the crop before scaling. Use the most demanding scene as the first test. A new library encode is a recommendation. The [measured results](xodk/tests/playback/integration/results/README.md) apply to exact prepared files.
