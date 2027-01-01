@@ -103,6 +103,12 @@ struct WatchHeader
   }
 };
 
+// AVI writers use XVID, xvid and mixed-case tags for the same MPEG-4 variant.
+constexpr bool IsXvidTag(uint32_t tag)
+{
+  return (tag | 0x20202020u) == MKTAG('x', 'v', 'i', 'd');
+}
+
 bool FillWatchDetails(CVideoInfoTag& tag)
 {
   auto& details = tag.m_streamDetails;
@@ -154,8 +160,9 @@ bool FillWatchDetails(CVideoInfoTag& tag)
   }
   const bool missing = video->m_strCodec.empty() || !video->m_iWidth || !video->m_iHeight;
   if (video->m_strCodec.empty())
-    video->m_strCodec = params.codec_tag == MKTAG('X', 'V', 'I', 'D') ? "xvid" :
-                        avcodec_get_name(params.codec_id);
+    video->m_strCodec = params.codec_id == AV_CODEC_ID_MPEG4 && IsXvidTag(params.codec_tag)
+                            ? "xvid"
+                            : avcodec_get_name(params.codec_id);
   if (!video->m_iWidth)
     video->m_iWidth = params.width;
   if (!video->m_iHeight)

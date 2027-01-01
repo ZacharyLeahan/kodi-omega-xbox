@@ -23,6 +23,7 @@ def main():
     assert "Video details unavailable" in labels
     pads = (PADS / "Peripherals.cpp").read_text(encoding="utf8")
     axis = (PADS / "SDLJoystick.cpp").read_text(encoding="utf8")
+    watch = (XBOX / "port/xbmc/video/VideoThumbLoader.cpp").read_text(encoding="utf8")
     source = r"""
 #include <algorithm>
 #include <cassert>
@@ -30,6 +31,13 @@ def main():
 #include <mutex>
 #include <vector>
 #include "ftp_server.hpp"
+#define MKTAG(a,b,c,d) ((a) | ((b)<<8) | ((c)<<16) | (uint32_t(d)<<24))
+""" + section(watch, "constexpr bool IsXvidTag", "bool FillWatchDetails") + """
+static_assert(IsXvidTag(MKTAG('x','v','i','d')));
+static_assert(IsXvidTag(MKTAG('X','V','I','D')));
+static_assert(IsXvidTag(MKTAG('X','v','i','D')));
+static_assert(!IsXvidTag(MKTAG('D','I','V','X')));
+static_assert(!IsXvidTag(MKTAG('m','p','4','v')));
 #define XODK 1
 #define MAX_AXISAMOUNT 32768
 enum { WINDOW_HOME=10, KEY_BUTTON_DPAD_LEFT, KEY_BUTTON_DPAD_RIGHT,
@@ -115,7 +123,7 @@ int main() {
                         "-I", XBOX / "xodk/application/ftp", "-", "-o", exe],
                        input=source.encode(), check=True)
         subprocess.run([exe], check=True)
-    print("PASS Home XML, FTP counts, axis noise, tap handoff and remote input expiry")
+    print("PASS AVI tags, Home XML, FTP counts, axis noise, tap handoff and remote input expiry")
 
 
 if __name__ == "__main__":
