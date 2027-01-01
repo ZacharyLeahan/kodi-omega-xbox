@@ -950,6 +950,63 @@ void CXboxMP4::BindYuy2() const { XboxVideo::BindYuy2(m_surface, m_pitch, m_widt
 
 #ifdef KODI_XODK_PLAYBACK
 #include <xodk/runtime/threads.h>
+
+// Limit only the initial refill after an active local seek. Count interleaved
+// bytes over the next two seconds. Leave 1 MiB slack in the 4 MiB disk reader
+// for moderate windows. A denser window needs a longer head start.
+static unsigned DiskSeekReserve(AVFormatContext* format,
+                                const AVCodecContext* video,
+                                const AVCodecContext* audio,
+                                int64_t bytes,
+                                int64_t requested,
+                                unsigned normal)
+{
+  constexpr unsigned moderateMs = 135;
+  static_assert(moderateMs >= 100 && moderateMs <= 900);
+
+  if (!audio || video->codec_id != AV_CODEC_ID_MPEG4 || video->profile != AV_PROFILE_MPEG4_SIMPLE ||
+      video->width != 1280 || video->height != 720 || video->has_b_frames ||
+      audio->codec_id != AV_CODEC_ID_AAC || audio->profile != AV_PROFILE_AAC_LOW ||
+      audio->sample_rate != 48000 || audio->ch_layout.nb_channels != 2 ||
+      format->nb_streams != 2 || format->iformat != av_find_input_format("mov"))
+    return normal;
+
+  // Only use an intact index with one entry per 30 Hz picture. Verify the
+  // timestamps and byte bounds in the inspected window before trusting it.
+  AVStream* v = format->streams[0];
+  AVStream* a = format->streams[1];
+  const int count = avformat_index_get_entries_count(v);
+  const int64_t unit = int64_t{30} * v->time_base.num;
+  if (count <= 60 || count != v->nb_frames || v->start_time != 0 ||
+      a->nb_frames <= 0 || a->nb_frames != avformat_index_get_entries_count(a) ||
+      unit <= 0 || v->time_base.den <= 0 || v->time_base.den % unit ||
+      requested <= 0 || requested > int64_t{count} * 1000 / 30 || bytes <= 0)
+    return normal;
+  const int64_t ticks = v->time_base.den / unit;
+  const int64_t first = (requested * 30 + 999) / 1000;
+  if (ticks * count != v->duration || first + 60 >= count)
+    return normal;
+  int64_t start = 0, end = 0;
+  for (int i = 0; i <= 60; ++i)
+  {
+    const auto* entry = avformat_index_get_entry(v, static_cast<int>(first + i));
+    if (!entry || (entry->flags & AVINDEX_DISCARD_FRAME) ||
+        entry->timestamp != ticks * (first + i) || entry->size <= 0 ||
+        entry->pos < end || entry->pos > bytes - entry->size)
+      return normal;
+    if (i == 0)
+      start = entry->pos;
+    if (i == 60)
+    {
+      const int64_t span = entry->pos - start;
+      if (span > 3 * 1024 * 1024)
+        return normal;
+      return std::min(normal, 48u * moderateMs);
+    }
+    end = entry->pos + entry->size;
+  }
+  return normal;
+}
 #endif
 bool CXboxMP4::Run(CXboxPlaybackHost& p)
 {
@@ -1029,6 +1086,7 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
 #endif
   if (p.m_start > 0) p.m_seek = static_cast<int64_t>(p.m_start * 1000);
   bool seekPictureNeeded = false;
+  unsigned seekReserve = prebuffer;
   const auto readPacket = [&]() {
     int rc =
 #ifdef KODI_XODK_APPLICATION
@@ -1073,6 +1131,12 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
       if (av_seek_frame(m_format, -1, requested * 1000, AVSEEK_FLAG_BACKWARD) < 0) return false;
       ClearPictures();
       seekPictureNeeded = true;
+      seekReserve = prebuffer;
+#ifdef KODI_XODK_PLAYBACK
+      if (running && !paused && !p.m_paused && m_disk && !m_stream &&
+          m_videoIndex == 0 && m_audioIndex == 1 && m_frameRate == 30 && p.m_rate == 48000)
+        seekReserve = DiskSeekReserve(m_format, m_video, m_audio, m_disk->Size(), requested, prebuffer);
+#endif
       {
         std::lock_guard<std::mutex> lock(p.m_frameLock);
 #ifdef KODI_XODK_PLAYBACK
@@ -1127,6 +1191,7 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
 #endif
       if (!paused && m_audio) XboxPauseAudio(p.m_audioDevice, 1);
       paused = true;
+      seekReserve = prebuffer;
       // A seek while paused still needs one new picture. Keep the audio
       // device paused and retain decoded samples for a seamless restart.
       if (seekPictureNeeded && m_pictures.empty() && !eof)
@@ -1156,7 +1221,9 @@ bool CXboxMP4::Run(CXboxPlaybackHost& p)
     if (paused && m_audio && running) XboxPauseAudio(p.m_audioDevice, 0);
     paused = false;
     const unsigned queued = m_audio ? XboxQueuedBytes(p.m_audioDevice)/8 : 0;
-    if (!running && (!m_audio || queued >= prebuffer || eof)) {
+    // Never delay the normal startup gate or release audio alone on the shorter path.
+    if (!running && (!m_audio || queued >= prebuffer || eof ||
+                     (queued >= seekReserve && m_pictures.size() >= 4))) {
 #ifdef KODI_XODK_PLAYBACK
       {
         std::lock_guard<std::mutex> lock(p.m_frameLock);
