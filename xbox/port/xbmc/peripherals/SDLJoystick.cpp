@@ -369,8 +369,16 @@ int CJoystick::GetAxisWithMaxAmount() const
   int maxAmount= 0, axis = -1;
   for (size_t i = 0; i < m_Axes.size(); i++)
   {
-    int deadzone = m_Axes[i].trigger ? 0 : m_DeadzoneRange,
-        amount = abs(m_Axes[i].val - m_Axes[i].rest);
+    int deadzone = m_Axes[i].trigger ? 0 : m_DeadzoneRange;
+#ifdef XODK
+    // Ignore trigger noise and require deliberate stick movement to start
+    // navigation. Keep the original release threshold for smooth scrolling.
+    if (m_Axes[i].trigger)
+      deadzone = 4 * 257;
+    else if (static_cast<int>(i) != m_AxisIdx)
+      deadzone = std::max(deadzone, MAX_AXISAMOUNT / 4);
+#endif
+    const int amount = abs(m_Axes[i].val - m_Axes[i].rest);
     if (amount > deadzone && amount > maxAmount)
     {
       maxAmount = amount;
