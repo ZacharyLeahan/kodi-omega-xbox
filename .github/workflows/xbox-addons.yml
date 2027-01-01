@@ -18,13 +18,23 @@ permissions:
 
 jobs:
   host:
-    if: github.repository == 'ZacharyLeahan/xbmc-nxdk'
+    if: github.repository == 'ZacharyLeahan/kodi-omega-xbox'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check Xbox playback handoff, disk reads, cadence and recorded results
+        run: |
+          tests=xbox/xodk/tests/playback/integration
+          for name in cadence disk alignment handoff; do
+            g++ -std=c++17 -O2 -pthread -Ixbox/port/xbmc/cores \
+              "$tests/$name.cpp" -o "$RUNNER_TEMP/$name"
+            timeout 60 "$RUNNER_TEMP/$name"
+          done
+          python3 -B "$tests/test_handoff.py"
+          python3 -B "$tests/verify_results.py"
       - name: Install FFmpeg and JSON development headers
         run: |
           sudo apt-get update
