@@ -6,6 +6,8 @@ The clock stays at **733 MHz**. The physical Xbox has **128 MiB** of unified mem
 
 Use the [journal](PLAYBACK-JOURNAL.md) for chronology, [ceiling report](VIDEO-CEILING.md) for playback limits and [encoding guide](BLURAY-ENCODING.md) for library preparation. [Issue 116](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/116) describes this ledger. [Issue 114](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/114) proposes stricter acceptance criteria than the [first movie trial](xodk/tests/playback/movies/criteria.md).
 
+The [720p24 H.264 research plan](H264-720P-RESEARCH.md) tracks phase 4 hypotheses and the evidence required to adopt or reject them after Redux and the Playback Atlas.
+
 ## Decisions by technique
 
 | Change | Finding | Decision |
