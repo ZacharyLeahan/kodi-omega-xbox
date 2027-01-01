@@ -35,6 +35,160 @@
 #include <cstdlib>
 #include <utility>
 
+#if defined(KODI_XODK_APPLICATION) && defined(KODI_XBOX_FFMPEG)
+#include "application/ApplicationComponents.h"
+#include "application/ApplicationPlayer.h"
+#include "cores/XboxFFmpegIO.h"
+
+namespace
+{
+// Watch's directory worker already loads artwork and cached stream details.
+// Bound actual bytes across seeks too: probesize alone only limits stream analysis.
+struct WatchHeader
+{
+  XFILE::CFile file;
+  AVIOContext* io{};
+  AVFormatContext* format{};
+  int remaining{512 * 1024};
+
+  ~WatchHeader()
+  {
+    avformat_close_input(&format);
+    if (io)
+      av_freep(&io->buffer);
+    avio_context_free(&io);
+  }
+
+  static int Read(void* opaque, uint8_t* data, int size)
+  {
+    auto& header = *static_cast<WatchHeader*>(opaque);
+    if (!header.remaining)
+      return AVERROR_EOF;
+    const int n = XboxFFmpeg::Read(&header.file, data, std::min(size, header.remaining));
+    if (n > 0)
+      header.remaining -= n;
+    return n;
+  }
+
+  static int64_t Seek(void* opaque, int64_t offset, int origin)
+  {
+    return XboxFFmpeg::Seek(&static_cast<WatchHeader*>(opaque)->file, offset, origin);
+  }
+
+  bool Open(const std::string& path)
+  {
+    if (!file.Open(path, XFILE::READ_NO_BUFFER))
+      return false;
+    auto* buffer = static_cast<uint8_t*>(av_malloc(16384));
+    if (!buffer)
+      return false;
+    io = avio_alloc_context(buffer, 16384, 0, this, Read, nullptr, Seek);
+    if (!io)
+    {
+      av_free(buffer);
+      return false;
+    }
+    format = avformat_alloc_context();
+    if (!format)
+      return false;
+    format->pb = io;
+    format->flags |= AVFMT_FLAG_CUSTOM_IO;
+    format->probesize = remaining;
+    format->max_analyze_duration = AV_TIME_BASE / 2;
+    format->max_streams = 64;
+    format->io_open = [](AVFormatContext*, AVIOContext**, const char*, int, AVDictionary**) {
+      return AVERROR(EACCES);
+    };
+    return avformat_open_input(&format, nullptr, nullptr, nullptr) >= 0;
+  }
+};
+
+bool FillWatchDetails(CVideoInfoTag& tag)
+{
+  auto& details = tag.m_streamDetails;
+  const auto& path = tag.m_strFileNameAndPath;
+  if (tag.m_iFileId < 0 || path.empty() || !URIUtils::IsHD(path) ||
+      URIUtils::IsStack(path) || details.GetVideoStreamCount() > 1 ||
+      (!details.GetVideoCodec().empty() && details.GetVideoWidth() > 0 &&
+       details.GetVideoHeight() > 0 && tag.GetDuration() > 0))
+    return false;
+
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  if (player && player->IsPlayingVideo())
+    return false;
+
+  WatchHeader header;
+  if (!header.Open(path))
+    return false;
+  auto* format = header.format;
+  auto findVideo = [format]() -> AVStream* {
+    for (unsigned i = 0; i < format->nb_streams; ++i)
+    {
+      auto* stream = format->streams[i];
+      if (stream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO &&
+          !(stream->disposition & AV_DISPOSITION_ATTACHED_PIC))
+        return stream;
+    }
+    return nullptr;
+  };
+  auto* stream = findVideo();
+  if (!stream || stream->codecpar->width <= 0 || stream->codecpar->height <= 0)
+  {
+    // Program streams may not describe the picture until the first packets.
+    avformat_find_stream_info(format, nullptr);
+    stream = findVideo();
+  }
+  if (!stream || stream->codecpar->codec_id == AV_CODEC_ID_NONE)
+    return false;
+  const auto& params = *stream->codecpar;
+  if (params.width <= 0 || params.height <= 0)
+    return false;
+
+  // Keep existing language, HDR, audio and subtitle entries, including NFO overrides.
+  auto* video = const_cast<CStreamDetailVideo*>(static_cast<const CStreamDetailVideo*>(
+      details.GetNthStream(CStreamDetail::VIDEO, 1)));
+  if (!video)
+  {
+    video = new CStreamDetailVideo();
+    details.AddStream(video);
+  }
+  const bool missing = video->m_strCodec.empty() || !video->m_iWidth || !video->m_iHeight;
+  if (video->m_strCodec.empty())
+    video->m_strCodec = params.codec_tag == MKTAG('X', 'V', 'I', 'D') ? "xvid" :
+                        avcodec_get_name(params.codec_id);
+  if (!video->m_iWidth)
+    video->m_iWidth = params.width;
+  if (!video->m_iHeight)
+    video->m_iHeight = params.height;
+  if (!video->m_fAspect)
+  {
+    const auto sar = av_guess_sample_aspect_ratio(format, stream, nullptr);
+    video->m_fAspect = static_cast<float>(params.width) / params.height *
+                       (sar.num > 0 && sar.den > 0 ? av_q2d(sar) : 1.0);
+  }
+  const bool duration = !video->m_iDuration && format->duration >= AV_TIME_BASE &&
+                        format->duration / AV_TIME_BASE <= INT_MAX;
+  if (duration)
+    video->m_iDuration = static_cast<int>(format->duration / AV_TIME_BASE);
+  if (!details.GetAudioStreamCount())
+  {
+    for (unsigned i = 0; i < format->nb_streams; ++i)
+    {
+      const auto& audio = *format->streams[i]->codecpar;
+      if (audio.codec_type != AVMEDIA_TYPE_AUDIO || audio.codec_id == AV_CODEC_ID_NONE)
+        continue;
+      auto* track = new CStreamDetailAudio();
+      track->m_strCodec = avcodec_get_name(audio.codec_id);
+      track->m_iChannels = audio.ch_layout.nb_channels;
+      details.AddStream(track);
+    }
+  }
+  details.DetermineBestStreams();
+  return missing || duration;
+}
+} // namespace
+#endif
+
 using namespace XFILE;
 using namespace VIDEO;
 
@@ -174,7 +328,8 @@ bool CVideoThumbLoader::LoadItemCached(CFileItem* pItem)
   ||  pItem->IsParentFolder())
     return false;
 
-  m_videoDatabase->Open();
+  if (!m_videoDatabase->Open())
+    return false;
 
   if (!pItem->HasVideoInfoTag() || !pItem->GetVideoInfoTag()->HasStreamDetails()) // no stream details
   {
@@ -185,6 +340,22 @@ bool CVideoThumbLoader::LoadItemCached(CFileItem* pItem)
         pItem->SetInvalid();
     }
   }
+
+#if defined(KODI_XODK_APPLICATION) && defined(KODI_XBOX_FFMPEG)
+  if (!pItem->m_bIsFolder && pItem->HasVideoInfoTag())
+  {
+    auto& tag = *pItem->GetVideoInfoTag();
+    if ((tag.m_type == MediaTypeMovie || tag.m_type == MediaTypeEpisode ||
+         tag.m_type == MediaTypeMusicVideo || tag.m_type == MediaTypeVideoVersion) &&
+        FillWatchDetails(tag))
+    {
+      m_videoDatabase->BeginTransaction();
+      m_videoDatabase->SetStreamDetailsForFileId(tag.m_streamDetails, tag.m_iFileId);
+      m_videoDatabase->CommitTransaction();
+      pItem->SetInvalid();
+    }
+  }
+#endif
 
   // video db items normally have info in the database
   if (pItem->HasVideoInfoTag() && !pItem->GetProperty("libraryartfilled").asBoolean())

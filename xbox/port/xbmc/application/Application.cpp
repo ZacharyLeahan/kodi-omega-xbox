@@ -29,6 +29,8 @@
 #include "server.h"
 #include "FanController.h"
 #include "ControllerMap.h"
+#include "ftp_server.hpp"
+#include "guilib/GUIWindow.h"
 #ifdef KODI_XODK_PLAYBACK
 #include "cores/XboxMP4.h"
 #endif
@@ -1787,6 +1789,21 @@ void CApplication::ProcessSlow()
   GetComponent<CApplicationSkinHandling>()->ProcessSkin();
 
   CServiceBroker::GetPowerManager().ProcessEvents();
+
+#ifdef KODI_XODK_APPLICATION
+  // Reuse the slow GUI tick. No connection enumeration, socket I/O or per-frame updates.
+  auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
+  if (windows.GetActiveWindow() == WINDOW_HOME)
+  {
+    if (auto* home = windows.GetWindow(WINDOW_HOME))
+    {
+      const auto status = kodi::ftp::GetStatus();
+      const auto label = kodi::ftp::HomeLabel(status);
+      if (home->GetProperty("FtpActivity").asString() != label)
+        home->SetProperty("FtpActivity", label);
+    }
+  }
+#endif
 
   // Temporarily pause pausable jobs when viewing video/picture
   int currentWindow = CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow();
