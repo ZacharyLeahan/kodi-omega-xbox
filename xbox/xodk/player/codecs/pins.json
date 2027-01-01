@@ -63,7 +63,7 @@
     },
     "seek.c": {
       "file": "libavformat/seek.c",
-      "after": "5a1889739a50ab9c648025e65905a00f398f62c9ed6a429d0bf36b2fd31fcb07",
+      "after": "b42ee3eae44061fc3b615b1148667edcae24500012b02c8f1a1834aa8c51f180",
       "inputs": {
         "d6e9cfb3057e11f791d2430237a13d50089138ed281ffa80749090b61c312b35": "patches/seek.c.patch"
       }

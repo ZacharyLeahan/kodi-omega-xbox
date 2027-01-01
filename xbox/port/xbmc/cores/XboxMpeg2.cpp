@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #ifdef KODI_XODK_PLAYBACK
 #include "XboxMP4.h"
+#include "platform/xbox/XboxMemoryBudget.h"
 #endif
 #include "XboxMpeg2.h"
 #include "NXDKPlayer.h"

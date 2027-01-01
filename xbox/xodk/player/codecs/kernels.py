@@ -10,12 +10,17 @@ import json
 import re
 
 
+def require_one(text, marker):
+    if text.count(marker) != 1:
+        raise ValueError(f"Unexpected FFmpeg dispatch wrapper {marker}")
+
+
 def const():
  return '\n'.join(f'__attribute__((aligned(32))) const unsigned {t} ult_{x}_{v}[{sz}]={{'+','.join([str(v)]*sz)+'};' for t,x,sz,vv in [('short','pw',16,[1,3,4,5,8,16,32,64]),('char','pb',32,[0,1,3])] for v in vv)
 def qpel():
- s=Path('src/h264_qpel.c').read_text().splitlines(True)
+ s=Path('src/h264_qpel.c').read_text(encoding="utf-8").splitlines(True)
  if not s[390].startswith('QPEL_H264(avg_'):raise ValueError('expected FFmpeg n4.4 source')
- c=''.join(s[:391]).replace('#include "libavcodec/h264dec.h"','#include "libavutil/avassert.h"').replace('#include "fpel.h"',Path('src/fpel.h').read_text())
+ c=''.join(s[:391]).replace('#include "libavcodec/h264dec.h"','#include "libavutil/avassert.h"').replace('#include "fpel.h"',Path('src/fpel.h').read_text(encoding="utf-8"))
  c+='H264_MC_4816(mmxext)\n#endif\n'
  c=re.sub(r'\bff_','ult_',c)
  c+='\n#include "libavcodec/h264chroma.h"\n#include "libavcodec/h264dsp.h"\n'
@@ -142,16 +147,16 @@ def generate(t,n,p,mode):
         : "memory","cc","mm0","mm1","mm2","mm3","mm4","mm5","mm6","mm7");
 '''
 def make(kind, sizes=(8,16), name=None):
-    text=Path('legacy.c').read_text()
+    text=Path('legacy.c').read_text(encoding="utf-8")
     for n in sizes:
         for t in ('put','avg'):
             for p in [1,2,3]:
                 func=f'{t}_h264_qpel{n}_mc{p}0_mmxext'
                 key='{'+func+'(d,a,s);DONE;}'
-                assert text.count(key)==1
+                require_one(text, key)
                 text=text.replace(key,'{'+generate(t,n,p,kind)+'}')
     name=name or kind.__name__
-    Path(name+'.c').write_text(text,newline='\n')
+    Path(name+'.c').write_text(text,encoding="utf-8", newline='\n')
 
 # Whole-pixel 16x16 put. No MMX state is acquired. MOVAPS is optional
 # and only for aligned images. MOVUPS covers arbitrary byte displacements.
@@ -170,15 +175,15 @@ def code(mov_load,mov_store):
         : "c"(s)
         : "edx","memory","xmm0","xmm1","xmm2","xmm3");'''
 def make_fullpel(output, source, aligned):
-    text=Path(source).read_text()
+    text=Path(source).read_text(encoding="utf-8")
     func='put_h264_qpel16_mc00_mmxext'
     key='{'+func+'(d,a,s);DONE;}'
-    assert text.count(key)==1
+    require_one(text, key)
     body=code('movups','movups')
     if aligned:
         body='if (!(((uintptr_t)d | (uintptr_t)a | (uintptr_t)s) & 15u)) { '+code('movaps','movaps')+' } else { '+body+' }'
     text=text.replace(key,'{'+body+'}')
-    Path(output+'.c').write_text(text,newline='\n')
+    Path(output+'.c').write_text(text,encoding="utf-8", newline='\n')
 
 
 def asm(code, add=''):
@@ -247,14 +252,14 @@ def bilinear(avg,hx,hy,table):
     return asm(code,params)
 
 def make_chroma(src,name,table=False,special=True):
-    text=Path(src).read_text()
+    text=Path(src).read_text(encoding="utf-8")
     pos=text.index('void ult_put_h264_chroma_mc8_rnd_mmx(')
     constants=','.join([str(i) for i in list(range(8))+list(range(8,0,-1)) for _ in range(4)])
     text=text[:pos]+'static const uint16_t cc_k[64] __attribute__((aligned(32), used))={'+constants+'};\n'+text[pos:]
     for avg in [False,True]:
         fn='ult_avg_h264_chroma_mc8_rnd_mmxext' if avg else 'ult_put_h264_chroma_mc8_rnd_mmx'
         match='{'+fn+'(d,a,s,h,x,y);DONE;}'
-        assert text.count(match)==1
+        require_one(text, match)
         code='{\n    if(h==8 && !(x|y)) {'+plain(avg)+'}\n'
         code+='    if (h<=0) return;\n'
         op = '((unsigned)d[i]+a[i]+1)>>1' if avg else 'a[i]'
@@ -266,7 +271,7 @@ def make_chroma(src,name,table=False,special=True):
                 code+='    if ('+key+') {'+bilinear(avg,x,y,table)+'}\n'
         code+=bilinear(avg,False,False,table)+'}\n    '+fn+'(d,a,s,h,x,y);DONE;}\n'
         text=text.replace(match,code)
-    Path(name+'.c').write_text(text,newline='\n')
+    Path(name+'.c').write_text(text,encoding="utf-8", newline='\n')
 
 def average(avg,w):
     # m0 is dominant, m1 is minor, m2 is the complement of dominant.
@@ -322,7 +327,7 @@ def integer(t,n):
           "xmm0","xmm1","xmm2","xmm3");'''
 
 def add_mixed(sizes=(8,16),share=True,integer_ops=True):
-    s=Path('eighth.c').read_text()
+    s=Path('eighth.c').read_text(encoding="utf-8")
     helpers=''
     for n in sizes:
         for t in ('put','avg'):
@@ -330,7 +335,7 @@ def add_mixed(sizes=(8,16),share=True,integer_ops=True):
                 nonlocal s
                 func=f'{t}_h264_qpel{n}_mc{x}{y}_mmxext'
                 key='{'+func+'(d,a,s);DONE;}'
-                assert s.count(key)==1,func
+                require_one(s, key)
                 s=s.replace(key,'{\n'+body+'\n}')
             if integer_ops and (n==8 or t=='avg'):
                 replace(0,0,integer(t,n))
@@ -383,7 +388,7 @@ def add_vertical(text,sizes=(8,16)):
         for n in sizes:
             for y in [1,3]:
                 key='{'+f'{t}_h264_qpel{n}_mc0{y}_mmxext(d,a,s);DONE;'+'}'
-                assert text.count(key)==1,key
+                require_one(text, key)
                 text=text.replace(key,'{\n'+vertical(n,y,t=='avg')+'\n}')
     return text
 
@@ -423,16 +428,16 @@ def add_hv(text):
             for x in (1,3):
                 fn=f'{t}_h264_qpel{n}_mc{x}2_mmxext'
                 key='{'+fn+'(d,a,s);DONE;}'
-                assert text.count(key)==1
+                require_one(text, key)
                 text=text.replace(key,'{\n'+generate_hv(n,x,t=='avg')+'\n}')
     return text
 
 
 
 if __name__ == "__main__":
-    Path("legacy.c").write_text(qpel(), newline="\n")
+    Path("legacy.c").write_text(qpel(), encoding="utf-8", newline="\n")
     make(slide)
     make_fullpel("fast", "slide.c", True)
     make_chroma("fast.c", "eighth", True)
-    Path("fusion.c").write_text(add_hv(add_vertical(add_mixed())), newline="\n")
-    Path("dsp.c").write_text(emit(), newline="\n")
+    Path("fusion.c").write_text(add_hv(add_vertical(add_mixed())), encoding="utf-8", newline="\n")
+    Path("dsp.c").write_text(emit(), encoding="utf-8", newline="\n")

@@ -12,6 +12,9 @@ if [[ ${1:-} == --xemu-rdrand ]]; then
   out="$xbox/build/omega-xodk-xemu"
   xemu_rng=ON
 fi
+case "$(uname -s)" in
+  MSYS*|MINGW*) out=$(cygpath -m "$out") ;;
+esac
 prefix=${FFMPEG_PREFIX:-"$xbox/build/xodk-ffmpeg"}
 if [[ -z ${FFMPEG_REF:-} && -f "$prefix/.omega-source" ]]; then
   export FFMPEG_REF
@@ -43,6 +46,7 @@ if grep -q '^KODI_XODK_OPTIMIZED_PLAYBACK:BOOL=ON$' "$out/CMakeCache.txt"; then
   "$python" -B "$xbox/xodk/application/verify_http_abi.py" "$out/omega.exe" \
     --xbe "$out/xiso/default.xbe" --expect read-ahead
 fi
+cp "$xbox/xodk/player/codecs/LICENSE-XODK.txt" "$out/xiso/LICENSE-XODK.txt"
 cp "$xbox/port/lib/xodk-lwip/LICENSE-lwIP.txt" "$out/xiso/LICENSE-lwIP.txt"
 cp "$XODK_SDK/share/certificates/mozilla_ca_bundle.pem" "$out/xiso/ca_bundle.pem"
 # copy_directory keeps removed assets in incremental packages.

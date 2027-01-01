@@ -119,12 +119,15 @@ def sources(ff, legacy):
 def verify_inputs(ff, prefix, sdk):
     require((ff / "RELEASE").read_text().strip() == "9.1", "Configure FFmpeg n9.1 with build-ffmpeg.sh")
     config = (ff / "config.h").read_text() + (ff / "config_components.h").read_text()
+    asm = (ff / "config.asm").read_text()
     for value, options in [
         (1, "ARCH_X86_32 HAVE_MMX HAVE_MMXEXT HAVE_SSE HAVE_X86ASM CONFIG_H264_DECODER CONFIG_MPEG4_DECODER"),
         (0, "HAVE_ALIGNED_MALLOC HAVE_SSE2 HAVE_INLINE_ASM CONFIG_RUNTIME_CPUDETECT"),
     ]:
         for option in options.split():
             require(f"#define {option} {value}\n" in config, f"Expected {option}={value}. Use build-ffmpeg.sh")
+            if option in ("ARCH_X86_32", "HAVE_MMXEXT", "HAVE_SSE", "HAVE_SSE2"):
+                require(f"%define {option} {value}\n" in asm, f"Unexpected {option} in config.asm")
     require(sha((sdk / "lib/libxodk.a").read_bytes()) == LIBRARY,
             "XboxBindVideoPlanes requires the verified XODK v0.1.16-BETA Windows library")
     for name in ("libavutil/avconfig.h", "libavcodec/avcodec.h", "libavformat/avformat.h"):
@@ -161,7 +164,7 @@ def compile_all(out, ff, sdk, source, cglm):
     for file, expected in PINS["compiled"].items():
         require(sha(lf(out / file)) == expected, f"Unexpected generated {file}")
     for stem in ASSEMBLY:
-        run(tool("nasm"), "-f", "win32", "-I./", "-I"+ff.as_posix()+"/",
+        run(tool("nasm"), "--reproducible", "-f", "win32", "-I./", "-I"+ff.as_posix()+"/",
             "-P", ff / "config.asm", "-DPREFIX", "-DHAVE_CPUNOP=0",
             "src/"+stem+".asm", "-o", stem+".o")
 
@@ -209,25 +212,56 @@ def verify_output(out, originals):
     require({"_XboxBindVideoPlanes", "_XboxVideoFence"} <= exports(out / "bind.o"), "Missing GPU adapter")
 
 
-def publish(out, prefix):
-    files = {name: sha((out / name).read_bytes()) for name in PINS["code"]}
-    manifest = json.dumps(files, indent=2) + "\n"
-    (out / "objects.json").write_bytes(manifest.encode())
-    root = out.parent
-    final = root / sha(manifest.encode())[:24]
-    if not final.exists():
-        out.rename(final)
-    for name, digest in files.items():
-        require(sha((final / name).read_bytes()) == digest, f"Corrupt build cache at {final}. Use a fresh --out")
+
+def verify_headers(ff, sdk, source, cglm):
+    """Reject private GL layout drift, including a dirty source checkout."""
+    roots = {"ff": ff, "sdk": sdk, "source": source, "cglm": cglm}
+    for line in (HERE / "headers.sha256").read_text().splitlines():
+        expected, path = line.split()
+        label, relative = path.split("/", 1)
+        require(sha(lf(roots[label] / relative)) == expected,
+                f"Unexpected {path}. Use the XODK, cglm and FFmpeg revisions in codecs/README.md")
+
+
+def build_key(generated, originals, ff):
+    """Key only target inputs. Include line-ending independent sources and actual tool versions."""
+    key = {name: sha(data) for name, data in generated.items()}
+    for filename in ("build.py", "kernels.py", "pins.json", "headers.sha256", "n4.4.sha256"):
+        key[filename] = sha(lf(HERE / filename))
+    for filename in ("config.h", "config_components.h", "config.asm"):
+        key[filename] = sha(lf(ff / filename))
+    for paths in originals.values():
+        for obj in paths:
+            key[obj.name] = sha(obj.read_bytes())
+    for name in ("clang", "clang++", "nasm"):
+        version = subprocess.check_output([tool(name), "--version"]).splitlines()[0]
+        key[name] = sha(version)
+    key["sdk"] = LIBRARY
+    return sha(json.dumps(key, sort_keys=True).encode())[:24]
+
+
+def inspect_pack(final):
+    manifest = json.loads((final / "objects.json").read_text())
+    require(set(manifest) == set(PINS["code"]), f"Invalid object list in {final}")
+    for name, expected in PINS["code"].items():
+        body = (final / name).read_bytes()
+        require(sha(body) == manifest[name] and code(body) == expected,
+                f"Corrupt object {final / name}. Use a fresh --out")
+
+
+def publish(final, prefix):
+    inspect_pack(final)
     cmake = ('set(OMEGA_CODEC_PREFIX [==[' + prefix.as_posix() + ']==])\n'
              'set(OMEGA_CODEC_BINDER TRUE)\nset(OMEGA_CODEC_OBJECTS\n')
-    for name in files:
+    for name in PINS["code"]:
         cmake += "  [==[" + (final / name).as_posix() + "]==]\n"
     cmake += ")\n"
-    with tempfile.NamedTemporaryFile(dir=root, delete=False) as f:
-        f.write(cmake.encode())
-    Path(f.name).replace(root / "objects.cmake")
-    print(f"Verified {len(files)} Xbox Release objects in {final}")
+    target = final.parent / "objects.cmake"
+    if not target.exists() or target.read_bytes() != cmake.encode():
+        with tempfile.NamedTemporaryFile(dir=final.parent, delete=False) as f:
+            f.write(cmake.encode())
+        Path(f.name).replace(target)
+    print(f"Verified {len(PINS['code'])} Xbox Release objects in {final}")
 
 
 def main():
@@ -250,20 +284,32 @@ def main():
     for name in ("clang", "clang++", "llvm-nm", "nasm"):
         tool(name)
     generated = sources(ff, legacy)
+    verify_headers(ff, sdk, source, cglm)
     originals = verify_inputs(ff, prefix, sdk)
     if args.check_only:
         print("Verified Release playback source inputs and archives")
         return
     root.mkdir(parents=True, exist_ok=True)
+    final = root / build_key(generated, originals, ff)
+    if final.exists():
+        publish(final, prefix)
+        return
     with tempfile.TemporaryDirectory(dir=root, prefix="stage-") as tmp:
-        out = Path(tmp)
+        out = Path(tmp) / "pack"
         for name, data in generated.items():
             dest = out / name
             dest.parent.mkdir(exist_ok=True, parents=True)
             dest.write_bytes(data)
         compile_all(out, ff, sdk, source, cglm)
         verify_output(out, originals)
-        publish(out, prefix)
+        files = {name: sha((out / name).read_bytes()) for name in PINS["code"]}
+        (out / "objects.json").write_bytes((json.dumps(files, indent=2) + "\n").encode())
+        try:
+            out.rename(final)
+        except OSError:
+            if not final.exists():
+                raise
+    publish(final, prefix)
 
 
 if __name__ == "__main__":
