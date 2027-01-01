@@ -1,2 +1,9 @@
 *.sh text eol=lf
 *.patch text eol=lf
+player/ffmpeg-cc text eol=lf
+player/ffmpeg-nasm text eol=lf
+# Keep historical sample tables accessible without expanding them in code review.
+tests/playback/film/ticks.csv linguist-generated=true
+tests/playback/limited/lifecycle.csv linguist-generated=true
+tests/playback/lan/timing/seconds.csv linguist-generated=true
+tests/playback/p3/assembly/spills.csv linguist-generated=true
