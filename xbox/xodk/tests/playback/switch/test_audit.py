@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 import unittest
-from audit import audit
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from audit import audit, read
 
 
 class Acceptance(unittest.TestCase):
@@ -14,6 +17,18 @@ class Acceptance(unittest.TestCase):
         self.events.extend(dict(self.events[0], phase=p) for p in ('large.stop', 'settled'))
         self.log = ('Xbox movie open: 4156 KiB available\n'
                     'MP4 wall=5100ms media=5090ms decoded=125 presented=120 samples=245000 underruns=0')
+
+    def test_interrupted_journal_preserves_logged_failure(self):
+        with TemporaryDirectory() as tmp:
+            case = Path(tmp)
+            for data in ('{', '{}', 'null'):
+                (case / 'events.jsonl').write_text(data)
+                (case / 'kodi.log').write_text(self.log)
+                self.assertEqual(read(case, 'l', 1)['status'], 'unverified')
+                (case / 'kodi.log').write_text('cannot start decoder')
+                result = read(case, 'l', 1)
+                self.assertTrue(result['journal_error'])
+                self.assertEqual(result['status'], 'failed')
 
     def test_complete(self):
         self.assertEqual(audit(self.events, self.log, 'l', 1)['status'], 'completed')

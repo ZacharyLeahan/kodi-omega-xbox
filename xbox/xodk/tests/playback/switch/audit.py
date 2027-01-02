@@ -78,8 +78,16 @@ def audit(events, log, route, count):
 def read(case, route, count):
     journal = case / 'events.jsonl'
     log = case / 'kodi.log'
-    events = [json.loads(line) for line in journal.read_text().splitlines()] if journal.exists() else []
-    return audit(events, log.read_text(errors='replace') if log.exists() else '', route, count)
+    text = log.read_text(errors='replace') if log.exists() else ''
+    try:
+        events = [json.loads(line) for line in journal.read_text().splitlines()] if journal.exists() else []
+        return audit(events, text, route, count)
+    except (json.JSONDecodeError, UnicodeError, KeyError, TypeError, AttributeError, IndexError):
+        # A guest or host interruption can leave a partial record. Still
+        # check the log for positive failure evidence.
+        result = audit([], text, route, count)
+        result['journal_error'] = True
+        return result
 
 
 if __name__ == '__main__':
