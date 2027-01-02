@@ -42,3 +42,11 @@ The loopback short AVI SHA-256 is `30113e09d4fb0235015877ccfb8395ebdacd26a4c60df
 ## Matched regression screen
 
 Run `python -B -m unittest` in this directory. After confirming identical fixtures, guest settings, logging, player route and iteration count, run `python compare.py REFERENCE CANDIDATE vml 1`. Use an isolated control with complete logs. The tool additionally compares the original disk digest, installed RAM and XBE title limit. It reports signed minimum-sample and final free-memory deltas in KiB (candidate minus control). It does not assign a leak threshold or compare wall-clock speeds. A new logged worker error or sampled video underrun fails this screen. Missing controls and incomplete cases are unverified. The case metadata alone cannot detect different files uploaded after boot. Keep the workload manifest with each pair. Use the [physical gates](../../../../NON-FUNCTIONAL-REQUIREMENTS.md) before claiming release readiness.
+
+## First matrix · January 1, 2027
+
+[Results and hashes](runs.csv). First 12 rows, SD menus, new guest disk per boot, debug logging, explicit-scan XBE. The limited copy sets XBE initialization bit 0x4 with identical code. HTTP ran on host loopback. The 64 MiB guest and 128 MiB guest with the title limit enabled are separate configurations.
+
+* Eleven completed. The first 64 MiB limited control timed out at startup before playback. Dashboard FTP returned and the log ended at network service startup. Two fresh retries completed. No evidence of a decoder failure at startup.
+* Both 64 MiB limited mixed runs sampled a minimum of 1,012 KiB free. Final readings differed by 900 KiB. The same switch with the unrestricted XBE at 64 MiB sampled 384 KiB, limited at 128 MiB 564 KiB, unrestricted at 128 MiB 53,204 KiB. All five completed with zero reported underruns at video checkpoints. These sparse samples do not establish a safe floor or a leak.
+* Both FLAC controls reached 793,800 PCM frames per uninterrupted track after navigation. At 128 MiB the 9 s seek landed at 9.726 s. Sound, display, release profile, a complete video database and physical Xbox checks remain open.
