@@ -50,3 +50,9 @@ Run `python -B -m unittest` in this directory. After confirming identical fixtur
 * Eleven completed. The first 64 MiB limited control timed out at startup before playback. Dashboard FTP returned and the log ended at network service startup. Two fresh retries completed. No evidence of a decoder failure at startup.
 * Both 64 MiB limited mixed runs sampled a minimum of 1,012 KiB free. Final readings differed by 900 KiB. The same switch with the unrestricted XBE at 64 MiB sampled 384 KiB, limited at 128 MiB 564 KiB, unrestricted at 128 MiB 53,204 KiB. All five completed with zero reported underruns at video checkpoints. These sparse samples do not establish a safe floor or a leak.
 * Both FLAC controls reached 793,800 PCM frames per uninterrupted track after navigation. At 128 MiB the 9 s seek landed at 9.726 s. Sound, display, release profile, a complete video database and physical Xbox checks remain open.
+
+## Rejected experiment · trim unused heap space on close
+
+Only in a separate lab executable, after the existing XODK close memory sample for wasPlaying, check TitleMemoryBudget at or below 64 MiB. Sample mallinfo, call malloc_trim with 128 KiB of padding, sample physical memory again and log both snapshots. No allocator or decoder policy changes in the retained player.
+
+The paired four-cycle limited 64 MiB switch runs (reuse64a and trim64b) both completed. The minimum free-memory sample went from 628 to 400 KiB while final free memory went from 1,688 to 2,136 KiB. Seven of twelve trim calls reported release. Both runs showed zero underruns at logged checkpoints. Final readings alone vary by more than the apparent gain between unchanged single-cycle runs. The one-cycle 64 MiB comparison gained only 4 KiB at the sampled minimum. Keep the experiment out of normal builds. No evidence here establishes an improvement at the most constrained point or a physical speedup.
