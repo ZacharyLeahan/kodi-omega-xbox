@@ -117,3 +117,15 @@ The reference uses the corrected music scan without the short forward seek. Each
 | 128 MiB | 9 cycles, timeout on 10 | 20/20 | 1,313 → 913.5 | 2,578 → 2,515 |
 
 The revised runs reached the target on every attempt. No uniform median speedup is demonstrated. The unequal counts, polling interval and first-failure stop rule preclude a reliable performance or failure-rate estimate. db64 still failed the broader memory screen. Two 64 KiB skin allocations failed before the first player open. Free-memory polling during playback would have missed both. db128 completed without a logged allocation failure.
+
+### Frequency sweep cross-check
+
+Replace only switch1.flac in the disposable guest with the following fixture. Keep the same art and second track. From the generated audio directory use FFmpeg 9.0.2.
+
+```
+ffmpeg -n -f lavfi -i "aevalsrc=0.07*sin(2*PI*(220*t+13.373*t*t)):s=44100:d=18" -i embedded.png -map 0:a:0 -map 1:v:0 -ac 2 -sample_fmt s16 -c:a flac -c:v copy -disposition:v attached_pic -metadata:s:v "comment=Cover (front)" -metadata "album=Switch FLAC" -metadata "artist=Omega QA" -metadata track=1/2 -metadata "title=Signal 1" sweep.flac
+```
+
+SHA-256 `1a9cf908802072c15624bcc958762c036f221a46ab2d91d4cae06641b7acd592`. Run the same three seeks and verifier against sweep.flac. All 18 sweep windows from the two complete runs matched the host, with distinct checksums at all three positions. [Sample checks](windows.csv) include these and the original tone runs. The dedicated probe uses Stop after the third seek and does not exercise the full album sequence.
+
+The first 64 MiB sweep attempt stopped on pass two. The decoder logged the correct 4.5 s cursor and checksum, but polling saw 9.854 then 6.782 s and missed the 4.35–6.2 s acceptance interval. Retain this timeout separately. Both that attempt and the complete 64 MiB repeat logged allocation failures. No such error was logged on either 128 MiB sample run. These checks establish pre-gain sample content only.
