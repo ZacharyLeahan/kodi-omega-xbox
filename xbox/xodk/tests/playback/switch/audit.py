@@ -19,7 +19,8 @@ def audit(events, log, route, count):
     pending = []
     for event in events:
         pending.append(event)
-        if event['phase'] == 'settled':
+        if (event['phase'] == 'settled' and event['state'] == 'idle'
+                and event['window'] == 'home'):
             cycles.append(pending)
             pending = []
     results['cycles'] = len(cycles)
@@ -58,6 +59,14 @@ def audit(events, log, route, count):
             else:
                 if c == 'f':
                     if not all(k in steps for k in ('seek', 'seek_progress', 'next', 'previous', 'near_end')):
+                        return results
+                    seek = steps['seek']
+                    if not (8 <= seek['pos'] <= 12 and
+                            steps['seek_progress']['pos'] >= seek['pos'] + .5 and
+                            steps['next'].get('signal') == 'Signal 2' and
+                            steps['previous'].get('signal') == 'Signal 1' and
+                            steps['near_end'].get('signal') == 'Signal 2' and
+                            steps['near_end']['pos'] >= 15):
                         return results
                     next(parts)
                     next(parts)

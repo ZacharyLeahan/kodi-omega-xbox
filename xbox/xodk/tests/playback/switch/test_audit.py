@@ -30,6 +30,26 @@ class Acceptance(unittest.TestCase):
                 self.assertTrue(result['journal_error'])
                 self.assertEqual(result['status'], 'failed')
 
+    def test_settling_polls_are_not_extra_cycles(self):
+        poll = dict(self.events[-1], window='visualisation')
+        rows = self.events[:-1] + [poll, poll] + self.events[-1:]
+        self.assertEqual(audit(rows, self.log, 'l', 1)['cycles'], 1)
+        self.assertEqual(audit(rows[:-1], self.log, 'l', 1)['cycles'], 0)
+
+    def test_flac_navigation(self):
+        steps = [('first', 1, 1), ('seek', 1, 9), ('seek_progress', 1, 10),
+                 ('next', 2, 1), ('previous', 1, 1), ('second', 2, 1),
+                 ('second_progress', 2, 3), ('near_end', 2, 16)]
+        rows = [dict(phase='flac.' + step, free=1024, signal=f'Signal {track}', pos=pos)
+                for step, track, pos in steps]
+        rows.extend([dict(self.events[-1], phase='flac.eof'), self.events[-1]])
+        log = 'Xbox movie open: Xbox flac playback finished at PCM frame 793800' * 4
+        self.assertEqual(audit(rows, log, 'f', 1)['status'], 'completed')
+        for index, change in [(1, dict(pos=1)), (3, dict(signal='Signal 1')), (7, dict(pos=5))]:
+            trial = rows.copy()
+            trial[index] = dict(rows[index], **change)
+            self.assertEqual(audit(trial, log, 'f', 1)['status'], 'unverified')
+
     def test_complete(self):
         self.assertEqual(audit(self.events, self.log, 'l', 1)['status'], 'completed')
 
