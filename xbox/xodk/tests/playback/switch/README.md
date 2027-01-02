@@ -70,3 +70,15 @@ Repeated four-cycle movie and MP3 runs and three-cycle FLAC-only runs completed 
 The initial audit missed GUI allocation failures when every player command completed. The revised audit rejects an explicit allocation error even when the playback subtest succeeded. Recomputed rows retain the original evidence hashes. The oom_count field counts logged out-of-memory events, not distinct user actions.
 
 The unrestricted 64 MiB guest completed 20 mixed cycles. Its minimum sample was 68 KiB during local AVI playback. Free memory after returning Home stayed at 1,552 KiB for the final eight cycles. Six requests for the default video placeholder failed at 524,288 bytes each. The shorter reuse64b control also had two fullscreen icon failures. Both single-cycle trim variants failed artwork allocations too. All four rows fail the combined screen. A steady late memory reading alone cannot clear this gate.
+
+## Seek timing investigation
+
+The standalone FLAC repeats hit the four-second host seek bound after seven full cycles on the 64 MiB guest and thirteen on 128 MiB. The timeout is a missed check. It does not prove a decoder hang. For diagnosis only, a separate trace XBE logged immediately before and after the Xbox FFmpeg audio Seek call. The diagnostic runner waited up to 25 seconds for observation and kept that series separate. Three runs per route below give the elapsed guest log milliseconds. The delayed cases add six seconds after MP3 Stop.
+
+| Route | 64 MiB limited | 128 MiB unrestricted |
+| --- | --- | --- |
+| MP3 then FLAC | 369, 2960, 982 | 5681, 6694, 4232 |
+| HTTP, MP3, FLAC, local AVI | 3352, 1220, 339 | 4730, 5478, 2563 |
+| Same sequence with delay | 127, 106, 2447 | 129, 177, 184 |
+
+All 18 seeks eventually finished, five after more than four seconds inside the call. The trace also logged one search icon allocation failure on direct64 and a Games directory memory failure on trace64. These are failures of the broader run even with complete seek evidence. Timing varies even on the expanded guest. No physical latency can be inferred.
