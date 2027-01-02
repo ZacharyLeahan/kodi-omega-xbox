@@ -106,3 +106,14 @@ See [runs.csv](runs.csv). A cycle counts a return to idle after all legs. The sc
 * forward and full combine the FLAC change with the experimental placeholder. At 64 MiB they completed 20 FLAC and five mixed cycles respectively. At 128 MiB the control channel timed out after 15 FLAC cycles and a separate mixed run returned RPC error -32602. These are incomplete trials.
 * clean cases remove the placeholder. At 64 MiB cleanMix64 reached five mixed cycles but failed two 65,536-byte allocations loading radio-button-off.png and settings.png. The expanded guest completed five cleanly. Four video → MP3 → large AVI cycles each on unrestricted guests had no sampled underruns. The 64 MiB guest sampled just 204 KiB free.
 * Through cleanLarge128 the pre-existing video database was incomplete. Starting with check64 and check128 use an empty Omega v131 database with SHA-256 `d891128b38e534d10ffd6edb57859931a0bb513fc41d44d0fde666f8a54c1029` before adding the two fixture movies. Verify both entries through movie_view and SQLite integrity_check. Both new single-cycle mixed controls completed. Keep these cohorts separate. A schema change alone does not explain prior failures.
+
+## Complete-database FLAC trials
+
+The reference uses the corrected music scan without the short forward seek. Each unrestricted guest began with the same two albums and video schema. Stop the sequence at the first failed step. The [per-attempt observations](seek.csv) cover only the FLAC-only cases in this table. They use host monotonic time from the last qualifying Signal 1 observation before the command to the first observation in the 8–12 s window. The harness polls about every 750 ms plus request time. Its four-second loop budget starts after submitting the seek and is checked before polling. These are end-to-end observations, not decoder latency.
+
+| Guest | Reference | Revised | Median observed ms, successful attempts only | Maximum successful ms |
+| --- | --- | --- | --- | --- |
+| 64 MiB | 6 cycles, timeout on 7 | 20/20 | 938 → 1,312.5 | 1,734 → 2,922 |
+| 128 MiB | 9 cycles, timeout on 10 | 20/20 | 1,313 → 913.5 | 2,578 → 2,515 |
+
+The revised runs reached the target on every attempt. No uniform median speedup is demonstrated. The unequal counts, polling interval and first-failure stop rule preclude a reliable performance or failure-rate estimate. db64 still failed the broader memory screen. Two 64 KiB skin allocations failed before the first player open. Free-memory polling during playback would have missed both. db128 completed without a logged allocation failure.
