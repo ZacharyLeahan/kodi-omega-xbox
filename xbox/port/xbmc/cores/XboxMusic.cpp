@@ -93,6 +93,7 @@ struct CXboxMusic::Decoder
 #if defined(XODK) && defined(KODI_XBOX_FFMPEG)
   std::unique_ptr<CXboxFFmpegAudio> audio;
   bool flac{false};
+  bool localFlac{false};
 #endif
 };
 CXboxMusic::CXboxMusic() : m_decoder(std::make_unique<Decoder>()) {}
@@ -147,6 +148,7 @@ bool CXboxMusic::Open(const std::string& path, CNXDKPlayer& p)
 #if defined(XODK) && defined(KODI_XBOX_FFMPEG)
   const auto filename = CURL(path).GetFileName();
   m_decoder->flac = StringUtils::EndsWithNoCase(filename, ".flac");
+  m_decoder->localFlac = m_decoder->flac && path.size() > 2 && path[1] == ':';
   if (m_decoder->flac || StringUtils::EndsWithNoCase(filename, ".wma"))
   {
     m_decoder->audio = std::make_unique<CXboxFFmpegAudio>();
@@ -193,6 +195,29 @@ bool CXboxMusic::Run(CNXDKPlayer& p)
     if (seek >= 0)
     {
       const int64_t target = seek * p.m_rate / 1000;
+#if defined(XODK) && defined(KODI_XBOX_FFMPEG)
+      // For short forward seeks on local FLAC, consume exactly the distance
+      // from the decoder cursor. A timestamp search can probe the file many
+      // times without a seek table. Keep work bounded even at high rates.
+      if (m_decoder->localFlac && !ended && cursor > 0 && target >= cursor &&
+          target - cursor <= std::min<int64_t>(10LL * p.m_rate, 480000))
+      {
+        XboxClearAudio(p.m_audioDevice);
+        while (cursor < target && !p.m_bStop && p.m_seek.load() < 0)
+        {
+          const int count = static_cast<int>(std::min<int64_t>(target - cursor, pcm.size() / 2));
+          const int frames = m_decoder->audio->Read(pcm.data(), count);
+          if (frames < 0) return false;
+          if (!frames)
+          {
+            ended = true;
+            break;
+          }
+          cursor += frames;
+        }
+        continue;
+      }
+#endif
       const bool moved =
 #if defined(XODK) && defined(KODI_XBOX_FFMPEG)
           m_decoder->audio ? m_decoder->audio->Seek(target) :
