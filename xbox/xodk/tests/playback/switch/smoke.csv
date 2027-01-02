@@ -1,0 +1,17 @@
+ram_mib,phase,state,position_s,free_bytes,window
+64,before,idle,0,12873728,home
+64,play,playing,1.941,4603904,fullscreenvideo
+64,pause,paused,1.962,4599808,fullscreenvideo
+64,hold,paused,1.962,4599808,fullscreenvideo
+64,resume,playing,3.669,3551232,fullscreenvideo
+64,seek45,playing,11.261,4599808,fullscreenvideo
+64,after_stop,idle,0,12079104,home
+64,settled,idle,0,12079104,home
+128,before,idle,0,69246976,home
+128,play,playing,1.685,36126720,fullscreenvideo
+128,pause,paused,1.728,36126720,fullscreenvideo
+128,hold,paused,1.728,36126720,fullscreenvideo
+128,resume,playing,3.456,41369600,fullscreenvideo
+128,seek45,playing,10.898,40321024,fullscreenvideo
+128,after_stop,idle,0,67469312,home
+128,settled,idle,0,67465216,home
