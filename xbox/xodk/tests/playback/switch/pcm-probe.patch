@@ -1,0 +1,20 @@
+--- a/xbox/port/xbmc/cores/XboxMusic.cpp
++++ b/xbox/port/xbmc/cores/XboxMusic.cpp
+@@ -177,0 +178 @@
++  int64_t verify = -1;
+@@ -197,0 +199,2 @@
++      verify = target;
++      CLog::Log(LOGDEBUG, "QA seek begin target={} from={}", target, cursor);
+@@ -256,0 +260,12 @@
++    if (verify >= 0 && m_decoder->localFlac)
++    {
++      uint32_t value = 2166136261u;
++      const int count = std::min(frames, 256);
++      for (int i = 0; i < count * 2; ++i)
++      {
++        const auto word = static_cast<uint16_t>(static_cast<int>(pcm[i] * 32768.0f));
++        value = (value ^ word) * 16777619u;
++      }
++      CLog::Log(LOGDEBUG, "QA seek ready target={} cursor={} count={} checksum={}", verify, cursor, count, value);
++      verify = -1;
++    }
