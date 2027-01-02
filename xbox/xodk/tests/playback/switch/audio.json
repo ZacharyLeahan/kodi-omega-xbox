@@ -1,0 +1,26 @@
+{
+  "switch1.flac": {
+    "sha256": "838da2ad57c3561899f5ab7d31fefd79062c8b52be4b0181ba357af1f42aa891",
+    "pcm_sha256": "3960989da3d3069f761c179dfa2f02a6ae1c0940698a06dafa759dafcdfffefa",
+    "frames": 793800,
+    "hz": 430
+  },
+  "switch2.flac": {
+    "sha256": "a68e5c4b270d017d5c23d0934d7d88b3a2fc668b0726c7429b6d41fe66944c72",
+    "pcm_sha256": "a829fb79b685c9b55746169872152d16e31f4d584113012938237446c0d4a30b",
+    "frames": 793800,
+    "hz": 730
+  },
+  "switch1.mp3": {
+    "sha256": "cea49b2cb888a87cfb2ea821bbdd15b3b26c5852e9c2c4a03a6fa554ff99040e",
+    "pcm_sha256": "d241aa0dee6e0d2d9bb3055c329580063e6a1ff225064c2e1d3472abe2730afc",
+    "frames": 793800,
+    "hz": 430
+  },
+  "switch2.mp3": {
+    "sha256": "f57ff91d6e250f88828bf2ebbaef9f221fe3abbb7eada20c8fe90738b86a4144",
+    "pcm_sha256": "c127201a9505881ff483278f7dc0bdd4e98c80d29d34786bb39ac2dce2e76bf8",
+    "frames": 793800,
+    "hz": 730
+  }
+}

@@ -2,7 +2,15 @@
 
 [Engineering handoff](CODEX-HANDOFF.md) · [Issue 117](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/117) · [Acceptance](NON-FUNCTIONAL-REQUIREMENTS.md) · [Evidence index](xodk/tests/playback/integration/beta2/README.md)
 
-**Idle.** No overnight window or other reservation is active.
+**Blocked pending physical recovery.** January 2, 2027. Last owner report and Atlas record at 4f72b97936 indicate a frozen console. No physical reservation, unattended restart or hardware activity in the January 1–2 xemu session. After owner recovery and explicit authorization, verify dashboard idle, active, fallback and frozen hashes. Confirm ownership markers before cleaning up only the staged Atlas directories `E:\Atlas353` and `E:\Atlas16144`. Coordinate with the newest Atlas record first.
+
+### Queued separately · #49, #11, #114
+
+[Emulator evidence and fixture identities](xodk/tests/playback/switch/README.md) · [Generated audio manifest](xodk/tests/playback/switch/audio.json). No authorization or assignment. These checks use a new series separate from the frozen release rows below.
+
+1. Build native XODK controls from the scan fix ded9f5630e and seek change ca447e7aba without xemu RDRAND or diagnostic patches. Verify and record new hashes, display, SDK, profile, clock, installed RAM and title limit before playback. Use isolated copies and a new empty library. Never deploy an emulator executable. Leave the personal install and frozen candidate intact.
+2. During an approved short session verify two unlocked roots, scan results, four tracks, cover art on Xbox and mobile, audible low-volume stereo, Next, Previous, natural end, short forward, backward, longer and repeated seeks, Stop during seek and return to responsive Home. Include a real local FLAC and an ordinary seek-table file. Observe HDMI and sound independently.
+3. In a separately authorized overnight window reproduce the historical short HTTP movie → MP3 album → large local AVI switch with original inputs where available. Add the FLAC variant separately. Compare real 64 MiB and expanded hardware where available, tracking a limited title on expanded hardware separately. Preserve cold-start texture failures, free memory, decoder and audio thread starts, player counters, responsiveness and recovery evidence. Apply the physical acceptance criteria, stop on loss of control and verify restoration. Loopback results cannot clear the LAN or endurance gates.
 
 January 1, 2027, 15:54-17:04 Eastern. One operator completed the approved daytime [local series](xodk/tests/playback/integration/local-pair/README.md) before the 18:54 cutoff. L1 completed with limits at Q2 and missed pictures on Redux. L2 passed the sampled navigation and Watch checks. See the report for remaining cases. P2 controlled menus, with HDMI used to verify outcomes. Redux was permitted to correct an invalid clock. The time display changed and the resulting date was not verified. The original dashboard returned to Home with HTTP and FTP responding, zero players and zero sessions. Active dashboard, fallback dashboard and frozen XBE hashes matched preflight. Verified ownership and removed all three temporary titles and media folders. No LAN playback, endurance, publication or personal installation change.
 
