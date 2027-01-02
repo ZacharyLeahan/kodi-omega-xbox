@@ -56,3 +56,11 @@ Run `python -B -m unittest` in this directory. After confirming identical fixtur
 Only in a separate lab executable, after the existing XODK close memory sample for wasPlaying, check TitleMemoryBudget at or below 64 MiB. Sample mallinfo, call malloc_trim with 128 KiB of padding, sample physical memory again and log both snapshots. No allocator or decoder policy changes in the retained player.
 
 The paired four-cycle limited 64 MiB switch runs (reuse64a and trim64b) both completed. The minimum free-memory sample went from 628 to 400 KiB while final free memory went from 1,688 to 2,136 KiB. Seven of twelve trim calls reported release. Both runs showed zero underruns at logged checkpoints. Final readings alone vary by more than the apparent gain between unchanged single-cycle runs. The one-cycle 64 MiB comparison gained only 4 KiB at the sampled minimum. Keep the experiment out of normal builds. No evidence here establishes an improvement at the most constrained point or a physical speedup.
+
+## Cover and navigation checks
+
+After verifying the isolated guest port and scanning the generated albums, set XEMU_TEST_PASSWORD from the private test profile and run `python music_guest.py PORT OUT/embedded.png NEW_CASE --play`. This requires Pillow and a loopback forward to 10.0.2.15 port 8080. Keep the credential out of evidence. Omit --play for a read-only check. Compare the image bytes decoded through Kodi's HTTP image endpoint with the original PNG. The 256-square test chart permits a mean absolute error of 8/255 per color channel for JPEG caching. This threshold is specific to this synthetic fixture.
+
+Both art64 and art128 found the expected album names, order and shared cover per pair, and returned both 256-square images at worst-channel error 4.8. FLAC navigation and final PCM counts passed. This verifies the image endpoint. Rendering on TV and in mobile Safari still needs a separate test.
+
+Repeated four-cycle movie and MP3 runs and three-cycle FLAC-only runs completed on both memory sizes. The combined swap64a and swap128a jobs stopped on the FLAC seek check after the MP3 stop. The sampled position stayed at 1.174 s and 1.067 s respectively through the four-second host timeout. Both runs remain incomplete. A queued command and a later dashboard state do not prove seek completion.
