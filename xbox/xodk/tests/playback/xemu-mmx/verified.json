@@ -1,0 +1,13 @@
+{
+  "pid": 1,
+  "cases": 1616,
+  "pixels": 73216,
+  "mismatches": 0,
+  "guard_errors": 0,
+  "checksum": 2774177068,
+  "deliberate_error_count": 1,
+  "done": 212854579,
+  "os": "Linux",
+  "kernel": "6.1.128-0-lts",
+  "arch": "i686"
+}
