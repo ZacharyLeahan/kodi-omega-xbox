@@ -21,6 +21,12 @@ class Acceptance(unittest.TestCase):
     def test_decoder_error_survives_missing_samples(self):
         self.assertEqual(audit([], 'cannot start decoder: exception', 'l', 1)['status'], 'failed')
 
+    def test_missing_texture_fails_even_after_return_to_home(self):
+        result = audit(self.events, self.log + '\nAllocate - Could not allocate 524288 bytes. Out of memory.',
+                       'l', 1)
+        self.assertTrue(result['playback_complete'])
+        self.assertEqual(result['status'], 'failed')
+
     def test_audio_error(self):
         self.assertEqual(audit(self.events, self.log + "\nCouldn't create audio thread",
                                'l', 1)['status'], 'failed')

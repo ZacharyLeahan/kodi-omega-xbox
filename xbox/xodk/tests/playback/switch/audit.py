@@ -10,7 +10,8 @@ def audit(events, log, route, count):
     if count < 1 or not re.fullmatch('v?m?f?l?', route) or not route:
         raise ValueError('invalid route or count')
     failures = re.findall(r'cannot start decoder|audio device failed|audio initialization failed|'
-                          r"couldn't create (?:audio|decoder) thread", log, re.I)
+                          r"couldn't create (?:audio|decoder) thread|out of memory|"
+                          r'insufficient memory for artwork|allocation failed', log, re.I)
     results = {'status': 'unverified', 'cycles': 0, 'failures': failures}
     if failures:
         results['status'] = 'failed'
@@ -25,7 +26,7 @@ def audit(events, log, route, count):
     results['settled_kib'] = [rows[-1]['free'] // 1024 for rows in cycles]
     if events:
         results['min_sample_kib'] = min(e['free'] for e in events) // 1024
-    if failures or pending or len(cycles) != count:
+    if pending or len(cycles) != count:
         return results
     checkpoints = re.findall(r'MP4 wall=\d+ms media=(\d+)ms decoded=(\d+) presented=(\d+) '
                              r'samples=(\d+) underruns=(\d+)', log)
@@ -69,7 +70,8 @@ def audit(events, log, route, count):
                 second = re.search(fr'Xbox {name} playback finished at PCM frame (\d+)', next(parts))
                 if not second or int(second[1]) < (793800 if c == 'f' else 1):
                     return results
-    results['status'] = 'completed'
+    results['playback_complete'] = True
+    results['status'] = 'failed' if failures else 'completed'
     return results
 
 

@@ -64,3 +64,9 @@ After verifying the isolated guest port and scanning the generated albums, set X
 Both art64 and art128 found the expected album names, order and shared cover per pair, and returned both 256-square images at worst-channel error 4.8. FLAC navigation and final PCM counts passed. This verifies the image endpoint. Rendering on TV and in mobile Safari still needs a separate test.
 
 Repeated four-cycle movie and MP3 runs and three-cycle FLAC-only runs completed on both memory sizes. The combined swap64a and swap128a jobs stopped on the FLAC seek check after the MP3 stop. The sampled position stayed at 1.174 s and 1.067 s respectively through the four-second host timeout. Both runs remain incomplete. A queued command and a later dashboard state do not prove seek completion.
+
+## Allocation failures during completed playback
+
+The initial audit missed GUI allocation failures when every player command completed. The revised audit rejects an explicit allocation error even when the playback subtest succeeded. Recomputed rows retain the original evidence hashes. The oom_count field counts logged out-of-memory events, not distinct user actions.
+
+The unrestricted 64 MiB guest completed 20 mixed cycles. Its minimum sample was 68 KiB during local AVI playback. Free memory after returning Home stayed at 1,552 KiB for the final eight cycles. Six requests for the default video placeholder failed at 524,288 bytes each. The shorter reuse64b control also had two fullscreen icon failures. Both single-cycle trim variants failed artwork allocations too. All four rows fail the combined screen. A steady late memory reading alone cannot clear this gate.
