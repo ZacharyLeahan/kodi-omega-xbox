@@ -1,5 +1,7 @@
 # Media switching in xemu
 
+[January 2 morning report](MORNING.md)
+
 [Thread creation and FLAC #49](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/49) · [Memory #11](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/11) · [Regression criteria #114](https://github.com/ZacharyLeahan/kodi-omega-xbox/issues/114)
 
 ## January 1, 2027 · harness control
