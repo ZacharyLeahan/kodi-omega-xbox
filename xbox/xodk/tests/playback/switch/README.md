@@ -13,3 +13,7 @@ SHA-256 identifiers
 * b3020.mp4 `88f9a384ffcaf26f3c55818c2a96168a48294c33c0acbcc903f3855eef4f932b`
 
 Keep guest images, credentials, personal paths and logs outside Git. Emulator timings do not establish physical playback speed.
+
+## Audio controls
+
+Run `python fixtures.py OUT --ffmpeg PATH` with a new directory and FFmpeg with libmp3lame. Tested with FFmpeg 9.0.2 on Windows. The two albums each contain 18 seconds per track at 44.1 kHz stereo. Track 1 is a 430 Hz test tone and track 2 is 730 Hz. Keep output volume low. The generator verifies the embedded PNG bytes and decodes 793,800 stereo frames per track on the host. It saves compressed and decoded hashes in audio.json. Copy only the tagged files to separate guest music folders by extension. Keep embedded.png off the guest. Confirm both album names, track order, clock movement, artwork and audio independently. A successful host decode alone says nothing about guest playback.
