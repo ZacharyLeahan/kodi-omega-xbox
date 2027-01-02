@@ -133,7 +133,7 @@ For Games wall performance, the 6,780-game benchmark compares how quickly Small 
 3. **Build add-on features in native C++.** Study useful Python add-ons in Kodi and sister projects and implement their behavior in C++ for Xbox. We accept rebuilding and deploying the XBE to avoid interpreter startup and memory costs. Keep the Python interpreter, scripts and add-ons out of the Xbox runtime. Python remains useful for host builds, tooling and tests. [First milestone](xbox/OMEGA-PARITY.md#native-movie-and-tv-scraping-on-xodk)
 4. **Design for stock hardware.** Treat 64 MiB as a first-class target. Use extra memory where available and report 128 MiB results separately.
 5. **Preserve the Kodi experience.** Follow Windows Kodi Omega and Estuary for navigation, controller gestures, dialogs and media management.
-6. **Learn from sister projects.** Look to ES-DE for discovery and library maintenance, XBMC4Xbox Redux for dashboard behavior, Rocky5’s XBMC4Gamers for game management and XBMC-Emustation for emulator integration. Track shared porting problems against the [Kodi4Xbox NXDK roadmap](xbox/KODI4XBOX-PARITY.md). Credit each reference where it informs a feature.
+6. **Learn from sister projects.** Look to ES-DE for discovery and library maintenance, XBMC4Xbox Redux for dashboard behavior, Rocky5’s XBMC4Gamers for game management and XBMC-Emustation for emulator integration. Compare video playback and diagnostics with [Sunshine-client](xbox/SUNSHINE-PARITY.md). Track shared porting problems against the [Kodi4Xbox NXDK roadmap](xbox/KODI4XBOX-PARITY.md). Credit each reference where it informs a feature.
 7. **Make the Xbox self-sufficient.** Let people organize libraries, fetch artwork and metadata, and configure the dashboard on the console wherever practical.
 8. **Measure what players experience.** Time button presses through visible results. Check frame delivery, audio and memory on physical hardware. Label emulator results separately.
 9. **Keep the port maintainable.** Isolate Xbox changes under [`xbox/`](xbox/README.md#source-layout), reuse shared Kodi code and pin tested SDK revisions. Revisit local fixes when updating either SDK and send generally useful fixes upstream with a small reproduction.
@@ -188,6 +188,7 @@ The [daily check](xbox/CONTRIBUTING.md#upstream-omega-check) passes when `main` 
 | [ES-DE desktop](xbox/ES-DE-PARITY.md) | Game discovery, preview repair, media viewing and collections |
 | [Xbox add-ons](xbox/ADDON-PARITY.md) | Controller workflows, Xbins audits and rollback, hardware results, xemu memory checks and remaining provider requirements |
 | [XBMC4Xbox Redux](xbox/REDUX-PARITY.md) | Games, save management, FTP and dashboard behavior |
+| [Sunshine-client for Xbox](xbox/SUNSHINE-PARITY.md) | Video decoding, picture delivery, audio queues and streaming diagnostics |
 | [XBMC4Gamers](xbox/XBMC4GAMERS-PARITY.md) | Per-profile saves, artwork, synopsis metadata and game utilities |
 | [XBMC-Emustation](xbox/XBMC-EMUSTATION-PARITY.md) | Cross-console discovery, artwork, gameplay previews and direct launch |
 | [Kodi4Xbox nxdk port](xbox/KODI4XBOX-PARITY.md) | Milestones 0–7, all six upstream issues, SDK patch links and remaining hardware checks |
