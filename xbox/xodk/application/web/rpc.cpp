@@ -1021,7 +1021,19 @@ int RunSetupJob(const std::vector<std::string>& parameters)
           j.state="skipped";
           return 0;
         }
-        if (music) CMusicLibraryQueue::GetInstance().ScanLibrary("");
+        if (music)
+        {
+          // An empty directory only rescans paths already in MyMusic. Explicit
+          // setup scans must also discover tracks in newly configured sources.
+          const auto* sources = CMediaSourceSettings::GetInstance().GetSources("music");
+          auto& queue = CMusicLibraryQueue::GetInstance();
+          for (const auto& source : *sources)
+          {
+            for (const auto& path : source.vecPaths)
+              if (!path.empty())
+                queue.ScanLibrary(path);
+          }
+        }
         else CVideoLibraryQueue::GetInstance().ScanLibrary("");
         j.state=ScanBusy(music) ? "running" : "scan_requested";
         j.outcome={{"verified",false},{"message","Check the library for the requested titles after scanning."}};

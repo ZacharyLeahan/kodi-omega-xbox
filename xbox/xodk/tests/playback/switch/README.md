@@ -17,3 +17,14 @@ Keep guest images, credentials, personal paths and logs outside Git. Emulator ti
 ## Audio controls
 
 Run `python fixtures.py OUT --ffmpeg PATH` with a new directory and FFmpeg with libmp3lame. Tested with FFmpeg 9.0.2 on Windows. The two albums each contain 18 seconds per track at 44.1 kHz stereo. Track 1 is a 430 Hz test tone and track 2 is 730 Hz. Keep output volume low. The generator verifies the embedded PNG bytes and decodes 793,800 stereo frames per track on the host. It saves compressed and decoded hashes in audio.json. Copy only the tagged files to separate guest music folders by extension. Keep embedded.png off the guest. Confirm both album names, track order, clock movement, artwork and audio independently. A successful host decode alone says nothing about guest playback.
+
+## First explicit setup scan on 64 MiB
+
+Two fresh disposable 64 MiB guests, SD menus, optimized playback, RDRAND for xemu, TX handoff enabled. Start with an empty music library, configure two unlocked local roots in sources.xml, one per album. Submit setup start with activity scan_music, poll status and independently check search_albums and album_details. No song, album or path rows were injected in either comparison.
+
+| XBE SHA-256 | Job | Albums | Ordered tracks |
+| --- | --- | ---: | ---: |
+| 64b8a56 baseline `eba49a7167e9acac6893bc73b05e4a42794a96a3c41b4eacdb13e58a244a385f` | scan_ended | 0 | 0 |
+| Explicit source scan `6cf6ffaacd73d6b4150d6a9e4b0a503276e688676f8308db282337a37b420ada` | scan_ended | 2 | 4 |
+
+The empty-string scan enumerated existing MyMusic paths. A separate control on the older player indexed both albums when only the two directory rows were pre-seeded. The fix uses the configured paths in the explicit setup job after the existing lock and busy checks. Scheduled scans and the video job are unchanged. The fixed guest returned art identifiers and played Signal 1 then Signal 2 to idle Home with no further command. Record this as clock and order evidence only. Cover rendering, audio output and the mobile UI are separate checks. The seed's older video DB produced SQL errors reading unrelated Home metadata in the baseline. Exclude those reads from music acceptance.
