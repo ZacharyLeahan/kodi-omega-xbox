@@ -1,0 +1,19 @@
+diff --git a/xbox/port/xbmc/GUILargeTextureManager.cpp b/xbox/port/xbmc/GUILargeTextureManager.cpp
+index 3850b49a45..333180f5b6 100644
+--- a/xbox/port/xbmc/GUILargeTextureManager.cpp
++++ b/xbox/port/xbmc/GUILargeTextureManager.cpp
+@@ -177,0 +178,14 @@ bool CImageLoader::DoWork()
++    // Background requests bypass TextureManager's small-memory skin bound.
++    // DefaultVideo is 256 x 392 and pads to a 512 KiB surface. Keep that
++    // placeholder small on a limited title without resampling user artwork.
++    if (StringUtils::EqualsNoCase(m_path, "DefaultVideo.png") ||
++        StringUtils::EndsWithNoCase(loadPath, "\\skin.estuary\\media\\DefaultVideo.png"))
++    {
++      KODI::MEMORY::MemoryStatus memory{};
++      KODI::MEMORY::GetMemoryStatus(&memory);
++      if (memory.totalPhys && KODI::MEMORY::TitleMemoryBudget(memory) <= 64 * 1024 * 1024)
++      {
++        width = std::min(width, 96u);
++        height = std::min(height, 96u);
++      }
++    }

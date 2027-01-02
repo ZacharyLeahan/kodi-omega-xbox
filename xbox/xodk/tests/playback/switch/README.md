@@ -82,3 +82,9 @@ The standalone FLAC repeats hit the four-second host seek bound after seven full
 | Same sequence with delay | 127, 106, 2447 | 129, 177, 184 |
 
 All 18 seeks eventually finished, five after more than four seconds inside the call. The trace also logged one search icon allocation failure on direct64 and a Games directory memory failure on trace64. These are failures of the broader run even with complete seek evidence. Timing varies even on the expanded guest. No physical latency can be inferred.
+
+## Background texture experiment · held out
+
+The regular skin loader already bounds static images on limited machines. The background loader requested DefaultVideo.png at display dimensions. Its 256×392 image padded to 256×512 RGBA, or 512 KiB. The isolated [experiment](placeholder.patch) asks the existing PNG sampler for a 96×96 target only for that placeholder at a title budget of at most 64 MiB. Halving gives 64×98, padded to 64×128, or 32 KiB of pixel storage. The estimate excludes decoder overhead. The ordinary player still uses the original path. For reproduction apply the zero-context patch only against the matching file at blob 3850b49a45 after checking its identity.
+
+Both unrestricted 64 MiB 20-cycle patch trials avoided logged allocation failures. Minimum samples were 68 and 524 KiB. The unchanged repeat between them also avoided logged allocation failures at a 64 KiB minimum. One patched trial (skin64b) reported a movie queue empty at 4,032 ms, one underrun at the next checkpoint. Compared to base64repeat the regression check flags this. The four-cycle 128 MiB control completed. The result is inconclusive for allocation reliability, and the underrun needs investigation. No causal link to the patch or audible dropout was established. The change stays out of normal builds.
